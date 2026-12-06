@@ -1,0 +1,117 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { church, navItems } from "@/data/church";
+import { createClient } from "@/lib/supabase/client";
+import { logout } from "@/lib/actions/auth";
+import Container from "./Container";
+
+type AuthInfo = { loggedIn: boolean; isAdmin: boolean };
+
+export default function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [auth, setAuth] = useState<AuthInfo>({ loggedIn: false, isAdmin: false });
+
+  // 페이지 이동 시 모바일 메뉴 닫기
+  useEffect(() => setOpen(false), [pathname]);
+
+  // 로그인 상태 / 관리자 여부
+  useEffect(() => {
+    const supabase = createClient();
+    const load = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return setAuth({ loggedIn: false, isAdmin: false });
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("role, status")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      setAuth({ loggedIn: true, isAdmin: p?.role === "admin" && p?.status === "approved" });
+    };
+    load();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      load();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [pathname]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const linkCls = (href: string) =>
+    `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+      isActive(href) ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50 hover:text-brand-700"
+    }`;
+
+  const authLinks = auth.loggedIn ? (
+    <>
+      {auth.isAdmin && (
+        <Link href="/admin" className={linkCls("/admin")}>
+          관리자
+        </Link>
+      )}
+      <form action={logout}>
+        <button className="rounded-md px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">로그아웃</button>
+      </form>
+    </>
+  ) : (
+    <Link href="/login" className="rounded-md bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+      로그인
+    </Link>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between">
+        <Link href="/" className="flex items-center gap-2 font-bold text-brand-800">
+          <Image src="/logo.jpg" alt="" width={36} height={36} priority />
+          <span className="text-lg">{church.name}</span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} className={linkCls(item.href)}>
+              {item.label}
+            </Link>
+          ))}
+          <span className="mx-2 h-5 w-px bg-gray-200" />
+          {authLinks}
+        </nav>
+
+        <button
+          type="button"
+          className="rounded-md p-2 text-gray-700 md:hidden"
+          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+      </Container>
+
+      {open && (
+        <nav className="border-t border-gray-100 px-4 pb-4 md:hidden" aria-label="모바일 메뉴">
+          <ul className="py-2">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`block rounded-md px-3 py-3 text-base ${
+                    isActive(item.href) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-2 border-t border-gray-100 pt-3">{authLinks}</div>
+        </nav>
+      )}
+    </header>
+  );
+}

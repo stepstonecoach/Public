@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Container from "@/components/Container";
+import LoginForm from "./LoginForm";
+
+export const metadata: Metadata = { title: "로그인" };
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const { next, error } = await searchParams;
+  return (
+    <Container className="mt-16 max-w-md">
+      <h1 className="text-2xl font-bold text-gray-900">로그인</h1>
+      <p className="mt-2 text-sm text-gray-600">매일묵상은 등록된 성도만 이용할 수 있습니다.</p>
+      {error === "confirm" && (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          이메일 인증 링크가 만료되었거나 올바르지 않습니다. 다시 로그인하거나 관리자에게 문의해 주세요.
+        </p>
+      )}
+      <LoginForm next={next ?? "/meditation"} />
+      <p className="mt-6 text-center text-sm text-gray-600">
+        아직 회원이 아니신가요?{" "}
+        <Link href="/signup" className="font-semibold text-brand-700 hover:underline">
+          성도 등록 신청
+        </Link>
+      </p>
+    </Container>
+  );
+}

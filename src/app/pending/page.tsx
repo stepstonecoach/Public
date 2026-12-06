@@ -1,0 +1,28 @@
+import { redirect } from "next/navigation";
+import Container from "@/components/Container";
+import { getSession } from "@/lib/auth";
+import { logout } from "@/lib/actions/auth";
+
+export const dynamic = "force-dynamic";
+
+export default async function PendingPage() {
+  const { user, profile } = await getSession();
+  if (!user) redirect("/login");
+  if (profile?.status === "approved") redirect("/meditation");
+
+  const rejected = profile?.status === "rejected";
+
+  return (
+    <Container className="mt-20 max-w-lg text-center">
+      <h1 className="text-2xl font-bold text-gray-900">{rejected ? "등록이 승인되지 않았습니다" : "승인을 기다리고 있습니다"}</h1>
+      <p className="mt-4 leading-7 text-gray-600">
+        {rejected
+          ? "자세한 내용은 교회 사무실로 문의해 주세요."
+          : `${profile?.name ?? ""}님, 등록 신청이 접수되었습니다. 교회에서 확인 후 승인하면 매일묵상을 이용하실 수 있습니다.`}
+      </p>
+      <form action={logout} className="mt-8">
+        <button className="text-sm text-gray-500 underline hover:text-gray-700">로그아웃</button>
+      </form>
+    </Container>
+  );
+}

@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/*
+ * 브랜드 색상 — 교회 로고(물방울)에서 추출
+ *   brand  : 하늘색 #52B3DB  (헤더, 버튼, 링크 — 글자 대비를 위해 600~900은 짙게 조정)
+ *   accent : 주황색 #F7AE3F  (강조, 해설보기 버튼, 배지)
+ *   leaf   : 연두색 #8AC33D  (완료·성공 표시)
+ */
+@theme {
+  --color-brand-50: #eef8fc;
+  --color-brand-100: #d6eff8;
+  --color-brand-200: #afdff1;
+  --color-brand-300: #82cbe8;
+  --color-brand-400: #64bde0;
+  --color-brand-500: #52b3db;
+  --color-brand-600: #2f97c4;
+  --color-brand-700: #237aa3;
+  --color-brand-800: #1f6283;
+  --color-brand-900: #1b4f69;
+
+  --color-accent-100: #fdf0dc;
+  --color-accent-300: #f9c878;
+  --color-accent-500: #f7ae3f;
+  --color-accent-700: #b06d12;
+
+  --color-leaf-100: #eef6e2;
+  --color-leaf-500: #8ac33d;
+  --color-leaf-700: #4f7a1b;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white text-gray-800 antialiased;
+  word-break: keep-all;
+}

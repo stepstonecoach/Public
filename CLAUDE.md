@@ -1,0 +1,26 @@
+# 교회 홈페이지 — Claude Code 작업 규칙
+
+## 스택
+- Next.js 16 (App Router, `src/proxy.ts` 사용 — middleware.ts 만들지 말 것) + TypeScript + Tailwind CSS v4
+- Supabase (Auth + Postgres, RLS로 권한 제어) — `@supabase/ssr`
+- 배포: GitHub `main` push → Vercel 자동 배포
+
+## 권한 모델
+- 비로그인: 홈, 교회소개, 예배안내, 오시는길, 설교
+- 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
+- 관리자(profiles.role = 'admin'): /admin 전체
+- 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
+- DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
+- 성도 개인 묵상(journals)은 관리자도 볼 수 없게 유지
+
+## 폴더
+- `src/data/church.ts` 교회 정보, `src/data/memberFields.ts` 가입 항목 선택지
+- `src/lib/actions/*` 서버 액션, `src/lib/members.ts` 관리자 검색 조건(목록·엑셀 공용)
+- 색상: `src/app/globals.css` @theme 의 brand(하늘)/accent(주황)/leaf(연두) 토큰만 사용
+
+## 규칙
+- UI 문구는 한국어
+- 모바일 우선 반응형
+- `.env.local` 커밋 금지, 비밀키(service_role)는 코드에 넣지 않음
+- DB 구조를 바꾸면 `supabase/schema.sql` 에 반영 (여러 번 실행해도 안전하게)
+- push 전에 `npm run build` 로 빌드 확인
