@@ -41,7 +41,7 @@ export const church = {
   nameEn: "Grace Church",
   /** 교회를 한 줄로 설명하는 문장 */
   description: "하나님을 높이고 세상을 살리는 교회",
-  domain: "TODO 새 도메인",
+  domain: "ingrace.kr",
   phone: "032-710-2738, 2739",
   fax: "070-7589-2738",
   email: "ingracekr@gmail.com",
