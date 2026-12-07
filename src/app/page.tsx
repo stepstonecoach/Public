@@ -5,6 +5,7 @@ import MeditationCard from "@/components/MeditationCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import NoticePopup from "@/components/NoticePopup";
+import InstallAppButton from "@/components/InstallAppButton";
 import { church, currentMotto } from "@/data/church";
 import { getVideos } from "@/lib/videos";
 
@@ -36,6 +37,7 @@ export default async function HomePage() {
             <Link href="/location" className="rounded-lg border border-white/40 px-5 py-3 font-semibold hover:bg-white/10">
               오시는 길
             </Link>
+            <InstallAppButton variant="hero" />
           </div>
         </Container>
       </section>

@@ -8,6 +8,7 @@ import { church, navItems } from "@/data/church";
 import { createClient } from "@/lib/supabase/client";
 import { logout } from "@/lib/actions/auth";
 import Container from "./Container";
+import InstallAppButton from "./InstallAppButton";
 
 type AuthInfo = { loggedIn: boolean; isAdmin: boolean; isLeader: boolean };
 
@@ -130,6 +131,9 @@ export default function Header() {
               </li>
             ))}
           </ul>
+          <div className="border-t border-gray-100 py-1">
+            <InstallAppButton variant="menu" onDone={() => setOpen(false)} />
+          </div>
           <div className="flex items-center gap-2 border-t border-gray-100 pt-3">{authLinks}</div>
         </nav>
       )}

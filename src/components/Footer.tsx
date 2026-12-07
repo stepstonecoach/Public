@@ -1,5 +1,6 @@
 import { church } from "@/data/church";
 import Container from "./Container";
+import InstallAppButton from "./InstallAppButton";
 
 export default function Footer() {
   return (
@@ -18,6 +19,9 @@ export default function Footer() {
           </p>
         </div>
         <div className="sm:text-right">
+          <div className="mb-3">
+            <InstallAppButton variant="footer" />
+          </div>
           <a
             href={church.youtubeUrl}
             target="_blank"
