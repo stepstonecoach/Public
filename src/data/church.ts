@@ -124,6 +124,14 @@ export const church = {
 } as const;
 
 /**
+ * 셀리더 명단 — 이분들이 가입하면 관리자 성도 목록에 '리더 예정'으로 표시됩니다.
+ * 셀리더 지정은 관리자 › 성도 정보에서 '셀리더로 지정'을 체크해야 완료됩니다.
+ */
+export const cellLeaderNames: readonly string[] = [
+  "오세훈", "김희정", "송정식", "정해영", "장충현", "전달순", "승현수", "송지후", "송승주",
+];
+
+/**
  * 소셜 로그인 — Supabase 대시보드(Authentication › Sign In / Providers)에서 켠 것만 버튼이 보입니다.
  * id: Supabase provider 이름 (네이버는 사용자 지정 OAuth 공급자 'custom:naver')
  */

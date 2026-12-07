@@ -1,5 +1,6 @@
 "use client";
 
+import { cellLeaderNames } from "@/data/church";
 import { useActionState, useState, type ReactNode } from "react";
 import { updateMember } from "@/lib/actions/admin";
 import { Button, Field, Input, Notice, Select, Textarea, inputClass } from "@/components/ui";
@@ -45,6 +46,9 @@ export default function MemberEditForm({ member: m, cells }: { member: Profile; 
             <label className="flex h-[42px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800">
               <input type="checkbox" name="is_cell_leader" defaultChecked={m.is_cell_leader} className="h-4 w-4 accent-brand-600" />
               셀리더로 지정
+              {!m.is_cell_leader && cellLeaderNames.includes(m.name.trim()) && (
+                <span className="ml-auto rounded bg-accent-100 px-1.5 py-0.5 text-xs font-semibold text-accent-700">명단에 있는 분</span>
+              )}
             </label>
           </Field>
           <Field label="사이트 이용 승인">

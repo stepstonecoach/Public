@@ -3,6 +3,7 @@ import Container from "@/components/Container";
 import { inputClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { getAllCells } from "@/lib/cells";
+import { cellLeaderNames } from "@/data/church";
 import { setMemberStage, setMemberStatus } from "@/lib/actions/admin";
 import { ageOf, applyMemberFilters, filtersToQuery, parseMemberFilters } from "@/lib/members";
 import { BAPTISM, DISTRICTS, GENDERS, MINISTRIES, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL, TRAININGS } from "@/data/memberFields";
@@ -182,6 +183,11 @@ export default async function MembersPage({
                 <td className="px-3 py-2.5 text-gray-700">
                   {m.cell ?? <span className="text-gray-300">미배정</span>}
                   {m.is_cell_leader && <span className="ml-1.5 rounded bg-leaf-100 px-1.5 py-0.5 text-xs font-semibold text-leaf-700">리더</span>}
+                  {!m.is_cell_leader && cellLeaderNames.includes(m.name.trim()) && (
+                    <span className="ml-1.5 rounded bg-accent-100 px-1.5 py-0.5 text-xs font-semibold text-accent-700" title="셀리더 명단에 있는 분입니다. 성도 정보에서 '셀리더로 지정'을 체크해 주세요.">
+                      리더 예정
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-2.5 text-gray-700">{m.position}</td>
                 <td className="px-3 py-2.5">
