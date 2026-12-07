@@ -130,7 +130,7 @@ const GUIDE: Record<Exclude<Platform, "installed">, { title: string; steps: Reac
       </>,
       <>바탕화면과 시작 메뉴에 그레이스교회 아이콘이 생깁니다.</>,
     ],
-    note: "스마트폰에서는 이 화면의 QR 코드나 ingrace.kr 주소로 들어와 같은 버튼을 눌러 주세요.",
+    note: "스마트폰에서는 아래 QR 코드를 카메라로 찍어 들어온 뒤, 같은 버튼을 눌러 주세요.",
   },
 };
 
@@ -237,6 +237,10 @@ export default function InstallAppButton({ variant = "footer", onDone }: { varia
             </ol>
 
             {guide.note && <p className="mx-6 mb-4 rounded-lg bg-accent-100 px-3 py-2 text-sm text-accent-700">{guide.note}</p>}
+            {platform === "desktop" && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/icons/qr.png" alt={`${SITE} QR 코드`} className="mx-auto mb-4 h-36 w-36" />
+            )}
 
             <div className="flex flex-wrap gap-2 px-6 pb-5">
               {platform === "android-inapp" && (
