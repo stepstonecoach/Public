@@ -172,7 +172,11 @@ begin
     new.memo   := old.memo;
     new.email  := old.email;
     new.registration_stage := old.registration_stage;
-    new.cell   := old.cell;
+    -- 소속 셀은 교적카드를 처음 작성할 때(소셜 가입 후) 한 번만 본인이 고를 수 있음
+    if old.privacy_agreed_at is not null then
+      new.cell := old.cell;
+      new.privacy_agreed_at := old.privacy_agreed_at;
+    end if;
     new.is_cell_leader := old.is_cell_leader;
   end if;
   new.updated_at := now();

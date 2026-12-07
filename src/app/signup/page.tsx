@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
 import { church } from "@/data/church";
+import { redirect } from "next/navigation";
+import SocialLogin from "@/components/SocialLogin";
+import { socialProviders } from "@/data/church";
+import { getSession } from "@/lib/auth";
 import { getActiveCellNames } from "@/lib/cells";
+import { getEnabledProviders } from "@/lib/social";
 import SignupForm from "./SignupForm";
 
 export const metadata: Metadata = { title: "성도 등록 (온라인 교적카드)" };
@@ -9,7 +14,20 @@ export const metadata: Metadata = { title: "성도 등록 (온라인 교적카�
 export const dynamic = "force-dynamic";
 
 export default async function SignupPage() {
-  const cells = await getActiveCellNames();
+  const [cells, providers, { user, profile }] = await Promise.all([getActiveCellNames(), getEnabledProviders(), getSession()]);
+
+  // 이미 교적카드를 낸 사람은 승인 대기/묵상으로
+  if (user && profile?.privacy_agreed_at) redirect("/pending");
+
+  // 소셜 로그인으로 막 가입한 사람: 교적카드만 작성
+  const providerId = (user?.app_metadata?.provider as string | undefined) ?? "";
+  const complete = user
+    ? {
+        name: profile?.name || String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? ""),
+        email: user.email ?? "",
+        providerLabel: socialProviders.find((p) => p.id === providerId || p.settingsKey === providerId)?.label ?? "소셜",
+      }
+    : undefined;
   return (
     <div className="bg-gray-50 pb-12">
       <Container className="max-w-4xl pt-8">
@@ -35,7 +53,19 @@ export default async function SignupPage() {
             </li>
           </ol>
         </section>
-        <SignupForm cells={cells} />
+        {!complete && providers.length > 0 && (
+          <section className="mt-6 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-bold text-gray-900">간편하게 시작하기</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              카카오·네이버·구글 계정으로 계속하면 이메일·비밀번호 없이 가입되고, 다음 화면에서 교적카드만 작성하면 됩니다.
+            </p>
+            <div className="mt-4 max-w-sm">
+              <SocialLogin providers={providers} next="/pending" />
+            </div>
+            <p className="mt-5 border-t border-gray-100 pt-4 text-sm text-gray-500">또는 아래에서 이메일로 가입하세요.</p>
+          </section>
+        )}
+        <SignupForm cells={cells} complete={complete} />
       </Container>
     </div>
   );

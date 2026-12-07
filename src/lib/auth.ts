@@ -17,6 +17,8 @@ export async function getSession() {
 export async function requireApproved(next = "/meditation") {
   const ctx = await getSession();
   if (!ctx.user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  // 소셜 로그인으로 처음 들어와 교적카드를 아직 쓰지 않은 경우
+  if (ctx.profile && !ctx.profile.privacy_agreed_at) redirect("/signup");
   if (!ctx.profile || ctx.profile.status !== "approved") redirect("/pending");
   return { supabase: ctx.supabase, user: ctx.user, profile: ctx.profile };
 }

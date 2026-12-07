@@ -87,19 +87,30 @@ export default function Header() {
             </Link>
           ))}
           <span className="mx-2 h-5 w-px bg-gray-200" />
+          {auth.loggedIn && (
+            <span className="mr-1 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold leading-4 text-white" title="로그인 상태">
+              on
+            </span>
+          )}
           {authLinks}
         </nav>
 
         <button
           type="button"
-          className="rounded-md p-2 text-gray-700 md:hidden"
-          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          className="relative rounded-md p-2 text-gray-700 md:hidden"
+          aria-label={`${open ? "메뉴 닫기" : "메뉴 열기"}${auth.loggedIn ? " (로그인됨)" : ""}`}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
+          {/* 로그인 상태 표시 */}
+          {auth.loggedIn && (
+            <span className="absolute -top-1 left-1/2 -translate-x-1/2 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold leading-4 text-white shadow-sm">
+              on
+            </span>
+          )}
         </button>
       </Container>
 

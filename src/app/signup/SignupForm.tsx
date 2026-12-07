@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { signup } from "@/lib/actions/auth";
+import { completeRegistry, signup } from "@/lib/actions/auth";
 import { Field, Input, Notice, Select, Textarea, inputClass } from "@/components/ui";
 import FamilyEditor from "@/components/FamilyEditor";
 import {
@@ -19,8 +19,15 @@ import { ageOn } from "@/lib/registry";
 import type { FamilyMember } from "@/lib/types";
 
 /** 온라인 교적카드 — 1 기본 인적사항 / 2 신앙 이력 / 3 직분·소속·양육·사역 / 4 가족 / 5 개인정보 동의 */
-export default function SignupForm({ cells }: { cells: string[] }) {
-  const [state, action, pending] = useActionState(signup, null);
+export default function SignupForm({
+  cells,
+  complete,
+}: {
+  cells: string[];
+  /** 소셜 로그인으로 계정이 이미 있는 경우: 로그인 계정 칸 없이 교적카드만 */
+  complete?: { name: string; email: string; providerLabel: string };
+}) {
+  const [state, action, pending] = useActionState(complete ? completeRegistry : signup, null);
   const [photo, setPhoto] = useState(""); // 줄인 사진 (data URL)
   const [photoError, setPhotoError] = useState("");
   const [family, setFamily] = useState<FamilyMember[]>([]);
@@ -54,6 +61,13 @@ export default function SignupForm({ cells }: { cells: string[] }) {
       className="mt-8 space-y-6"
     >
       {/* 0. 로그인 계정 */}
+      {complete ? (
+        <Section no="0" title="로그인 계정" desc={`${complete.providerLabel} 계정으로 연결되었습니다. 다음부터는 '${complete.providerLabel}로 계속하기'로 로그인하세요.`}>
+          <p className="rounded-xl bg-leaf-100 px-4 py-3 text-sm text-leaf-700">
+            ✓ {complete.providerLabel} 로그인 연결 완료{complete.email && <span className="ml-1 text-gray-600">({complete.email})</span>}
+          </p>
+        </Section>
+      ) : (
       <Section no="0" title="로그인 계정" desc="홈페이지 로그인에 사용할 이메일과 비밀번호입니다.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="이메일" required>
@@ -68,6 +82,7 @@ export default function SignupForm({ cells }: { cells: string[] }) {
           </Field>
         </div>
       </Section>
+      )}
 
       {/* 1. 기본 인적사항 */}
       <Section no="1" title="기본 인적사항">
@@ -111,7 +126,7 @@ export default function SignupForm({ cells }: { cells: string[] }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="성명 (한글)" required>
-            <Input name="name" autoComplete="name" placeholder="예: 홍길동" required />
+            <Input name="name" autoComplete="name" placeholder="예: 홍길동" defaultValue={complete?.name ?? ""} required />
           </Field>
           <Field label="교인번호 (선택)">
             <Input name="member_no" placeholder="예: GC-2026-001" />

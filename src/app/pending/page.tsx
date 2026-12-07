@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function PendingPage() {
   const { user, profile } = await getSession();
   if (!user) redirect("/login");
+  if (profile && !profile.privacy_agreed_at) redirect("/signup");
   if (profile?.status === "approved") redirect("/meditation");
 
   const rejected = profile?.status === "rejected";

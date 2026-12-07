@@ -123,6 +123,16 @@ export const church = {
   },
 } as const;
 
+/**
+ * 소셜 로그인 — Supabase 대시보드(Authentication › Sign In / Providers)에서 켠 것만 버튼이 보입니다.
+ * id: Supabase provider 이름 (네이버는 사용자 지정 OAuth 공급자 'custom:naver')
+ */
+export const socialProviders = [
+  { id: "kakao", label: "카카오", settingsKey: "kakao" },
+  { id: "custom:naver", label: "네이버", settingsKey: "custom:naver" },
+  { id: "google", label: "구글", settingsKey: "google" },
+] as const;
+
 export const navItems = [
   { href: "/about", label: "교회소개" },
   { href: "/worship", label: "예배안내" },

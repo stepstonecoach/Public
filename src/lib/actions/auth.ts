@@ -108,3 +108,46 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+/**
+ * 소셜 로그인(카카오·네이버·구글)으로 처음 들어온 성도의 교적카드 작성
+ * 계정은 이미 만들어졌으므로 profiles 만 채움 (상태는 '승인 대기' 그대로)
+ */
+export async function completeRegistry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "로그인이 풀렸습니다. 다시 로그인해 주세요." };
+
+  const r = parseRegistry(formData);
+  const invalid = validateRegistry(r);
+  if (invalid) return { ok: false, message: invalid };
+  if (formData.get("privacy") !== "on") return { ok: false, message: "[필수] 개인정보 수집·이용에 동의해 주세요." };
+  if (r.cell && !(await getActiveCellNames()).includes(r.cell)) r.cell = null;
+  const consentMinor = formData.get("consent_minor") === "on";
+  if (hasMinorFamily(r.family) && !consentMinor) {
+    return { ok: false, message: "만 14세 미만 가족을 적으셨습니다. 법정대리인 동의에 체크해 주세요." };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      ...r,
+      registered_at: r.registered_at ?? todayKST(),
+      privacy_agreed_at: new Date().toISOString(),
+      consent_minor: consentMinor,
+      consent_directory: formData.get("consent_directory") === "on",
+    })
+    .eq("id", user.id);
+  if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+
+  const photo = decodePhoto(String(formData.get("photo") ?? ""));
+  if (photo) {
+    const path = `${user.id}/photo.jpg`;
+    const up = await supabase.storage.from("member-photos").upload(path, photo, { contentType: "image/jpeg", upsert: true });
+    if (!up.error) await supabase.from("profiles").update({ photo_path: path }).eq("id", user.id);
+  }
+  redirect("/pending");
+}

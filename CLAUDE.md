@@ -13,6 +13,7 @@
 - 그레이스 달력(calendar_events, sunday_duties): 누구나 조회(첫 화면), 관리자만 수정 (/admin/calendar, 엑셀 양식 다운로드·일괄 업로드)
 - 설교·기도회 영상(videos): 유튜브 RSS에서 30분마다 자동 수집 (Supabase pg_cron → /api/videos/sync → ingest_videos, 토큰은 private.settings). 누구나 조회, 관리자만 수정
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
+- 소셜 로그인(카카오·네이버·구글): Supabase에서 켠 공급자만 버튼 표시(lib/social.ts). 처음 들어온 소셜 회원은 privacy_agreed_at 이 비어 있어 /signup 에서 교적카드(completeRegistry)부터 작성
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
 - 성도 묵상(meditations): 기본 비공개, is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지

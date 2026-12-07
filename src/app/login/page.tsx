@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/Container";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import SocialLogin from "@/components/SocialLogin";
+import { safeNext } from "@/lib/auth";
+import { getEnabledProviders } from "@/lib/social";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = { title: "로그인" };
@@ -12,6 +15,7 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
+  const providers = await getEnabledProviders();
   return (
     <Container className="mt-16 max-w-md">
       <h1 className="text-2xl font-bold text-gray-900">로그인</h1>
@@ -30,6 +34,16 @@ export default async function LoginPage({
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           인증 링크를 처리하지 못했습니다. 인증은 이미 완료되었을 수 있으니 먼저 로그인해 보시고, 안 되면 교회 사무실에 문의해 주세요.
         </p>
+      )}
+      {providers.length > 0 && (
+        <div className="mt-8">
+          <SocialLogin providers={providers} next={safeNext(next)} />
+          <div className="mt-6 flex items-center gap-3 text-xs text-gray-400">
+            <span className="h-px flex-1 bg-gray-200" />
+            또는 이메일로 로그인
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
+        </div>
       )}
       <LoginForm next={next ?? "/meditation"} />
       <p className="mt-6 text-center text-sm text-gray-600">
