@@ -16,8 +16,7 @@ export const REGISTRATION_TYPES = ["새가족 (처음 등록)", "기존교인 (�
 /** 현재 직분 */
 export const POSITIONS = ["성도", "서리집사", "안수집사", "권사", "장로", "전도사", "강도사", "목사", "기타"] as const;
 
-/** 소속기관 (셀처치·부서) — 교회의 실제 셀·부서 이름으로 바꿔 주세요 */
-export const CELLS: readonly string[] = ["실로암", "배정 희망 (미정)"];
+/* 소속기관(셀처치·부서) 목록은 DB(cells)에서 관리합니다 → 관리자 > 소속기관 관리 */
 
 /** 양육 이수 과정 */
 export const TRAININGS = ["새가족성경공부", "성경맥잡기", "일대일 제자훈련", "셀리더교육", "전도훈련", "교사강습"] as const;

@@ -7,7 +7,6 @@ import FamilyEditor from "@/components/FamilyEditor";
 import {
   BAPTISM,
   BIRTH_CALENDARS,
-  CELLS,
   HOUSEHOLD_RELATIONS,
   MINISTRIES,
   POSITIONS,
@@ -20,7 +19,7 @@ import { ageOn } from "@/lib/registry";
 import type { FamilyMember } from "@/lib/types";
 
 /** 온라인 교적카드 — 1 기본 인적사항 / 2 신앙 이력 / 3 직분·소속·양육·사역 / 4 가족 / 5 개인정보 동의 */
-export default function SignupForm() {
+export default function SignupForm({ cells }: { cells: string[] }) {
   const [state, action, pending] = useActionState(signup, null);
   const [photo, setPhoto] = useState(""); // 줄인 사진 (data URL)
   const [photoError, setPhotoError] = useState("");
@@ -203,7 +202,7 @@ export default function SignupForm() {
             <Select name="position" options={POSITIONS} defaultValue="성도" required />
           </Field>
           <Field label="소속기관 (셀처치 · 부서)">
-            <Select name="cell" options={CELLS} defaultValue={CELLS[0]} />
+            <Select name="cell" options={cells} placeholder="아직 정하지 않음" defaultValue={cells[0] ?? ""} />
           </Field>
         </div>
 

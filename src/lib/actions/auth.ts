@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/auth";
 import type { ActionState } from "@/lib/types";
 import { hasMinorFamily, parseRegistry, validateRegistry } from "@/lib/registry";
 import { todayKST } from "@/lib/meditations";
+import { getActiveCellNames } from "@/lib/cells";
 
 /** 화면에서 줄여 보낸 사진(data:image/jpeg;base64,...) → 바이트. 2MB 넘거나 형식이 다르면 무시 */
 function decodePhoto(dataUrl: string): Uint8Array | null {
@@ -51,6 +52,8 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
   const invalid = validateRegistry(r);
   if (invalid) return { ok: false, message: invalid };
   if (formData.get("privacy") !== "on") return { ok: false, message: "[필수] 개인정보 수집·이용에 동의해 주세요." };
+  // 소속기관은 관리자가 등록한 목록에 있는 것만 허용
+  if (r.cell && !(await getActiveCellNames()).includes(r.cell)) r.cell = null;
   const consentMinor = formData.get("consent_minor") === "on";
   if (hasMinorFamily(r.family) && !consentMinor) {
     return { ok: false, message: "만 14세 미만 가족을 적으셨습니다. 법정대리인 동의에 체크해 주세요." };

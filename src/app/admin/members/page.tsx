@@ -2,9 +2,10 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import { inputClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
+import { getAllCells } from "@/lib/cells";
 import { setMemberStage, setMemberStatus } from "@/lib/actions/admin";
 import { ageOf, applyMemberFilters, filtersToQuery, parseMemberFilters } from "@/lib/members";
-import { BAPTISM, CELLS, DISTRICTS, GENDERS, MINISTRIES, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL, TRAININGS } from "@/data/memberFields";
+import { BAPTISM, DISTRICTS, GENDERS, MINISTRIES, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL, TRAININGS } from "@/data/memberFields";
 import type { Profile, RegistrationStage } from "@/lib/types";
 
 const PAGE_SIZE = 50;
@@ -45,9 +46,8 @@ export default async function MembersPage({
     }),
   );
   const { data: cellRows } = await supabase.from("profiles").select("cell").not("cell", "is", null);
-  const cells = [...new Set([...CELLS, ...((cellRows ?? []) as { cell: string }[]).map((r) => r.cell)])].sort((a, b) =>
-    a.localeCompare(b, "ko"),
-  );
+  const listed = (await getAllCells()).map((c) => c.name);
+  const cells = [...new Set([...listed, ...((cellRows ?? []) as { cell: string }[]).map((r) => r.cell)])];
 
   const qs = filtersToQuery(filters);
 

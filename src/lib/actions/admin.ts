@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
 import { parseRegistry } from "@/lib/registry";
+import { cleanCellName } from "@/lib/cells";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const orNull = (s: string) => (s === "" ? null : s);
@@ -148,4 +149,70 @@ export async function saveCommentary(_prev: ActionState, formData: FormData): Pr
   revalidatePath("/admin/readings");
   revalidatePath(`/meditation/${date}`);
   return { ok: true, message: body ? "해설을 저장했습니다." : "해설을 삭제했습니다." };
+}
+
+/* ---------------- 소속기관 (셀처치·부서) ---------------- */
+
+export async function addCell(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const name = cleanCellName(str(formData, "name"));
+  if (!name) return { ok: false, message: "소속기관 이름을 입력해 주세요." };
+
+  const { data: last } = await supabase.from("cells").select("sort_order").order("sort_order", { ascending: false }).limit(1);
+  const next = ((last?.[0] as { sort_order: number } | undefined)?.sort_order ?? 0) + 1;
+
+  const { error } = await supabase.from("cells").insert({ name, sort_order: next });
+  if (error) {
+    return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `추가하지 못했습니다: ${error.message}` };
+  }
+  revalidatePath("/admin/cells");
+  revalidatePath("/signup");
+  return { ok: true, message: `'${name}'을(를) 추가했습니다.` };
+}
+
+/** 이름·순서·표시 여부 저장. 이름이 바뀌면 그 소속으로 배정된 성도도 새 이름으로 바꿈 */
+export async function updateCell(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const name = cleanCellName(str(formData, "name"));
+  const sortOrder = Math.max(0, Math.min(9999, Math.trunc(Number(str(formData, "sort_order")) || 0)));
+  const isActive = formData.get("is_active") === "on";
+  if (!id || !name) return { ok: false, message: "이름을 입력해 주세요." };
+
+  const { data: before } = await supabase.from("cells").select("name").eq("id", id).maybeSingle();
+  const oldName = (before as { name: string } | null)?.name;
+  if (!oldName) return { ok: false, message: "이미 삭제된 소속기관입니다." };
+
+  const { error } = await supabase.from("cells").update({ name, sort_order: sortOrder, is_active: isActive }).eq("id", id);
+  if (error) {
+    return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `저장하지 못했습니다: ${error.message}` };
+  }
+  let moved = 0;
+  if (oldName !== name) {
+    const { data: updated } = await supabase.from("profiles").update({ cell: name }).eq("cell", oldName).select("id");
+    moved = updated?.length ?? 0;
+  }
+  revalidatePath("/admin/cells");
+  revalidatePath("/admin/members");
+  revalidatePath("/signup");
+  return { ok: true, message: moved ? `저장했습니다. 배정된 성도 ${moved}명의 소속도 '${name}'(으)로 바꿨습니다.` : "저장했습니다." };
+}
+
+/** 삭제 — 배정된 성도가 있으면 삭제하지 않고 '숨김'을 권함 */
+export async function deleteCell(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const { data: cell } = await supabase.from("cells").select("name").eq("id", id).maybeSingle();
+  const name = (cell as { name: string } | null)?.name;
+  if (!name) return { ok: false, message: "이미 삭제된 소속기관입니다." };
+
+  const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("cell", name);
+  if (count) {
+    return { ok: false, message: `'${name}'에 배정된 성도가 ${count}명 있어 삭제할 수 없습니다. 대신 '숨김'으로 바꾸면 등록 양식에서만 사라집니다.` };
+  }
+  const { error } = await supabase.from("cells").delete().eq("id", id);
+  if (error) return { ok: false, message: `삭제하지 못했습니다: ${error.message}` };
+  revalidatePath("/admin/cells");
+  revalidatePath("/signup");
+  return { ok: true, message: `'${name}'을(를) 삭제했습니다.` };
 }

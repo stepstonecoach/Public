@@ -314,6 +314,30 @@ do $$ begin
 end $$;
 
 
+-- ---------- 4-1. 소속기관 (셀처치·부서) 목록 ---------------------------
+--   * 관리자가 추가·이름 변경·순서·숨김을 관리
+--   * 표시 중인 목록은 누구나 조회 (성도 등록 양식의 선택지)
+create table if not exists public.cells (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null unique check (char_length(btrim(name)) between 1 and 40),
+  sort_order int not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.cells enable row level security;
+
+drop policy if exists "cells: 표시 중인 목록 조회" on public.cells;
+create policy "cells: 표시 중인 목록 조회" on public.cells
+  for select to anon, authenticated using (is_active or public.is_admin());
+
+drop policy if exists "cells: 관리자 관리" on public.cells;
+create policy "cells: 관리자 관리" on public.cells
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+insert into public.cells (name, sort_order) values ('실로암', 1) on conflict (name) do nothing;
+
+
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------
 --   * 경로: member-photos/<사용자 id>/photo.jpg
 --   * 본인은 자기 폴더만 올리기·보기·지우기, 관리자는 모두 보기

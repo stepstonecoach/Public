@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
 import type { Profile } from "@/lib/types";
-import { CELLS } from "@/data/memberFields";
+import { getAllCells } from "@/lib/cells";
 import MemberEditForm from "./MemberEditForm";
 
 export default async function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,10 +12,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
   const { data } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const member = data as Profile;
-  const { data: cellRows } = await supabase.from("profiles").select("cell").not("cell", "is", null);
-  const cells = [...new Set([...CELLS, ...((cellRows ?? []) as { cell: string }[]).map((r) => r.cell)])].sort((a, b) =>
-    a.localeCompare(b, "ko"),
-  );
+  const cells = (await getAllCells()).map((c) => c.name);
 
   // 교적 사진 (비공개 저장소 → 1시간짜리 임시 주소)
   const photoUrl = member.photo_path

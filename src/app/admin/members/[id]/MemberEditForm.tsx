@@ -38,13 +38,8 @@ export default function MemberEditForm({ member: m, cells }: { member: Profile; 
               ))}
             </select>
           </Field>
-          <Field label="소속기관 (셀처치·부서)" hint="목록에 없으면 직접 입력">
-            <Input name="cell" defaultValue={m.cell ?? ""} list="cell-options" placeholder="미배정" />
-            <datalist id="cell-options">
-              {cells.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
+          <Field label="소속기관 (셀처치·부서)" hint="목록은 '소속기관 관리'에서 추가합니다">
+            <Select name="cell" options={withCurrent(cells, m.cell)} placeholder="미배정" defaultValue={m.cell ?? ""} />
           </Field>
           <Field label="사이트 이용 승인">
             <select name="status" defaultValue={m.status} className={inputClass}>

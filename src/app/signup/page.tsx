@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
 import { church } from "@/data/church";
+import { getActiveCellNames } from "@/lib/cells";
 import SignupForm from "./SignupForm";
 
 export const metadata: Metadata = { title: "성도 등록 (온라인 교적카드)" };
 
-export default function SignupPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SignupPage() {
+  const cells = await getActiveCellNames();
   return (
     <div className="bg-gray-50 pb-12">
       <Container className="max-w-4xl pt-8">
@@ -31,7 +35,7 @@ export default function SignupPage() {
             </li>
           </ol>
         </section>
-        <SignupForm />
+        <SignupForm cells={cells} />
       </Container>
     </div>
   );
