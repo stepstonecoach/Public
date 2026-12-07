@@ -4,7 +4,8 @@ import Container from "@/components/Container";
 import { requireApproved } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { isValidDate, kstIso } from "@/lib/meditations";
-import type { SharedMeditation } from "@/lib/types";
+import MeditationComments from "@/components/MeditationComments";
+import type { MeditationComment, SharedMeditation } from "@/lib/types";
 
 export const metadata: Metadata = { title: "은혜 나눔" };
 export const dynamic = "force-dynamic";
@@ -39,6 +40,13 @@ export default async function SharedMeditationsPage({ searchParams }: { searchPa
     items = await fetchPage(1);
   }
   const total = Number(items[0]?.total ?? 0);
+
+  // 이 페이지 묵상들의 댓글
+  const commentsBy = new Map<string, MeditationComment[]>();
+  if (items.length) {
+    const { data: cs } = await supabase.rpc("shared_meditation_comments", { p_ids: items.map((m) => m.id) });
+    for (const c of (cs ?? []) as MeditationComment[]) commentsBy.set(c.meditation_id, [...(commentsBy.get(c.meditation_id) ?? []), c]);
+  }
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   // 같은 날짜끼리 묶기
@@ -119,7 +127,10 @@ export default async function SharedMeditationsPage({ searchParams }: { searchPa
                   <li key={m.id} className="rounded-2xl border border-gray-200 bg-white p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="font-semibold text-brand-800">{m.passage_title || "본문"}</p>
-                      <p className="text-sm text-gray-500">{m.author_name} 성도</p>
+                      <p className="text-sm text-gray-500">
+                        {m.author_name} 성도
+                        {m.mine && <span className="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 text-xs text-brand-700">내 글</span>}
+                      </p>
                     </div>
                     <p className="mt-3 whitespace-pre-line leading-7 text-gray-800">{m.content}</p>
                     {m.prayer && (
@@ -128,6 +139,7 @@ export default async function SharedMeditationsPage({ searchParams }: { searchPa
                         <p className="mt-1 whitespace-pre-line text-gray-800">{m.prayer}</p>
                       </div>
                     )}
+                    <MeditationComments meditationId={m.id} comments={commentsBy.get(m.id) ?? []} />
                   </li>
                 ))}
               </ul>

@@ -10,6 +10,16 @@ import { kstIso, todayKST } from "@/lib/meditations";
 const HIDE_TODAY_KEY = "grace:today-popup-hidden"; // 값 = 숨긴 날짜 (오늘 하루 보지 않기)
 const CLOSED_SESSION_KEY = "grace:today-popup-closed"; // 이번 방문에서 닫음
 
+/**
+ * 공지 팝업이 이 팝업 다음에 뜨도록 알려 줌
+ * window.__graceMeditationPopup = "open" | "done" | "busy"(묵상 창을 연 경우 — 공지는 이번엔 띄우지 않음)
+ */
+export const MEDITATION_POPUP_EVENT = "grace:meditation-popup";
+function announce(state: "open" | "done" | "busy") {
+  (window as unknown as { __graceMeditationPopup?: string }).__graceMeditationPopup = state;
+  window.dispatchEvent(new CustomEvent(MEDITATION_POPUP_EVENT, { detail: state }));
+}
+
 /** 스마트폰으로 홈을 열면 [오늘의 묵상]을 팝업으로 보여 줌 (하루 한 번, 닫으면 이번 방문 동안 다시 안 뜸) */
 export default function TodayMeditationPopup({ motto }: { motto?: { year: number; text: string } | null }) {
   const [show, setShow] = useState(false);
@@ -18,14 +28,15 @@ export default function TodayMeditationPopup({ motto }: { motto?: { year: number
 
   useEffect(() => {
     const isPhone = window.matchMedia("(max-width: 767px)").matches;
-    if (!isPhone) return;
+    if (!isPhone) return announce("done");
     const t = todayKST();
     try {
-      if (window.localStorage.getItem(HIDE_TODAY_KEY) === t) return;
-      if (window.sessionStorage.getItem(CLOSED_SESSION_KEY) === "1") return;
+      if (window.localStorage.getItem(HIDE_TODAY_KEY) === t) return announce("done");
+      if (window.sessionStorage.getItem(CLOSED_SESSION_KEY) === "1") return announce("done");
     } catch {
       /* 저장 공간 사용 불가 — 그냥 표시 */
     }
+    announce("open");
     setToday(t);
     setShow(true);
     getReading(t)
@@ -42,13 +53,14 @@ export default function TodayMeditationPopup({ motto }: { motto?: { year: number
     return () => document.removeEventListener("keydown", onKey);
   }, [show]);
 
-  const close = () => {
+  const close = (reason: "done" | "busy" = "done") => {
     try {
       window.sessionStorage.setItem(CLOSED_SESSION_KEY, "1");
     } catch {
       /* 무시 */
     }
     setShow(false);
+    announce(reason);
   };
 
   const hideToday = () => {
@@ -83,12 +95,12 @@ export default function TodayMeditationPopup({ motto }: { motto?: { year: number
             말씀을 읽고, 마음에 주신 은혜를 기록하며 하루를 시작해 보세요.
           </p>
           <MeditateButton
-            onOpened={close}
+            onOpened={() => close("busy")}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-4 text-base font-bold text-white shadow-sm hover:bg-brand-700"
           />
           <Link
             href="/meditation/my"
-            onClick={close}
+            onClick={() => close("busy")}
             className="block w-full rounded-xl border border-brand-200 px-5 py-3 text-center text-sm font-semibold text-brand-700"
           >
             내 묵상 노트
@@ -100,7 +112,7 @@ export default function TodayMeditationPopup({ motto }: { motto?: { year: number
             오늘 하루 보지 않기
           </button>
           <span className="w-px bg-gray-100" />
-          <button type="button" onClick={close} className="flex-1 py-3.5 font-semibold text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={() => close()} className="flex-1 py-3.5 font-semibold text-gray-700 hover:bg-gray-50">
             닫기
           </button>
         </div>

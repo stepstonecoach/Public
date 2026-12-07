@@ -350,15 +350,64 @@ insert into public.cells (name, sort_order) values ('실로암', 1) on conflict 
 -- ---------- 4-2. 공개 묵상 나눔 (승인 성도만) ----------------------------
 -- 공개로 선택한 묵상을 작성자 이름과 함께 5개씩 보여 줌.
 -- profiles 는 본인·관리자만 읽을 수 있으므로, 이름은 이 함수로만 꺼냄 (승인 성도만 호출 가능)
+
+-- 묵상 나눔 댓글: 승인 성도가 공개 묵상에 남김. 본인·묵상 작성자·관리자가 지울 수 있음
+create table if not exists public.meditation_comments (
+  id            uuid primary key default gen_random_uuid(),
+  meditation_id uuid not null references public.meditations on delete cascade,
+  user_id       uuid not null default auth.uid() references public.profiles on delete cascade,
+  body          text not null check (char_length(btrim(body)) between 1 and 1000),
+  created_at    timestamptz not null default now()
+);
+create index if not exists meditation_comments_idx on public.meditation_comments (meditation_id, created_at);
+
+alter table public.meditation_comments enable row level security;
+drop policy if exists "meditation_comments: 공개 묵상 댓글 조회" on public.meditation_comments;
+create policy "meditation_comments: 공개 묵상 댓글 조회" on public.meditation_comments
+  for select to authenticated using (
+    user_id = auth.uid() or public.is_admin()
+    or (public.is_approved() and exists (select 1 from public.meditations m where m.id = meditation_id and m.is_public))
+  );
+drop policy if exists "meditation_comments: 승인 성도 작성" on public.meditation_comments;
+create policy "meditation_comments: 승인 성도 작성" on public.meditation_comments
+  for insert to authenticated with check (
+    user_id = auth.uid() and public.is_approved()
+    and exists (select 1 from public.meditations m where m.id = meditation_id and m.is_public)
+  );
+drop policy if exists "meditation_comments: 본인·묵상 작성자·관리자 삭제" on public.meditation_comments;
+create policy "meditation_comments: 본인·묵상 작성자·관리자 삭제" on public.meditation_comments
+  for delete to authenticated using (
+    user_id = auth.uid() or public.is_admin()
+    or exists (select 1 from public.meditations m where m.id = meditation_id and m.user_id = auth.uid())
+  );
+
+-- 댓글 목록 (작성자 이름 포함) — 승인 성도만, 공개 묵상의 댓글만
+drop function if exists public.shared_meditation_comments(uuid[]);
+create or replace function public.shared_meditation_comments(p_ids uuid[])
+returns table (id uuid, meditation_id uuid, body text, author_name text, created_at timestamptz, can_delete boolean)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.meditation_id, c.body, p.name, c.created_at,
+         (c.user_id = auth.uid() or m.user_id = auth.uid() or public.is_admin())
+  from public.meditation_comments c
+  join public.meditations m on m.id = c.meditation_id
+  join public.profiles p on p.id = c.user_id
+  where public.is_approved() and m.is_public and c.meditation_id = any(p_ids)
+  order by c.created_at;
+$$;
+revoke all on function public.shared_meditation_comments(uuid[]) from public, anon;
+grant execute on function public.shared_meditation_comments(uuid[]) to authenticated;
+
 drop function if exists public.shared_meditations(date, int, int);
 create or replace function public.shared_meditations(p_date date default null, p_limit int default 5, p_offset int default 0)
 returns table (
   id uuid, meditation_date date, passage_title text, content text, prayer text,
-  author_name text, created_at timestamptz, total bigint
+  author_name text, created_at timestamptz, total bigint, comment_count bigint, mine boolean
 )
 language sql stable security definer set search_path = public as $$
   select m.id, m.meditation_date, m.passage_title, m.content, m.prayer,
-         p.name, m.created_at, count(*) over ()
+         p.name, m.created_at, count(*) over (),
+         (select count(*) from public.meditation_comments c where c.meditation_id = m.id),
+         m.user_id = auth.uid()
   from public.meditations m
   join public.profiles p on p.id = m.user_id
   where m.is_public
@@ -585,6 +634,68 @@ select cron.schedule(
     );
   $cron$
 );
+
+
+-- ---------- 4-6. 소식: 공지사항 · 주보 (누구나 조회, 관리자만 작성) ---------
+create table if not exists public.notices (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null check (char_length(btrim(title)) between 1 and 100),
+  body         text not null default '' check (char_length(body) <= 10000),
+  pinned       boolean not null default false,   -- 목록 맨 위 고정
+  popup        boolean not null default false,   -- 첫 화면 팝업
+  popup_until  date,                             -- 이 날짜까지 팝업 (비우면 계속)
+  author_id    uuid default auth.uid() references public.profiles on delete set null,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists notices_list_idx on public.notices (pinned desc, created_at desc);
+
+drop trigger if exists notices_touch on public.notices;
+create trigger notices_touch before update on public.notices
+  for each row execute function public.touch_updated_at();
+
+alter table public.notices enable row level security;
+drop policy if exists "notices: 누구나 조회" on public.notices;
+create policy "notices: 누구나 조회" on public.notices for select to anon, authenticated using (true);
+drop policy if exists "notices: 관리자 관리" on public.notices;
+create policy "notices: 관리자 관리" on public.notices
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create table if not exists public.bulletins (
+  id             uuid primary key default gen_random_uuid(),
+  bulletin_date  date not null unique,               -- 주일 날짜
+  title          text not null default '' check (char_length(title) <= 100),
+  body           text check (body is null or char_length(body) <= 20000),
+  files          jsonb not null default '[]'::jsonb, -- [{path, name, type}] (bulletins 저장소)
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+drop trigger if exists bulletins_touch on public.bulletins;
+create trigger bulletins_touch before update on public.bulletins
+  for each row execute function public.touch_updated_at();
+
+alter table public.bulletins enable row level security;
+drop policy if exists "bulletins: 누구나 조회" on public.bulletins;
+create policy "bulletins: 누구나 조회" on public.bulletins for select to anon, authenticated using (true);
+drop policy if exists "bulletins: 관리자 관리" on public.bulletins;
+create policy "bulletins: 관리자 관리" on public.bulletins
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 주보 파일 저장소 (공개 읽기, 관리자만 올리기·지우기) — 이미지·PDF 10MB까지
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('bulletins', 'bulletins', true, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+on conflict (id) do nothing;
+
+drop policy if exists "bulletins: 관리자 업로드" on storage.objects;
+create policy "bulletins: 관리자 업로드" on storage.objects
+  for insert to authenticated with check (bucket_id = 'bulletins' and public.is_admin());
+drop policy if exists "bulletins: 관리자 수정" on storage.objects;
+create policy "bulletins: 관리자 수정" on storage.objects
+  for update to authenticated using (bucket_id = 'bulletins' and public.is_admin());
+drop policy if exists "bulletins: 관리자 삭제" on storage.objects;
+create policy "bulletins: 관리자 삭제" on storage.objects
+  for delete to authenticated using (bucket_id = 'bulletins' and public.is_admin());
 
 
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------

@@ -125,6 +125,38 @@ export type SharedMeditation = {
   author_name: string;
   created_at: string;
   total: number;
+  comment_count: number;
+  mine: boolean;
+};
+
+export type MeditationComment = {
+  id: string;
+  meditation_id: string;
+  body: string;
+  author_name: string;
+  created_at: string;
+  can_delete: boolean;
+};
+
+/** 소식 */
+export type Notice = {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  popup: boolean;
+  popup_until: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type BulletinFile = { path: string; name: string; type: string };
+export type Bulletin = {
+  id: string;
+  bulletin_date: string;
+  title: string;
+  body: string | null;
+  files: BulletinFile[];
+  created_at: string;
 };
 
 /** 그레이스 달력 */

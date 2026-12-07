@@ -4,6 +4,7 @@ import SermonCard from "@/components/SermonCard";
 import MeditationCard from "@/components/MeditationCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
+import NoticePopup from "@/components/NoticePopup";
 import { church, currentMotto } from "@/data/church";
 import { getVideos } from "@/lib/videos";
 
@@ -16,6 +17,7 @@ export default async function HomePage() {
   return (
     <>
       <TodayMeditationPopup motto={motto} />
+      <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-20 sm:py-28">
