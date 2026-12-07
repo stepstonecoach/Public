@@ -21,6 +21,11 @@ export default async function LoginPage({
           회원 기능을 준비하고 있습니다. 설정이 끝나면 로그인과 매일묵상을 이용하실 수 있습니다.
         </p>
       )}
+      {next?.includes("meditate=1") && (
+        <p className="mt-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          작성하던 묵상은 이 기기에 임시 저장되어 있습니다. 로그인하면 그대로 이어서 저장할 수 있어요.
+        </p>
+      )}
       {error === "confirm" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           이메일 인증 링크가 만료되었거나 올바르지 않습니다. 다시 로그인하거나 관리자에게 문의해 주세요.

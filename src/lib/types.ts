@@ -40,11 +40,15 @@ export type Commentary = {
   updated_at: string;
 };
 
-export type Journal = {
+export type Meditation = {
   id: string;
   user_id: string;
-  reading_date: string;
-  body: string;
+  meditation_date: string; // YYYY-MM-DD
+  passage_title: string;
+  content: string;
+  prayer: string | null;
+  is_public: boolean;
+  created_at: string;
   updated_at: string;
 };
 

@@ -53,8 +53,8 @@ export const church = {
   /** 유튜브 채널 ID (공개 정보) — 환경변수 YOUTUBE_CHANNEL_ID 가 없으면 이 값을 사용 */
   youtubeChannelId: "UCgIzsXTpKWrWXA-N1adJe4Q",
   instagramUrl: "https://www.instagram.com/ingrace.church/",
-  /** 성서유니온 매일성경 오늘의 본문 (읽기표 참고용 링크) — 주소가 맞는지 확인하세요 */
-  suTodayUrl: "https://sum.su.or.kr:8888/bible/today",
+  /** 성서유니온 매일성경 공식 사이트 — 묵상 패널의 [오늘의 본문 열기] 팝업으로 엽니다 (본문을 가져오지 않음) */
+  suUrl: "https://su.or.kr",
 
   /** 온라인 헌금 */
   offering: {

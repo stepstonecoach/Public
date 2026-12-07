@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import CommentaryButton from "@/components/CommentaryButton";
-import JournalForm from "@/components/JournalForm";
+import MeditateButton from "@/components/MeditateButton";
+import MeditationNotes from "@/components/MeditationNotes";
 import { church } from "@/data/church";
 import { requireApproved } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { addDays, isValidDate, kstIso, todayKST } from "@/lib/meditations";
-import type { Commentary, DailyReading, Journal } from "@/lib/types";
+import type { Commentary, DailyReading, Meditation } from "@/lib/types";
 
 export const metadata: Metadata = { title: "매일묵상" };
 export const dynamic = "force-dynamic";
@@ -21,14 +22,19 @@ export default async function MeditationPage({ params }: Props) {
 
   const { supabase, user } = await requireApproved(`/meditation/${date}`);
 
-  const [readingRes, commentaryRes, journalRes] = await Promise.all([
+  const [readingRes, commentaryRes, notesRes] = await Promise.all([
     supabase.from("daily_readings").select("*").eq("reading_date", date).maybeSingle(),
     supabase.from("commentaries").select("*").eq("reading_date", date).maybeSingle(),
-    supabase.from("journals").select("*").eq("reading_date", date).eq("user_id", user.id).maybeSingle(),
+    supabase
+      .from("meditations")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("meditation_date", date)
+      .order("created_at", { ascending: false }),
   ]);
   const reading = readingRes.data as DailyReading | null;
   const commentary = commentaryRes.data as Commentary | null;
-  const journal = journalRes.data as Journal | null;
+  const notes = (notesRes.data ?? []) as Meditation[];
 
   const today = todayKST();
 
@@ -46,7 +52,7 @@ export default async function MeditationPage({ params }: Props) {
             </Link>
           )}
           <Link href="/meditation/my" className="rounded-full px-3 py-1 text-gray-600 hover:bg-gray-100">
-            내 묵상 모아보기
+            내 묵상 노트
           </Link>
         </div>
         <Link href={`/meditation/${addDays(date, 1)}`} className="rounded-lg px-3 py-2 text-gray-600 hover:bg-gray-100">
@@ -83,9 +89,16 @@ export default async function MeditationPage({ params }: Props) {
 
       {/* 나의 묵상 */}
       <section className="mt-10">
-        <h2 className="text-lg font-bold text-gray-900">나의 묵상</h2>
-        <p className="mt-1 text-sm text-gray-500">기록한 내용은 본인만 볼 수 있습니다.</p>
-        <JournalForm date={date} initialBody={journal?.body ?? ""} />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">나의 묵상</h2>
+            <p className="mt-1 text-sm text-gray-500">기본은 나만 보기이며, 원하면 성도들과 은혜를 나눌 수 있습니다.</p>
+          </div>
+          <MeditateButton date={date} passage={reading?.reference ?? ""} />
+        </div>
+        <div className="mt-5">
+          <MeditationNotes items={notes} emptyText="이 날짜에 기록한 묵상이 아직 없습니다." />
+        </div>
       </section>
     </Container>
   );

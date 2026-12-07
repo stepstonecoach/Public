@@ -178,23 +178,75 @@ create policy "commentaries: 관리자 관리" on public.commentaries
   for all using (public.is_admin()) with check (public.is_admin());
 
 
--- ---------- 4. 성도 개인 묵상 기록 (본인만 볼 수 있음) ------------------
-create table if not exists public.journals (
-  id           uuid primary key default gen_random_uuid(),
-  user_id      uuid not null references public.profiles on delete cascade,
-  reading_date date not null,
-  body         text not null default '',
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
-  unique (user_id, reading_date)
+-- ---------- 4. 성도 묵상 노트 ------------------------------------------
+--   * 기본은 비공개(나만 보기). 공개(성도들과 은혜 나누기)로 쓴 글만 승인된 성도가 볼 수 있음
+--   * 작성·수정·삭제는 본인만. 관리자도 남의 비공개 묵상은 볼 수 없음
+create table if not exists public.meditations (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null default auth.uid() references public.profiles on delete cascade,
+  meditation_date date not null,
+  passage_title   text not null default '',   -- 예: 창세기 1:1-10
+  content         text not null,              -- 나의 묵상
+  prayer          text,                       -- 오늘의 기도 (선택)
+  is_public       boolean not null default false,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  constraint meditations_content_len check (char_length(content) between 1 and 20000),
+  constraint meditations_passage_len check (char_length(passage_title) <= 200),
+  constraint meditations_prayer_len  check (prayer is null or char_length(prayer) <= 5000)
 );
 
-alter table public.journals enable row level security;
+create index if not exists meditations_user_idx
+  on public.meditations (user_id, meditation_date desc, created_at desc);
+create index if not exists meditations_public_idx
+  on public.meditations (meditation_date desc) where is_public;
 
-drop policy if exists "journals: 본인만" on public.journals;
-create policy "journals: 본인만" on public.journals
-  for all using (user_id = auth.uid() and public.is_approved())
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists meditations_touch on public.meditations;
+create trigger meditations_touch
+  before update on public.meditations
+  for each row execute function public.touch_updated_at();
+
+alter table public.meditations enable row level security;
+
+drop policy if exists "meditations: 본인 또는 공개글 조회" on public.meditations;
+create policy "meditations: 본인 또는 공개글 조회" on public.meditations
+  for select using (user_id = auth.uid() or (is_public and public.is_approved()));
+
+drop policy if exists "meditations: 승인 성도 본인 작성" on public.meditations;
+create policy "meditations: 승인 성도 본인 작성" on public.meditations
+  for insert with check (user_id = auth.uid() and public.is_approved());
+
+drop policy if exists "meditations: 본인 수정" on public.meditations;
+create policy "meditations: 본인 수정" on public.meditations
+  for update using (user_id = auth.uid())
   with check (user_id = auth.uid() and public.is_approved());
+
+drop policy if exists "meditations: 본인 삭제" on public.meditations;
+create policy "meditations: 본인 삭제" on public.meditations
+  for delete using (user_id = auth.uid());
+
+-- 이전 버전의 journals 테이블이 있으면 내용을 meditations 로 옮김 (여러 번 실행해도 중복되지 않음)
+do $$ begin
+  if to_regclass('public.journals') is not null then
+    insert into public.meditations (user_id, meditation_date, passage_title, content, created_at, updated_at)
+    select j.user_id, j.reading_date, coalesce(r.reference, ''), j.body, j.created_at, j.updated_at
+    from public.journals j
+    left join public.daily_readings r on r.reading_date = j.reading_date
+    where btrim(j.body) <> ''
+      and not exists (
+        select 1 from public.meditations m
+        where m.user_id = j.user_id and m.meditation_date = j.reading_date and m.content = j.body
+      );
+  end if;
+end $$;
 
 
 -- =====================================================================
