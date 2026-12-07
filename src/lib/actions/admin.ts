@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
+import { parseRegistry } from "@/lib/registry";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const orNull = (s: string) => (s === "" ? null : s);
@@ -31,24 +32,20 @@ export async function updateMember(_prev: ActionState, formData: FormData): Prom
     return { ok: false, message: "본인의 관리자 권한이나 승인 상태는 해제할 수 없습니다." };
   }
 
+  const r = parseRegistry(formData);
+  if (!r.name) return { ok: false, message: "성명을 입력해 주세요." };
+
   const { error } = await supabase
     .from("profiles")
     .update({
-      name: str(formData, "name"),
-      phone: orNull(str(formData, "phone")),
-      birth_date: orNull(str(formData, "birth_date")),
-      gender: orNull(str(formData, "gender")),
-      address: orNull(str(formData, "address")),
+      ...r,
       district: orNull(str(formData, "district")),
-      position: orNull(str(formData, "position")),
-      baptism: orNull(str(formData, "baptism")),
-      registered_at: orNull(str(formData, "registered_at")),
       family_note: orNull(str(formData, "family_note")),
       memo: orNull(str(formData, "memo")),
-      cell: orNull(str(formData, "cell")),
       registration_stage: ["temporary", "education", "regular"].includes(str(formData, "registration_stage"))
         ? str(formData, "registration_stage")
         : "temporary",
+      consent_directory: formData.get("consent_directory") === "on",
       status,
       role,
     })

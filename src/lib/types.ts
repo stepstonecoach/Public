@@ -2,6 +2,15 @@ export type MemberStatus = "pending" | "approved" | "rejected";
 export type MemberRole = "member" | "admin";
 export type RegistrationStage = "temporary" | "education" | "regular";
 
+/** 가족 사항 한 사람 */
+export type FamilyMember = {
+  name: string;
+  relation: string;
+  birth_date: string; // YYYY-MM-DD 또는 ""
+  phone: string;
+  attends: boolean; // 본 교회 출석
+};
+
 export type Profile = {
   id: string;
   email: string | null;
@@ -20,6 +29,25 @@ export type Profile = {
   status: MemberStatus;
   registration_stage: RegistrationStage;
   cell: string | null;
+  // 온라인 교적카드 항목
+  member_no: string | null;
+  photo_path: string | null;
+  birth_calendar: "양력" | "음력" | null;
+  household_head: string | null;
+  household_relation: string | null;
+  occupation: string | null;
+  car_number: string | null;
+  baptism_date: string | null;
+  baptism_church: string | null;
+  registration_type: string | null;
+  previous_church: string | null;
+  training: string[];
+  ministries: string[];
+  prayer_request: string | null;
+  visit_requested: boolean;
+  family: FamilyMember[];
+  consent_minor: boolean;
+  consent_directory: boolean;
   role: MemberRole;
   privacy_agreed_at: string | null;
   created_at: string;

@@ -17,16 +17,38 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
     a.localeCompare(b, "ko"),
   );
 
+  // 교적 사진 (비공개 저장소 → 1시간짜리 임시 주소)
+  const photoUrl = member.photo_path
+    ? (await supabase.storage.from("member-photos").createSignedUrl(member.photo_path, 3600)).data?.signedUrl ?? null
+    : null;
+
   return (
     <Container className="mt-8 max-w-3xl">
       <Link href="/admin/members" className="text-sm text-brand-600 hover:text-brand-800">
         ← 성도 목록
       </Link>
-      <h1 className="mt-4 text-2xl font-bold text-gray-900">{member.name || "(이름 없음)"}</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        {member.email} · 가입 {member.created_at.slice(0, 10)}
-        {member.privacy_agreed_at && ` · 개인정보 동의 ${member.privacy_agreed_at.slice(0, 10)}`}
-      </p>
+      <div className="mt-4 flex items-center gap-4">
+        <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-100 text-xs text-gray-400">
+          {photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photoUrl} alt={`${member.name} 교적 사진`} className="h-full w-full object-cover" />
+          ) : (
+            "사진 없음"
+          )}
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{member.name || "(이름 없음)"}</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {member.email} · 가입 {member.created_at.slice(0, 10)}
+            {member.member_no && ` · 교인번호 ${member.member_no}`}
+          </p>
+          {member.visit_requested && (
+            <span className="mt-2 inline-block rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-semibold text-accent-700">
+              목회자 심방 희망
+            </span>
+          )}
+        </div>
+      </div>
       <MemberEditForm member={member} cells={cells} />
     </Container>
   );

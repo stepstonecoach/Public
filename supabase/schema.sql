@@ -52,6 +52,36 @@ alter table public.profiles
 create index if not exists profiles_stage_idx on public.profiles (registration_stage);
 create index if not exists profiles_cell_idx  on public.profiles (cell);
 
+-- 온라인 교적카드 항목 (주민등록번호 등 고유식별정보는 수집하지 않음)
+alter table public.profiles
+  add column if not exists member_no          text,                       -- 교인번호
+  add column if not exists photo_path         text,                       -- 교적 사진 (storage: member-photos)
+  add column if not exists birth_calendar     text,                       -- 양력/음력
+  add column if not exists household_head     text,                       -- 세대주 성명
+  add column if not exists household_relation text,                       -- 세대주와의 관계
+  add column if not exists occupation         text,                       -- 직업/직장
+  add column if not exists car_number         text,                       -- 차량번호
+  add column if not exists baptism_date       date,                       -- 세례(입교) 일자
+  add column if not exists baptism_church     text,                       -- 세례(입교) 집례 교회
+  add column if not exists registration_type  text,                       -- 등록 구분
+  add column if not exists previous_church    text,                       -- 이전 출석교회 / 인도자
+  add column if not exists training           text[] not null default '{}', -- 양육 이수 과정
+  add column if not exists ministries         text[] not null default '{}', -- 봉사부서 (현재/희망)
+  add column if not exists prayer_request     text,                       -- 기도제목·심방 요청 (교역자 열람용)
+  add column if not exists visit_requested    boolean not null default false, -- 목회자 심방 희망
+  add column if not exists family             jsonb not null default '[]'::jsonb, -- 가족 사항
+  add column if not exists consent_minor      boolean not null default false, -- 14세 미만 자녀 법정대리인 동의
+  add column if not exists consent_directory  boolean not null default false; -- 요람·연락망 공유 동의
+
+do $$ begin
+  alter table public.profiles add constraint profiles_birth_calendar_chk check (birth_calendar in ('양력', '음력'));
+exception when duplicate_object then null; end $$;
+
+create index if not exists profiles_member_no_idx  on public.profiles (member_no);
+create index if not exists profiles_visit_idx      on public.profiles (visit_requested) where visit_requested;
+create index if not exists profiles_ministries_idx on public.profiles using gin (ministries);
+create index if not exists profiles_training_idx   on public.profiles using gin (training);
+
 -- 권한 확인 함수 (RLS 안에서 재귀 없이 쓰기 위해 security definer)
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
@@ -72,25 +102,48 @@ $$;
 -- 가입하면 auth.users 의 메타데이터로 profiles 행을 자동 생성
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  arr_training text[] := coalesce(array(select jsonb_array_elements_text(coalesce(m->'training', '[]'::jsonb))), '{}');
+  arr_ministries text[] := coalesce(array(select jsonb_array_elements_text(coalesce(m->'ministries', '[]'::jsonb))), '{}');
 begin
   insert into public.profiles (
-    id, email, name, phone, birth_date, gender, address, district,
-    position, baptism, registered_at, family_note, privacy_agreed_at
+    id, email, name, phone, birth_date, birth_calendar, gender, address,
+    member_no, household_head, household_relation, occupation, car_number,
+    baptism, baptism_date, baptism_church, registration_type, registered_at, previous_church,
+    position, cell, training, ministries, prayer_request, visit_requested,
+    family, family_note, privacy_agreed_at, consent_minor, consent_directory
   ) values (
     new.id,
     new.email,
     coalesce(m->>'name', ''),
     nullif(m->>'phone', ''),
     nullif(m->>'birth_date', '')::date,
+    nullif(m->>'birth_calendar', ''),
     nullif(m->>'gender', ''),
     nullif(m->>'address', ''),
-    nullif(m->>'district', ''),
-    nullif(m->>'position', ''),
+    nullif(m->>'member_no', ''),
+    nullif(m->>'household_head', ''),
+    nullif(m->>'household_relation', ''),
+    nullif(m->>'occupation', ''),
+    nullif(m->>'car_number', ''),
     nullif(m->>'baptism', ''),
+    nullif(m->>'baptism_date', '')::date,
+    nullif(m->>'baptism_church', ''),
+    nullif(m->>'registration_type', ''),
     nullif(m->>'registered_at', '')::date,
+    nullif(m->>'previous_church', ''),
+    nullif(m->>'position', ''),
+    nullif(m->>'cell', ''),
+    arr_training,
+    arr_ministries,
+    nullif(m->>'prayer_request', ''),
+    coalesce((m->>'visit_requested')::boolean, false),
+    case when jsonb_typeof(m->'family') = 'array' then m->'family' else '[]'::jsonb end,
     nullif(m->>'family_note', ''),
-    nullif(m->>'privacy_agreed_at', '')::timestamptz
+    nullif(m->>'privacy_agreed_at', '')::timestamptz,
+    coalesce((m->>'consent_minor')::boolean, false),
+    coalesce((m->>'consent_directory')::boolean, false)
   )
   on conflict (id) do nothing;
   return new;
@@ -256,6 +309,34 @@ do $$ begin
       );
   end if;
 end $$;
+
+
+-- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------
+--   * 경로: member-photos/<사용자 id>/photo.jpg
+--   * 본인은 자기 폴더만 올리기·보기·지우기, 관리자는 모두 보기
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('member-photos', 'member-photos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "member-photos: 본인 업로드" on storage.objects;
+create policy "member-photos: 본인 업로드" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'member-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "member-photos: 본인 수정" on storage.objects;
+create policy "member-photos: 본인 수정" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'member-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "member-photos: 본인·관리자 조회" on storage.objects;
+create policy "member-photos: 본인·관리자 조회" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'member-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+drop policy if exists "member-photos: 본인·관리자 삭제" on storage.objects;
+create policy "member-photos: 본인·관리자 삭제" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'member-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 
 -- =====================================================================

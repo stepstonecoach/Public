@@ -4,7 +4,7 @@ import { inputClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { setMemberStage, setMemberStatus } from "@/lib/actions/admin";
 import { ageOf, applyMemberFilters, filtersToQuery, parseMemberFilters } from "@/lib/members";
-import { BAPTISM, CELLS, DISTRICTS, GENDERS, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL } from "@/data/memberFields";
+import { BAPTISM, CELLS, DISTRICTS, GENDERS, MINISTRIES, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL, TRAININGS } from "@/data/memberFields";
 import type { Profile, RegistrationStage } from "@/lib/types";
 
 const PAGE_SIZE = 50;
@@ -93,7 +93,7 @@ export default async function MembersPage({
         <input
           name="q"
           defaultValue={filters.q}
-          placeholder="이름·휴대폰·이메일·주소·가족·메모"
+          placeholder="이름·교인번호·휴대폰·이메일·주소·직업·차량·메모"
           className={`${inputClass} sm:col-span-2 lg:col-span-2`}
         />
         <Sel name="stage" value={filters.stage} label="등록 단계" options={Object.entries(STAGE_LABEL)} />
@@ -104,6 +104,9 @@ export default async function MembersPage({
           options={[["none", "셀 미배정"], ...cells.map((c) => [c, c])]}
         />
         <Sel name="status" value={filters.status} label="사이트 승인" options={Object.entries(STATUS_LABEL)} />
+        <Sel name="ministry" value={filters.ministry} label="봉사부서" options={MINISTRIES.map((d) => [d, d])} />
+        <Sel name="training" value={filters.training} label="양육 과정" options={TRAININGS.map((d) => [d, d])} />
+        <Sel name="visit" value={filters.visit} label="심방 희망 (전체)" options={[["1", "심방 희망자만"]]} />
         <Sel name="district" value={filters.district} label="교구/구역" options={DISTRICTS.map((d) => [d, d])} />
         <Sel name="position" value={filters.position} label="직분" options={POSITIONS.map((d) => [d, d])} />
         <Sel name="baptism" value={filters.baptism} label="신급" options={BAPTISM.map((d) => [d, d])} />
