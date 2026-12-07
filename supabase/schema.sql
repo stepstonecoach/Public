@@ -156,10 +156,13 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- 일반 성도가 자기 status/role/memo 를 바꾸지 못하게 막기
+--   * 로그인한 사용자(auth.uid() 있음)가 관리자가 아닐 때만 막음
+--   * SQL Editor 등 서버 쪽 작업(auth.uid() 없음)은 통과 — 첫 관리자 지정이 가능하도록
+--     (비로그인 사용자는 RLS 때문에 profiles 를 수정할 수 없음)
 create or replace function public.protect_profile_columns()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then
+  if auth.uid() is not null and not public.is_admin() then
     new.status := old.status;
     new.role   := old.role;
     new.memo   := old.memo;
