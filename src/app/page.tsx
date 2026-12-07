@@ -3,6 +3,7 @@ import Container from "@/components/Container";
 import SermonCard from "@/components/SermonCard";
 import MeditationCard from "@/components/MeditationCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
+import GraceCalendar from "@/components/GraceCalendar";
 import { church, currentMotto } from "@/data/church";
 import { getSermons } from "@/lib/youtube";
 
@@ -58,20 +59,10 @@ export default async function HomePage() {
         )}
       </Container>
 
-      {/* 예배 시간 요약 */}
+      {/* 그레이스 달력 */}
       <Container className="mt-16">
-        <SectionTitle title="예배 시간" href="/worship" />
-        <ul className="grid rounded-2xl bg-brand-50 px-4 py-2 sm:grid-cols-2 sm:gap-x-8 sm:px-6">
-          {church.worship.map((w) => (
-            <li key={w.name} className="flex items-baseline gap-3 border-b border-brand-100 py-2 text-sm last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
-              <span className="w-28 shrink-0 font-semibold text-brand-800">{w.name}</span>
-              <span className="text-gray-700">
-                {w.day} {w.time}
-                <span className="ml-1 text-xs text-gray-500">· {w.place}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <h2 className="mb-6 text-2xl font-bold text-gray-900">그레이스 달력</h2>
+        <GraceCalendar />
       </Container>
     </>
   );

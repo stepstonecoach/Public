@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const tabs = [
   { href: "/admin/members", label: "성도 관리" },
   { href: "/admin/cell-reports", label: "셀보고서" },
+  { href: "/admin/calendar", label: "그레이스 달력" },
   { href: "/admin/cells", label: "소속기관 관리" },
   { href: "/admin/readings", label: "본문·해설 관리" },
 ];

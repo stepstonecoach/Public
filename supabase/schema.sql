@@ -432,6 +432,47 @@ create policy "cell_reports: 작성자 또는 관리자 삭제" on public.cell_r
   for delete to authenticated using (author_id = auth.uid() or public.is_admin());
 
 
+-- ---------- 4-4. 그레이스 달력 (첫 화면 공개, 관리자만 수정) --------------
+-- 주요 일정: 하루에 여러 개
+create table if not exists public.calendar_events (
+  id         uuid primary key default gen_random_uuid(),
+  event_date date not null,
+  title      text not null check (char_length(btrim(title)) between 1 and 60),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists calendar_events_date_idx on public.calendar_events (event_date, sort_order, created_at);
+
+alter table public.calendar_events enable row level security;
+drop policy if exists "calendar_events: 누구나 조회" on public.calendar_events;
+create policy "calendar_events: 누구나 조회" on public.calendar_events
+  for select to anon, authenticated using (true);
+drop policy if exists "calendar_events: 관리자 관리" on public.calendar_events;
+create policy "calendar_events: 관리자 관리" on public.calendar_events
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 주일 섬김: 대표기도자 · 봉사 담당자 (주일만)
+create table if not exists public.sunday_duties (
+  duty_date     date primary key check (extract(dow from duty_date) = 0),
+  prayer_leader text check (prayer_leader is null or char_length(prayer_leader) <= 40),
+  servers       text check (servers is null or char_length(servers) <= 300),
+  updated_at    timestamptz not null default now()
+);
+
+drop trigger if exists sunday_duties_touch on public.sunday_duties;
+create trigger sunday_duties_touch
+  before update on public.sunday_duties
+  for each row execute function public.touch_updated_at();
+
+alter table public.sunday_duties enable row level security;
+drop policy if exists "sunday_duties: 누구나 조회" on public.sunday_duties;
+create policy "sunday_duties: 누구나 조회" on public.sunday_duties
+  for select to anon, authenticated using (true);
+drop policy if exists "sunday_duties: 관리자 관리" on public.sunday_duties;
+create policy "sunday_duties: 관리자 관리" on public.sunday_duties
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------
 --   * 경로: member-photos/<사용자 id>/photo.jpg
 --   * 본인은 자기 폴더만 올리기·보기·지우기, 관리자는 모두 보기

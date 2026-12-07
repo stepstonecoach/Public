@@ -1,0 +1,160 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { addEvent, deleteEvent, importDuties, saveDuty, updateEvent } from "@/lib/actions/calendar";
+import { Button, Notice, inputClass } from "@/components/ui";
+import type { CalendarEvent, SundayDuty } from "@/lib/types";
+
+/** 엑셀 양식 다운로드 + 일괄 업데이트 */
+export function DutyExcel({ month }: { month: string }) {
+  const [state, action, pending] = useActionState(importDuties, null);
+  const router = useRouter();
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) {
+      ref.current?.reset();
+      router.refresh();
+    }
+  }, [state, router]);
+
+  return (
+    <section className="rounded-2xl border border-accent-300 bg-accent-100/30 p-5">
+      <h2 className="font-bold text-gray-900">주일 대표기도자 · 봉사 담당자 엑셀로 한꺼번에 입력</h2>
+      <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600">
+        <li>기간을 골라 양식을 내려받습니다. 그 기간의 모든 주일과 지금 입력된 내용이 채워져 있습니다.</li>
+        <li>엑셀에서 &apos;대표기도자&apos;, &apos;봉사 담당자&apos; 칸을 고쳐 저장합니다. (두 칸을 비우면 그 주일 담당자를 지웁니다)</li>
+        <li>아래에서 파일을 올리면 한꺼번에 반영됩니다.</li>
+      </ol>
+
+      <form method="get" action="/admin/calendar/template" className="mt-4 flex flex-wrap items-end gap-2 text-sm">
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-gray-700">시작 월</span>
+          <input type="month" name="from" defaultValue={month} required className={`${inputClass} py-1.5`} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-gray-700">끝 월</span>
+          <input type="month" name="to" defaultValue={month} required className={`${inputClass} py-1.5`} />
+        </label>
+        <Button type="submit" variant="secondary">
+          ⬇ 엑셀 양식 다운로드
+        </Button>
+      </form>
+
+      <form ref={ref} action={action} className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        <input
+          type="file"
+          name="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          required
+          className="max-w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold file:text-gray-700"
+        />
+        <Button type="submit" disabled={pending}>
+          {pending ? "반영 중…" : "⬆ 엑셀 일괄 업데이트"}
+        </Button>
+      </form>
+      <div className="mt-3">
+        <Notice state={state} />
+      </div>
+    </section>
+  );
+}
+
+/** 주일 담당자 개별 입력 */
+export function DutyForm({ date, duty }: { date: string; duty: SundayDuty | null }) {
+  const [state, action, pending] = useActionState(saveDuty, null);
+  return (
+    <form action={action} className="space-y-4 rounded-2xl border border-accent-300 bg-accent-100/30 p-5">
+      <h2 className="font-bold text-gray-900">주일 섬김</h2>
+      <input type="hidden" name="duty_date" value={date} />
+      <label className="block">
+        <span className="mb-1 block text-sm font-semibold text-gray-800">대표기도자</span>
+        <input name="prayer_leader" defaultValue={duty?.prayer_leader ?? ""} maxLength={40} placeholder="예: 홍길동 장로" className={inputClass} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-sm font-semibold text-gray-800">봉사 담당자</span>
+        <textarea
+          name="servers"
+          rows={3}
+          defaultValue={duty?.servers ?? ""}
+          maxLength={300}
+          placeholder="예: 안내: 김OO, 박OO / 식당: 이OO"
+          className={inputClass}
+        />
+      </label>
+      <div className="flex items-center gap-3">
+        <Button type="submit" disabled={pending}>
+          {pending ? "저장 중…" : "저장"}
+        </Button>
+        <div className="flex-1">
+          <Notice state={state} />
+        </div>
+      </div>
+    </form>
+  );
+}
+
+/** 일정 추가 */
+export function AddEventForm({ date }: { date: string }) {
+  const [state, action, pending] = useActionState(addEvent, null);
+  const router = useRouter();
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) {
+      ref.current?.reset();
+      router.refresh();
+    }
+  }, [state, router]);
+  return (
+    <form ref={ref} action={action} className="mt-3">
+      <input type="hidden" name="event_date" value={date} />
+      <div className="flex gap-2">
+        <input name="title" required maxLength={60} placeholder="예: 성탄 축하 예배, 오후 2시 제직회" className={inputClass} />
+        <Button type="submit" disabled={pending} className="shrink-0">
+          {pending ? "추가 중…" : "추가"}
+        </Button>
+      </div>
+      <div className="mt-2">
+        <Notice state={state} />
+      </div>
+    </form>
+  );
+}
+
+/** 일정 한 줄 (이름 수정 · 삭제) */
+export function EventRow({ event: e }: { event: CalendarEvent }) {
+  const [state, action, pending] = useActionState(updateEvent, null);
+  const [delState, delAction, deleting] = useActionState(deleteEvent, null);
+  const router = useRouter();
+  useEffect(() => {
+    if (state?.ok || delState?.ok) router.refresh();
+  }, [state, delState, router]);
+  if (delState?.ok) return null;
+
+  return (
+    <li className="py-2">
+      <div className="flex gap-2">
+        <form action={action} className="flex flex-1 gap-2">
+          <input type="hidden" name="id" value={e.id} />
+          <input type="hidden" name="event_date" value={e.event_date} />
+          <input name="title" defaultValue={e.title} required maxLength={60} aria-label="일정 이름" className={`${inputClass} py-1.5`} />
+          <Button type="submit" variant="secondary" disabled={pending} className="shrink-0 px-3 py-1.5">
+            {pending ? "…" : "저장"}
+          </Button>
+        </form>
+        <form action={delAction}>
+          <input type="hidden" name="id" value={e.id} />
+          <input type="hidden" name="event_date" value={e.event_date} />
+          <Button type="submit" variant="ghost" disabled={deleting} className="px-3 py-1.5 text-red-600 hover:bg-red-50">
+            삭제
+          </Button>
+        </form>
+      </div>
+      {(state || delState) && (
+        <div className="mt-1">
+          <Notice state={delState ?? state} />
+        </div>
+      )}
+    </li>
+  );
+}

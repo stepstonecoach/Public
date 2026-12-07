@@ -126,3 +126,7 @@ export type SharedMeditation = {
   created_at: string;
   total: number;
 };
+
+/** 그레이스 달력 */
+export type CalendarEvent = { id: string; event_date: string; title: string; sort_order: number };
+export type SundayDuty = { duty_date: string; prayer_leader: string | null; servers: string | null };
