@@ -510,6 +510,7 @@ create table if not exists private.settings (
   name  text primary key,
   value text not null
 );
+alter table private.settings enable row level security;  -- 정책 없음 = API로는 접근 불가
 insert into private.settings (name, value)
   values ('video_sync_token', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
   on conflict (name) do nothing;
