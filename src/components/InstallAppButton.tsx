@@ -189,7 +189,7 @@ export default function InstallAppButton({ variant = "footer", onDone }: { varia
   const btnClass = {
     hero: "inline-flex items-center gap-2 rounded-lg border border-white/40 px-5 py-3 font-semibold hover:bg-white/10",
     footer: "inline-flex items-center gap-1.5 rounded-md border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10",
-    menu: "flex w-full items-center gap-2 rounded-md px-3 py-3 text-left text-base text-accent-700",
+    menu: "flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-base text-accent-700",
   }[variant];
 
   return (

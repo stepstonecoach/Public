@@ -13,22 +13,23 @@ export default function WorshipTable() {
     ) : null;
   return (
     <>
-      <ul className="space-y-3 md:hidden">
+      <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 md:hidden">
         {church.worship.map((w) => (
-          <li key={w.name} className="rounded-xl border border-gray-100 p-4 shadow-sm">
-            <p className="font-semibold text-brand-800">
-              {w.name}
-              {upcoming(w.startsOn)}
+          <li key={w.name} className="px-3.5 py-2">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span className="font-semibold text-brand-800">
+                {w.name}
+                {upcoming(w.startsOn)}
+              </span>
+              <span className="text-sm text-gray-700">
+                {w.day} {w.time}
+              </span>
             </p>
-            <p className="mt-1 text-sm text-gray-600">
-              {w.day} · {w.time} · {w.place}
+            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
+              {w.place}
+              {w.broadcast && <span className="rounded bg-accent-100 px-1 text-accent-700">{w.broadcast}</span>}
+              {w.replay && <span className="rounded bg-brand-50 px-1 text-brand-700">다시보기</span>}
             </p>
-            {(w.broadcast || w.replay) && (
-              <p className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
-                {w.broadcast && <span className="rounded bg-accent-100 px-1.5 py-0.5 text-accent-700">{w.broadcast}</span>}
-                {w.replay && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-700">다시보기 · {w.replay}</span>}
-              </p>
-            )}
           </li>
         ))}
       </ul>

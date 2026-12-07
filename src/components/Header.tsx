@@ -116,13 +116,13 @@ export default function Header() {
       </Container>
 
       {open && (
-        <nav className="border-t border-gray-100 px-4 pb-4 lg:hidden" aria-label="모바일 메뉴">
-          <ul className="py-2">
+        <nav className="border-t border-gray-100 px-4 pb-2 lg:hidden" aria-label="모바일 메뉴">
+          <ul className="py-1">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`block rounded-md px-3 py-3 text-base ${
+                  className={`block rounded-md px-3 py-1.5 text-base ${
                     isActive(item.href) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
                   }`}
                 >
@@ -131,10 +131,10 @@ export default function Header() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-gray-100 py-1">
+          <div className="border-t border-gray-100 py-0.5">
             <InstallAppButton variant="menu" onDone={() => setOpen(false)} />
           </div>
-          <div className="flex items-center gap-2 border-t border-gray-100 pt-3">{authLinks}</div>
+          <div className="flex items-center gap-2 border-t border-gray-100 pt-1.5">{authLinks}</div>
         </nav>
       )}
     </header>

@@ -35,31 +35,31 @@ export default async function GuidePage() {
   return (
     <>
       <PageHeader title="그레이스 가이드" description="은혜의 생활 가이드 — 교회 생활과 시설 이용 안내" />
-      <Container className="mt-10 max-w-5xl space-y-16">
+      <Container className="mt-6 max-w-5xl space-y-9 sm:mt-10 sm:space-y-12">
         <Section title={["그레이스교회", "은혜의 생활 가이드"]}>
-          <p className="leading-8 text-gray-700">{guideIntro}</p>
+          <p className="leading-7 text-gray-700">{guideIntro}</p>
         </Section>
 
         {/* 예배 안내 */}
         <Section title={["그레이스교회", "예배 안내"]}>
-          <div className="space-y-1 leading-8 text-gray-700">
+          <div className="space-y-1 leading-7 text-gray-700">
             {worshipIntro.map((t) => (
               <p key={t}>{t}</p>
             ))}
           </div>
         </Section>
-        <div className="-mt-8">
+        <div className="-mt-5">
           <WorshipTable />
         </div>
 
-        <div className="grid gap-10 lg:ml-[16rem] lg:grid-cols-2">
+        <div className="grid gap-7 lg:ml-[16rem] lg:grid-cols-2">
           <Rules title="예배 에티켓" items={worshipEtiquette.map((text) => ({ text }))} />
           <Rules title="온라인 예배 에티켓" items={onlineEtiquette.map((text) => ({ text }))} />
         </div>
 
         {/* 교회 시설 안내 */}
         <Section title={["그레이스교회", "교회 시설 안내"]}>
-          <div className="rounded-2xl bg-brand-50 px-5 py-4">
+          <div className="rounded-2xl bg-brand-50 px-4 py-3">
             <p className="font-bold text-gray-900">교회 내 와이파이</p>
             <dl className="mt-2 grid grid-cols-[3rem_1fr] gap-y-1 text-gray-700">
               <dt className="font-semibold">ID</dt>
@@ -70,17 +70,18 @@ export default async function GuidePage() {
           </div>
         </Section>
 
-        <div className="-mt-8">
+        <div className="-mt-5">
           {/* 휴대폰: 카드 */}
-          <ul className="grid gap-2 sm:grid-cols-2 md:hidden">
+          <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 md:hidden">
             {facilities.map((f) => (
-              <li key={f.name} className="rounded-xl border border-gray-100 px-4 py-3 shadow-sm">
+              <li key={f.name} className="px-3.5 py-2">
                 <p className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-brand-800">{f.name}</span>
-                  <span className="text-sm text-gray-500">{f.floor}</span>
+                  <span className="font-semibold text-brand-800">
+                    {f.name} <span className="text-xs font-normal text-gray-500">{f.floor}</span>
+                  </span>
+                  {f.codeKey && <span className="text-sm text-gray-800">{code(f.codeKey)}</span>}
                 </p>
-                <p className="mt-0.5 text-sm text-gray-600">{f.use}</p>
-                {f.codeKey && <p className="mt-1 text-sm text-gray-800">비밀번호 · {code(f.codeKey)}</p>}
+                <p className="text-xs text-gray-500">{f.use}</p>
               </li>
             ))}
           </ul>
@@ -119,7 +120,7 @@ export default async function GuidePage() {
           )}
         </div>
 
-        <div className="grid gap-10 lg:ml-[16rem] lg:grid-cols-2">
+        <div className="grid gap-7 lg:ml-[16rem] lg:grid-cols-2">
           {facilityRules.map((r) => (
             <Rules key={r.title} title={r.title} items={r.items} />
           ))}
@@ -131,8 +132,8 @@ export default async function GuidePage() {
 
 function Section({ title, children }: { title: [string, string]; children: ReactNode }) {
   return (
-    <section className="grid gap-5 lg:grid-cols-[16rem_1fr] lg:gap-10">
-      <h2 className="border-l-[6px] border-brand-700 pl-4 text-2xl font-bold leading-snug text-gray-900 sm:text-3xl">
+    <section className="grid gap-3 lg:grid-cols-[16rem_1fr] lg:gap-10">
+      <h2 className="border-l-[5px] border-brand-700 pl-3 text-xl font-bold leading-snug text-gray-900 sm:text-3xl">
         {title[0]}
         <br />
         {title[1]}
@@ -145,10 +146,10 @@ function Section({ title, children }: { title: [string, string]; children: React
 function Rules({ title, items }: { title: string; items: { text: string; sub?: string }[] }) {
   return (
     <div>
-      <h3 className="mb-3 text-lg font-bold text-gray-900">{title}</h3>
-      <ol className="space-y-2 text-gray-700">
+      <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{title}</h3>
+      <ol className="space-y-1 text-[15px] text-gray-700">
         {items.map((it, i) => (
-          <li key={i} className="flex gap-2 leading-7">
+          <li key={i} className="flex gap-1.5 leading-6">
             <span className="w-5 shrink-0 font-semibold text-brand-700">{i + 1}.</span>
             <span>
               {it.text}
