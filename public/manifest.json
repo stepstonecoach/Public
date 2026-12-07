@@ -1,0 +1,25 @@
+{
+  "name": "대한예수교장로회 그레이스교회",
+  "short_name": "그레이스교회",
+  "description": "하나님을 높이고 세상을 살리는 교회 — 예배안내, 설교, 매일묵상, 소식",
+  "id": "/",
+  "start_url": "/?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ko",
+  "dir": "ltr",
+  "background_color": "#ffffff",
+  "theme_color": "#237aa3",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘의 묵상", "short_name": "매일묵상", "url": "/meditation", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "설교 영상", "short_name": "설교", "url": "/sermons", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "교회 소식", "short_name": "소식", "url": "/news", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
