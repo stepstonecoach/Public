@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireCellLeader } from "@/lib/auth";
-import { getActiveCellNames, getCellMissionMap } from "@/lib/cells";
+import { getCellMissionMap, getReportCellNames } from "@/lib/cells";
 import { count, parseAttendees, parseProspects, totalCount } from "@/lib/cellReports";
 import { isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
@@ -24,7 +24,7 @@ export async function saveCellReport(_prev: ActionState, formData: FormData): Pr
   const id = str(formData, "id");
 
   const cell = str(formData, "cell");
-  const cells = await getActiveCellNames();
+  const cells = await getReportCellNames();
   if (!cell) return { ok: false, message: "셀 이름을 골라 주세요." };
   // 수정할 때는 지금 숨김 처리된 셀이라도 원래 값은 허용
   if (!cells.includes(cell) && !id) return { ok: false, message: "목록에 있는 셀을 골라 주세요." };

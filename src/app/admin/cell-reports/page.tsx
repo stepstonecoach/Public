@@ -2,7 +2,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
 import { MEETING_LABEL } from "@/lib/cellReports";
-import { getAllCells } from "@/lib/cells";
+import { getAllCells, isReportCell } from "@/lib/cells";
 import { formatDate, formatShortDate } from "@/lib/format";
 import { addDays, kstIso, todayKST } from "@/lib/meditations";
 import type { CellReport } from "@/lib/types";
@@ -26,7 +26,8 @@ export default async function AdminCellReportsPage({ searchParams }: { searchPar
     .order("cell", { ascending: true })
     .limit(300);
   if (cellFilter) q = q.eq("cell", cellFilter);
-  const [{ data }, cellList] = await Promise.all([q, getAllCells()]);
+  const [{ data }, allCells] = await Promise.all([q, getAllCells()]);
+  const cellList = allCells.filter((c) => isReportCell(c.name));
   const rows = (data ?? []) as Row[];
 
   // 최근 7일 제출 현황
@@ -36,7 +37,7 @@ export default async function AdminCellReportsPage({ searchParams }: { searchPar
   const recent = new Set(rows.filter((r) => r.meeting_date >= weekStart).map((r) => r.cell));
   const missing = activeCells.filter((c) => !recent.has(c));
 
-  const allCellNames = [...new Set([...cellList.map((c) => c.name), ...rows.map((r) => r.cell)])];
+  const allCellNames = [...new Set([...cellList.map((c) => c.name), ...rows.map((r) => r.cell)])].filter(isReportCell);
 
   const groups = new Map<string, Row[]>();
   if (view === "date") {

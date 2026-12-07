@@ -3,7 +3,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import CellReportForm from "@/components/CellReportForm";
 import { requireCellLeader } from "@/lib/auth";
-import { getActiveCellNames, getCellMissionMap } from "@/lib/cells";
+import { getCellMissionMap, getReportCellNames } from "@/lib/cells";
 import { todayKST } from "@/lib/meditations";
 
 export const metadata: Metadata = { title: "셀보고서 쓰기" };
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function NewCellReportPage() {
   const { profile } = await requireCellLeader("/cell-report/new");
-  const [cells, missionByCell] = await Promise.all([getActiveCellNames(), getCellMissionMap()]);
+  const [cells, missionByCell] = await Promise.all([getReportCellNames(), getCellMissionMap()]);
   const defaultCell = profile.cell && cells.includes(profile.cell) ? profile.cell : "";
 
   return (

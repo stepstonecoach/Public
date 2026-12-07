@@ -5,7 +5,7 @@ import Container from "@/components/Container";
 import CellReportForm from "@/components/CellReportForm";
 import { deleteCellReport } from "@/lib/actions/cellReport";
 import { requireCellLeader } from "@/lib/auth";
-import { getActiveCellNames, getCellMissionMap } from "@/lib/cells";
+import { getCellMissionMap, getReportCellNames } from "@/lib/cells";
 import { formatDate } from "@/lib/format";
 import { kstIso, todayKST } from "@/lib/meditations";
 import type { CellReport } from "@/lib/types";
@@ -20,7 +20,7 @@ export default async function EditCellReportPage({ params }: { params: Promise<{
   const { data } = await supabase.from("cell_reports").select("*").eq("id", id).eq("author_id", user.id).maybeSingle();
   const report = data as CellReport | null;
   if (!report) notFound();
-  const [cells, missionByCell] = await Promise.all([getActiveCellNames(), getCellMissionMap()]);
+  const [cells, missionByCell] = await Promise.all([getReportCellNames(), getCellMissionMap()]);
 
   return (
     <Container className="mt-6 max-w-3xl">

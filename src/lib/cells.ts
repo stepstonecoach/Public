@@ -25,6 +25,15 @@ export async function getActiveCellNames(): Promise<string[]> {
   }
 }
 
+/** 셀보고서를 내지 않는 소속기관 (교적 소속으로만 사용) */
+export const NON_REPORT_CELLS = ["교역자"];
+export const isReportCell = (name: string) => !NON_REPORT_CELLS.includes(name);
+
+/** 셀보고서에서 고를 수 있는 셀 이름 */
+export async function getReportCellNames(): Promise<string[]> {
+  return (await getActiveCellNames()).filter(isReportCell);
+}
+
 /** 관리자용 전체 목록 (숨김 포함) */
 export async function getAllCells(): Promise<Cell[]> {
   if (!isSupabaseConfigured) return [];
