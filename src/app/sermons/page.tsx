@@ -1,47 +1,39 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
-import SermonCard from "@/components/SermonCard";
+import VideoSection from "@/components/VideoSection";
 import { church } from "@/data/church";
-import { getSermons, groupByMonth } from "@/lib/youtube";
-import { monthLabel } from "@/lib/format";
+import { getVideos } from "@/lib/videos";
 
 export const metadata: Metadata = { title: "설교" };
-export const revalidate = 3600; // 1시간마다 유튜브 목록 갱신
+export const revalidate = 600; // 새 영상은 자동 동기화 때 바로 반영, 그 밖에도 10분마다 새로 읽음
 
 export default async function SermonsPage() {
-  const sermons = await getSermons(); // 2025년 1월 이후, 최신순
-  const groups = groupByMonth(sermons, monthLabel);
+  const [sermons, prayers] = await Promise.all([getVideos("sermon"), getVideos("prayer")]);
 
   return (
     <>
-      <PageHeader title="설교" description="2025년 1월부터의 설교 영상입니다. 최신 설교가 먼저 표시됩니다." />
-      <Container className="mt-12">
-        {groups.length === 0 ? (
-          <p className="text-gray-500">
-            설교 영상을 불러오지 못했습니다.{" "}
-            <a href={church.youtubeUrl} className="text-brand-600 underline" target="_blank" rel="noopener noreferrer">
-              유튜브 채널
-            </a>
-            에서 보실 수 있습니다.
-          </p>
-        ) : (
-          <div className="space-y-14">
-            {groups.map((g) => (
-              <section key={g.month}>
-                <h2 className="mb-5 flex items-baseline gap-3 border-b border-gray-100 pb-2 text-xl font-bold text-gray-900">
-                  {g.month}
-                  <span className="text-sm font-normal text-gray-400">{g.items.length}편</span>
-                </h2>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.items.map((s) => (
-                    <SermonCard key={s.id} sermon={s} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
+      <PageHeader title="설교" description="2025년 1월부터의 주일 설교와 기도회 영상입니다. 최신 영상이 먼저 보입니다." />
+      <Container className="mt-8 sm:mt-12">
+        <nav className="mb-6 flex gap-2 text-sm lg:hidden" aria-label="바로가기">
+          <a href="#sermon" className="rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700">
+            주일 설교
+          </a>
+          <a href="#prayer" className="rounded-full bg-accent-100 px-3 py-1.5 font-medium text-accent-700">
+            기도회
+          </a>
+        </nav>
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
+          <VideoSection id="sermon" title="주일 설교" videos={sermons} />
+          <VideoSection id="prayer" title="기도회" videos={prayers} />
+        </div>
+        <p className="mt-10 text-center text-sm text-gray-500">
+          모든 영상은{" "}
+          <a href={church.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+            그레이스교회 유튜브 채널
+          </a>
+          에서도 보실 수 있습니다.
+        </p>
       </Container>
     </>
   );

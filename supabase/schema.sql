@@ -473,6 +473,91 @@ create policy "sunday_duties: 관리자 관리" on public.sunday_duties
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 
+-- ---------- 4-5. 설교·기도회 영상 (유튜브) --------------------------------
+-- 주일 설교 = 채널 '동영상' 탭의 '…주일예배' 영상, 기도회 = '라이브'(와 동영상) 탭의 '…기도회' 영상
+-- 30분마다 자동으로 새 영상을 가져옴 (아래 pg_cron → /api/videos/sync → ingest_videos)
+create table if not exists public.videos (
+  video_id   text primary key check (video_id ~ '^[A-Za-z0-9_-]{6,20}$'),
+  kind       text not null check (kind in ('sermon', 'prayer')),
+  video_date date not null,
+  title      text not null check (char_length(title) <= 200),
+  scripture  text not null default '' check (char_length(scripture) <= 200),
+  preacher   text not null default '' check (char_length(preacher) <= 60),
+  service    text not null default '' check (char_length(service) <= 60),  -- 예: 주일예배, 저녁기도회
+  hidden     boolean not null default false,  -- 관리자가 목록에서 숨김
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists videos_kind_date_idx on public.videos (kind, video_date desc, created_at desc);
+
+drop trigger if exists videos_touch on public.videos;
+create trigger videos_touch
+  before update on public.videos
+  for each row execute function public.touch_updated_at();
+
+alter table public.videos enable row level security;
+drop policy if exists "videos: 누구나 조회" on public.videos;
+create policy "videos: 누구나 조회" on public.videos
+  for select to anon, authenticated using (not hidden or public.is_admin());
+drop policy if exists "videos: 관리자 관리" on public.videos;
+create policy "videos: 관리자 관리" on public.videos
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 외부(API)에서 보이지 않는 설정 저장소: 동기화 토큰, 사이트 주소
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create table if not exists private.settings (
+  name  text primary key,
+  value text not null
+);
+insert into private.settings (name, value)
+  values ('video_sync_token', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+  on conflict (name) do nothing;
+-- 사이트 주소가 바뀌면 이 값만 고치면 됨: update private.settings set value = 'https://새주소' where name = 'site_url';
+insert into private.settings (name, value) values ('site_url', 'https://homepagesumai.vercel.app')
+  on conflict (name) do nothing;
+
+-- 새 영상 넣기: 동기화 토큰이 맞거나 관리자일 때만. 이미 있는 영상은 건드리지 않음 (관리자 수정 보존)
+create or replace function public.ingest_videos(p_token text, p_rows jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  n int;
+begin
+  if not (public.is_admin()
+          or (p_token is not null and p_token = (select value from private.settings where name = 'video_sync_token'))) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  insert into public.videos (video_id, kind, video_date, title, scripture, preacher, service)
+  select r.video_id, r.kind, r.video_date, left(r.title, 200), left(coalesce(r.scripture, ''), 200),
+         left(coalesce(r.preacher, ''), 60), left(coalesce(r.service, ''), 60)
+  from jsonb_to_recordset(p_rows) as r(video_id text, kind text, video_date date, title text,
+                                       scripture text, preacher text, service text)
+  where r.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and r.kind in ('sermon', 'prayer')
+    and r.video_date >= date '2025-01-01'
+  on conflict (video_id) do nothing;
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+revoke all on function public.ingest_videos(text, jsonb) from public;
+grant execute on function public.ingest_videos(text, jsonb) to anon, authenticated;
+
+-- 30분마다 사이트의 동기화 주소를 호출 (Supabase pg_cron + pg_net)
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule(
+  'youtube-video-sync',
+  '*/30 * * * *',
+  $cron$
+    select net.http_get(
+      url := (select value from private.settings where name = 'site_url') || '/api/videos/sync',
+      headers := jsonb_build_object('Authorization',
+        'Bearer ' || (select value from private.settings where name = 'video_sync_token'))
+    );
+  $cron$
+);
+
+
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------
 --   * 경로: member-photos/<사용자 id>/photo.jpg
 --   * 본인은 자기 폴더만 올리기·보기·지우기, 관리자는 모두 보기

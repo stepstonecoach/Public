@@ -1,0 +1,132 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { thumbnailUrl, watchUrl, type Video } from "@/lib/videoTitle";
+
+const PAGE_SIZE = 5;
+
+const dateLabel = (d: string) => {
+  const [y, m, day] = d.split("-").map(Number);
+  const w = ["일", "월", "화", "수", "목", "금", "토"][new Date(Date.UTC(y, m - 1, day)).getUTCDay()];
+  return `${y}.${String(m).padStart(2, "0")}.${String(day).padStart(2, "0")} (${w})`;
+};
+
+/** 위: 플레이어(기본은 가장 최신 영상) / 아래: 5개씩 목록 + 숫자 탭 */
+export default function VideoSection({ id, title, videos }: { id: string; title: string; videos: Video[] }) {
+  const [current, setCurrent] = useState<Video | null>(videos[0] ?? null);
+  const [page, setPage] = useState(1);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  const pages = Math.max(1, Math.ceil(videos.length / PAGE_SIZE));
+  const list = videos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // 숫자 탭은 10개씩 묶어서
+  const start = Math.floor((page - 1) / 10) * 10 + 1;
+  const numbers = Array.from({ length: Math.min(10, pages - start + 1) }, (_, i) => start + i);
+
+  const play = (v: Video) => {
+    setCurrent(v);
+    playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <section id={id} className="scroll-mt-20" aria-labelledby={`${id}-title`}>
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 id={`${id}-title`} className="text-xl font-bold text-gray-900">
+          {title}
+        </h2>
+        <span className="text-sm text-gray-500">{videos.length}편</span>
+      </div>
+
+      {!current ? (
+        <p className="rounded-2xl bg-gray-50 px-5 py-10 text-center text-gray-500">아직 등록된 영상이 없습니다.</p>
+      ) : (
+        <>
+          <div ref={playerRef} className="scroll-mt-20 overflow-hidden rounded-2xl bg-black shadow-sm">
+            <div className="relative aspect-video">
+              <iframe
+                key={current.video_id}
+                src={`https://www.youtube-nocookie.com/embed/${current.video_id}?rel=0&playsinline=1`}
+                title={current.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full"
+              />
+            </div>
+          </div>
+          <div className="mt-3">
+            <p className="text-xs font-medium text-accent-700">
+              {dateLabel(current.video_date)}
+              {current.service && ` · ${current.service}`}
+            </p>
+            <h3 className="mt-0.5 text-lg font-bold leading-snug text-gray-900">{current.title}</h3>
+            <p className="mt-0.5 text-sm text-gray-600">
+              {[current.scripture, current.preacher].filter(Boolean).join(" · ")}
+              <a href={watchUrl(current.video_id)} target="_blank" rel="noopener noreferrer" className="ml-2 text-brand-700 hover:underline">
+                유튜브에서 보기 ↗
+              </a>
+            </p>
+          </div>
+
+          <ul className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+            {list.map((v) => {
+              const active = v.video_id === current.video_id;
+              return (
+                <li key={v.video_id}>
+                  <button
+                    type="button"
+                    onClick={() => play(v)}
+                    aria-current={active ? "true" : undefined}
+                    className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition ${active ? "bg-brand-50" : "hover:bg-gray-50"}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailUrl(v.video_id)}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-video w-24 shrink-0 rounded-md bg-gray-100 object-cover sm:w-28"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-gray-500">{dateLabel(v.video_date)}</span>
+                      <span className={`line-clamp-1 font-semibold ${active ? "text-brand-800" : "text-gray-900"}`}>{v.title}</span>
+                      <span className="line-clamp-1 text-xs text-gray-500">
+                        {[v.scripture, v.preacher].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    {active && <span className="shrink-0 text-xs font-semibold text-brand-700">재생 중</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {pages > 1 && (
+            <nav className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm" aria-label={`${title} 페이지`}>
+              {start > 1 && (
+                <button type="button" onClick={() => setPage(start - 1)} className="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100">
+                  ‹
+                </button>
+              )}
+              {numbers.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setPage(n)}
+                  aria-current={n === page ? "page" : undefined}
+                  className={`min-w-8 rounded-md px-2.5 py-1.5 font-medium ${n === page ? "bg-brand-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+                >
+                  {n}
+                </button>
+              ))}
+              {start + 10 <= pages && (
+                <button type="button" onClick={() => setPage(start + 10)} className="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100">
+                  ›
+                </button>
+              )}
+            </nav>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

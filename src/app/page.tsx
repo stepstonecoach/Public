@@ -5,13 +5,12 @@ import MeditationCard from "@/components/MeditationCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import { church, currentMotto } from "@/data/church";
-import { getSermons } from "@/lib/youtube";
+import { getVideos } from "@/lib/videos";
 
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const sermons = await getSermons();
-  const latestSermons = sermons.slice(0, 3);
+  const [[sermon], [prayer]] = await Promise.all([getVideos("sermon", 1), getVideos("prayer", 1)]);
   const motto = currentMotto();
 
   return (
@@ -45,17 +44,16 @@ export default async function HomePage() {
         <MeditationCard />
       </Container>
 
-      {/* 최근 설교 */}
+      {/* 최근 설교 · 기도회 */}
       <Container className="mt-16">
         <SectionTitle title="최근 설교" href="/sermons" />
-        {latestSermons.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {latestSermons.map((s) => (
-              <SermonCard key={s.id} sermon={s} />
-            ))}
+        {sermon || prayer ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {sermon && <SermonCard video={sermon} label="주일 설교" href="/sermons#sermon" />}
+            {prayer && <SermonCard video={prayer} label="기도회" href="/sermons#prayer" />}
           </div>
         ) : (
-          <p className="text-gray-500">설교 영상을 불러오는 중이거나 아직 설정되지 않았습니다.</p>
+          <p className="text-gray-500">설교 영상을 불러오는 중입니다.</p>
         )}
       </Container>
 
