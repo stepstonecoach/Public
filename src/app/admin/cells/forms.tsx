@@ -44,6 +44,9 @@ export function CellRow({ cell: c, members }: { cell: Cell; members: number }) {
     if (state?.ok || delState?.ok) router.refresh();
   }, [state, delState, router]);
 
+  // 삭제되면 서버 새로고침을 기다리지 않고 바로 목록에서 뺌
+  if (delState?.ok) return null;
+
   return (
     <li className="px-4 py-3">
       <form action={action} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 sm:grid-cols-[5rem_1fr_6rem_5rem_auto] sm:gap-3">
