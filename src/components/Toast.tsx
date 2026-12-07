@@ -25,8 +25,8 @@ export function useToast(duration = 3500) {
   const toast = (
     <div
       aria-live="polite"
-      className={`pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4 transition-all duration-300 ${
-        state ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      className={`pointer-events-none fixed inset-x-0 top-20 z-[80] flex justify-center px-4 transition-all duration-300 ${
+        state ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
       }`}
     >
       {state && (

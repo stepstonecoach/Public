@@ -31,14 +31,17 @@ export default function MeditationPanel({ open, initial, onClose, onSaved, onErr
   const [draft, setDraft] = useState<MeditationDraft>(initial);
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [pending, startTransition] = useTransition();
-  const firstField = useRef<HTMLInputElement>(null);
+  const contentField = useRef<HTMLTextAreaElement>(null);
 
   // 열릴 때마다 초기값으로
   useEffect(() => {
     if (open) {
       setDraft(initial);
       setPopupBlocked(false);
-      setTimeout(() => firstField.current?.focus(), 250);
+      // PC에서만 입력칸에 커서를 둠 (휴대폰에서는 키보드·달력이 바로 뜨지 않게)
+      if (window.matchMedia("(min-width: 640px)").matches) {
+        setTimeout(() => contentField.current?.focus(), 250);
+      }
     }
   }, [open, initial]);
 
@@ -148,7 +151,6 @@ export default function MeditationPanel({ open, initial, onClose, onSaved, onErr
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-gray-700">묵상 날짜</span>
                 <input
-                  ref={firstField}
                   type="date"
                   required
                   value={draft.date}
@@ -173,6 +175,7 @@ export default function MeditationPanel({ open, initial, onClose, onSaved, onErr
                 나의 묵상 <span className="text-red-500">*</span>
               </span>
               <textarea
+                ref={contentField}
                 required
                 value={draft.content}
                 onChange={(e) => set("content", e.target.value)}
