@@ -5,6 +5,8 @@
  * - 1시간마다 자동 갱신 (새 설교를 올리면 최대 1시간 안에 사이트에 반영)
  */
 
+import { church } from "@/data/church";
+
 const API = "https://www.googleapis.com/youtube/v3";
 const REVALIDATE_SECONDS = 60 * 60;
 
@@ -39,7 +41,7 @@ type PlaylistResponse = {
 function resolvePlaylistId(): string | null {
   const playlist = process.env.YOUTUBE_PLAYLIST_ID?.trim();
   if (playlist) return playlist;
-  const channel = process.env.YOUTUBE_CHANNEL_ID?.trim();
+  const channel = process.env.YOUTUBE_CHANNEL_ID?.trim() || church.youtubeChannelId;
   // 채널 ID "UCxxxx" → 업로드 재생목록 ID "UUxxxx"
   if (channel?.startsWith("UC")) return `UU${channel.slice(2)}`;
   return null;
@@ -49,7 +51,7 @@ export async function getSermons(): Promise<Sermon[]> {
   const key = process.env.YOUTUBE_API_KEY?.trim();
   const playlistId = resolvePlaylistId();
   if (!key || !playlistId) {
-    console.warn("[youtube] YOUTUBE_API_KEY 또는 YOUTUBE_CHANNEL_ID가 설정되지 않았습니다.");
+    console.warn("[youtube] YOUTUBE_API_KEY가 설정되지 않았습니다.");
     return [];
   }
 

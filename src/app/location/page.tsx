@@ -33,21 +33,48 @@ export default function LocationPage() {
         <div className="space-y-8 lg:col-span-2">
           <InfoBlock title="주소">
             <p>{church.address}</p>
-            <p className="text-gray-500">{church.addressDetail}</p>
+            <p className="text-gray-500">
+              {church.addressDetail} (우){church.postalCode}
+            </p>
+            <p className="text-gray-500">지번 | {church.addressJibun}</p>
             <p className="mt-2">전화 {church.phone}</p>
+            <p>팩스 {church.fax}</p>
+            <p>
+              메일{" "}
+              <a href={`mailto:${church.email}`} className="text-brand-700 hover:underline">
+                {church.email}
+              </a>
+            </p>
           </InfoBlock>
-          <InfoBlock title="지하철">
-            {directions.subway.map((s) => (
-              <p key={s}>{s}</p>
-            ))}
-          </InfoBlock>
-          <InfoBlock title="버스">
-            {directions.bus.map((b) => (
-              <p key={b}>{b}</p>
-            ))}
-          </InfoBlock>
-          <InfoBlock title="주차">
-            <p>{directions.parking}</p>
+          {directions.subway.length > 0 && (
+            <InfoBlock title="지하철">
+              {directions.subway.map((s) => (
+                <p key={s}>{s}</p>
+              ))}
+            </InfoBlock>
+          )}
+          {directions.bus.length > 0 && (
+            <InfoBlock title="버스">
+              {directions.bus.map((b) => (
+                <p key={b}>{b}</p>
+              ))}
+            </InfoBlock>
+          )}
+          {directions.parking && (
+            <InfoBlock title="주차">
+              <p>{directions.parking}</p>
+            </InfoBlock>
+          )}
+          <InfoBlock title="SNS">
+            <p>
+              <a href={church.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+                유튜브
+              </a>
+              {" · "}
+              <a href={church.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 hover:underline">
+                인스타그램
+              </a>
+            </p>
           </InfoBlock>
         </div>
       </Container>

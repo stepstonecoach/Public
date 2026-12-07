@@ -1,5 +1,5 @@
 /**
- * 교회 기본 정보 — 기존 홈페이지(ingrace.church)에서 옮겨올 내용.
+ * 교회 기본 정보 — 기존 홈페이지(ingrace.church, 2026-12-07 기준)에서 옮겨 옴.
  * "TODO" 로 표시된 값은 실제 정보로 바꿔주세요.
  */
 
@@ -31,48 +31,91 @@ export function currentMotto(now = new Date()): { year: number; text: string } |
   return y ? { year: y, text: yearlyMottos[y] } : null;
 }
 
+export type StaffMember = { name: string; title: string; group: string };
+
 export const church = {
   denomination: "대한예수교장로회",
+  denominationShort: "합신",
   name: "그레이스교회",
   fullName: "대한예수교장로회 그레이스교회",
   nameEn: "Grace Church",
   /** 교회를 한 줄로 설명하는 문장 */
   description: "하나님을 높이고 세상을 살리는 교회",
   domain: "TODO 새 도메인",
-  phone: "TODO 02-000-0000",
-  email: "TODO@example.com",
-  address: "TODO 도로명 주소",
-  addressDetail: "TODO 건물명/층",
-  youtubeUrl: "https://www.youtube.com/@TODO",
+  phone: "032-710-2738, 2739",
+  fax: "070-7589-2738",
+  email: "ingracekr@gmail.com",
+  postalCode: "22231",
+  address: "인천광역시 미추홀구 주승로96번길 7",
+  addressDetail: "주안한신휴상가 2층, 3층",
+  addressJibun: "주안동 1609",
+  youtubeUrl: "https://www.youtube.com/channel/UCgIzsXTpKWrWXA-N1adJe4Q",
+  /** 유튜브 채널 ID (공개 정보) — 환경변수 YOUTUBE_CHANNEL_ID 가 없으면 이 값을 사용 */
+  youtubeChannelId: "UCgIzsXTpKWrWXA-N1adJe4Q",
+  instagramUrl: "https://www.instagram.com/ingrace.church/",
   /** 성서유니온 매일성경 오늘의 본문 (읽기표 참고용 링크) — 주소가 맞는지 확인하세요 */
   suTodayUrl: "https://sum.su.or.kr:8888/bible/today",
 
+  /** 온라인 헌금 */
+  offering: {
+    bank: "농협",
+    account: "351-1157-0300-13",
+    holder: "그레이스교회",
+    note: "입금하실 때 송금자명에 '이름+헌금종류'를 적어 주세요. (예: 홍길동주일, 홍길동십일조, 홍길동벽돌)",
+  },
+
   intro: {
     headline: "하나님을 높이고 세상을 살리는 교회",
+    verse: {
+      title: "모든 것이 살아나리라",
+      reference: "에스겔 47:9",
+      lines: [
+        "성전 문지방에서 흘러나오는 물이 닿는 곳마다 모든 것이 살아나게 되었습니다.",
+        "물가에 심기운 나무들은 풍성한 열매를 맺었고, 잎사귀는 만국을 치료하는 약재료가 되었습니다.",
+        "에스겔의 \"생수의 강\"처럼 그레이스교회의 예배의 은혜와 능력으로 세상을 살리는 생명의 강이 되기를 꿈꾸며 나아갑니다.",
+      ],
+    },
     paragraphs: [
-      "TODO 교회 소개 첫 문단 — 기존 홈페이지의 교회소개 내용을 옮겨주세요.",
-      "TODO 교회 소개 둘째 문단.",
+      "그레이스교회는 대한예수교장로회(합신) 소속으로, 바른신학·바른교회·바른생활을 3대 개혁 이념으로 하는 개혁주의 교단에 속해 있습니다. 캐나다 그레이스한인교회로부터 분립 개척한 네 번째 교회입니다.",
+    ],
+    /** 교회 연혁 (오래된 순) */
+    history: [
+      { date: "2016년 1월", text: "강남 ECC 어학원 강의실에서 첫 예배" },
+      { date: "2016년 12월", text: "노량진 CTS 대강당에서 주일예배" },
+      { date: "2017년", text: "선유도 천희빌딩 4층으로 이전" },
+      { date: "2020년 9월", text: "인천 미추홀구 주안 현재 위치로 이전" },
     ],
     pastor: {
-      name: "TODO 담임목사 이름",
+      name: "정재승",
       title: "담임목사",
-      message: "TODO 담임목사 인사말",
+      /** 인사말 — 비워 두면 표시하지 않음 */
+      message: "",
     },
-    vision: ["TODO 비전 1", "TODO 비전 2", "TODO 비전 3"],
+    vision: ["바른신학", "바른교회", "바른생활"],
+    staff: [
+      { name: "정재승", title: "담임목사", group: "담임교역자" },
+      { name: "승현수", title: "강도사", group: "교역자" },
+      { name: "이승준", title: "목사", group: "협동목사" },
+      { name: "장효현", title: "장로", group: "장로" },
+    ] as readonly StaffMember[],
   },
 
   worship: [
-    { name: "주일 1부 예배", day: "주일", time: "TODO", place: "TODO" },
-    { name: "주일 2부 예배", day: "주일", time: "TODO", place: "TODO" },
-    { name: "수요 예배", day: "수요일", time: "TODO", place: "TODO" },
-    { name: "금요 기도회", day: "금요일", time: "TODO", place: "TODO" },
-    { name: "새벽 기도회", day: "화~토", time: "TODO", place: "TODO" },
+    { name: "주일 1부 예배", day: "주일", time: "오전 9:00", place: "샬롬홀 (3층)" },
+    { name: "주일 2부 예배", day: "주일", time: "오전 11:00", place: "그레이스홀 (2층)", note: "설교 유튜브 업로드" },
+    { name: "주일학교 예배", day: "주일", time: "오전 11:00", place: "비젼홀 (3층)" },
+    { name: "수요성경공부", day: "수요일", time: "저녁 8:00", place: "그레이스홀 (2층)", note: "유튜브 송출" },
+    { name: "저녁기도회", day: "화·목·금요일", time: "저녁 8:00", place: "그레이스홀 (2층)", note: "유튜브 송출" },
+    { name: "금요부흥회", day: "매달 마지막 금요일", time: "저녁 9:00", place: "그레이스홀 (2층)" },
+    { name: "중보기도회 (인천)", day: "수요일", time: "오전 10:30", place: "샬롬홀 (3층)" },
+    { name: "중보기도회 (서울)", day: "목요일", time: "오전 11:00", place: "더함교회 (압구정)" },
   ] as readonly WorshipService[],
 
+  /** 교통 안내 — 비워 두면 해당 항목을 표시하지 않음 */
   directions: {
-    subway: ["TODO 지하철 노선/역/출구 안내"],
-    bus: ["TODO 버스 번호/정류장 안내"],
-    parking: "TODO 주차 안내",
+    subway: [] as readonly string[],
+    bus: [] as readonly string[],
+    parking: "",
   },
 } as const;
 
