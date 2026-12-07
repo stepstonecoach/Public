@@ -47,6 +47,7 @@ export async function updateMember(_prev: ActionState, formData: FormData): Prom
         ? str(formData, "registration_stage")
         : "temporary",
       consent_directory: formData.get("consent_directory") === "on",
+      is_cell_leader: formData.get("is_cell_leader") === "on",
       status,
       role,
     })

@@ -5,7 +5,6 @@ import Container from "@/components/Container";
 import CommentaryButton from "@/components/CommentaryButton";
 import MeditateButton from "@/components/MeditateButton";
 import MeditationNotes from "@/components/MeditationNotes";
-import { church } from "@/data/church";
 import { requireApproved } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { addDays, isValidDate, kstIso, todayKST } from "@/lib/meditations";
@@ -22,7 +21,7 @@ export default async function MeditationPage({ params }: Props) {
 
   const { supabase, user } = await requireApproved(`/meditation/${date}`);
 
-  const [readingRes, commentaryRes, notesRes] = await Promise.all([
+  const [readingRes, commentaryRes, notesRes, sharedRes] = await Promise.all([
     supabase.from("daily_readings").select("*").eq("reading_date", date).maybeSingle(),
     supabase.from("commentaries").select("*").eq("reading_date", date).maybeSingle(),
     supabase
@@ -31,7 +30,9 @@ export default async function MeditationPage({ params }: Props) {
       .eq("user_id", user.id)
       .eq("meditation_date", date)
       .order("created_at", { ascending: false }),
+    supabase.rpc("shared_meditations", { p_date: date, p_limit: 1, p_offset: 0 }),
   ]);
+  const sharedCount = Number((sharedRes.data as { total: number }[] | null)?.[0]?.total ?? 0);
   const reading = readingRes.data as DailyReading | null;
   const commentary = commentaryRes.data as Commentary | null;
   const notes = (notesRes.data ?? []) as Meditation[];
@@ -54,6 +55,9 @@ export default async function MeditationPage({ params }: Props) {
           <Link href="/meditation/my" className="rounded-full px-3 py-1 text-gray-600 hover:bg-gray-100">
             내 묵상 노트
           </Link>
+          <Link href="/meditation/shared" className="rounded-full px-3 py-1 text-gray-600 hover:bg-gray-100">
+            은혜 나눔
+          </Link>
         </div>
         <Link href={`/meditation/${addDays(date, 1)}`} className="rounded-lg px-3 py-2 text-gray-600 hover:bg-gray-100">
           다음날 →
@@ -71,7 +75,13 @@ export default async function MeditationPage({ params }: Props) {
           </h1>
           {reading?.title && <p className="mt-1 text-gray-600">{reading.title}</p>}
         </div>
-        <CommentaryButton commentary={commentary?.body ?? null} pastorName={church.intro.pastor.name} />
+        {/* 날짜가 바뀌면 새 버튼으로 (열린 창이 닫히고 그 날의 해설만 보임) */}
+        <CommentaryButton
+          key={date}
+          commentary={commentary?.body?.trim() || null}
+          dateLabel={formatDate(kstIso(date))}
+          reference={reading?.reference ?? ""}
+        />
       </header>
 
       <section aria-label="성경 본문" className="mt-6">
@@ -99,6 +109,15 @@ export default async function MeditationPage({ params }: Props) {
         <div className="mt-5">
           <MeditationNotes items={notes} emptyText="이 날짜에 기록한 묵상이 아직 없습니다." />
         </div>
+        {sharedCount > 0 && (
+          <Link
+            href={`/meditation/shared?date=${date}`}
+            className="mt-4 flex items-center justify-between rounded-xl bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700 hover:brightness-95"
+          >
+            <span>이 날 성도들이 나눈 묵상 {sharedCount}편</span>
+            <span>보기 →</span>
+          </Link>
+        )}
       </section>
     </Container>
   );

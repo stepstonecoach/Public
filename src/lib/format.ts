@@ -33,3 +33,10 @@ export function monthLabel(iso: string): string {
     month: "long",
   }).format(new Date(iso));
 }
+
+/** "2026.12.08 오후 3:05" (한국 시간) */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const time = new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(d);
+  return `${formatShortDate(iso)} ${time}`;
+}

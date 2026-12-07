@@ -41,6 +41,12 @@ export default function MemberEditForm({ member: m, cells }: { member: Profile; 
           <Field label="소속기관 (셀처치·부서)" hint="목록은 '소속기관 관리'에서 추가합니다">
             <Select name="cell" options={withCurrent(cells, m.cell)} placeholder="미배정" defaultValue={m.cell ?? ""} />
           </Field>
+          <Field label="셀리더" hint="셀리더로 지정하면 로그인했을 때 '셀보고서' 메뉴가 보입니다">
+            <label className="flex h-[42px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800">
+              <input type="checkbox" name="is_cell_leader" defaultChecked={m.is_cell_leader} className="h-4 w-4 accent-brand-600" />
+              셀리더로 지정
+            </label>
+          </Field>
           <Field label="사이트 이용 승인">
             <select name="status" defaultValue={m.status} className={inputClass}>
               <option value="pending">승인 대기</option>

@@ -9,6 +9,8 @@
 - 비로그인: 홈, 교회소개, 예배안내, 오시는길, 설교
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
+- 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report 주간 셀보고서 작성 (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람
+- 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
 - 성도 묵상(meditations): 기본 비공개, is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지

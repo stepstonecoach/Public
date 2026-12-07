@@ -41,8 +41,9 @@ export default async function ReadingEditPage({ params }: { params: Promise<{ da
         성도 화면에서 보기 →
       </Link>
 
-      <ReadingForm date={date} reading={reading} />
-      <CommentaryForm date={date} body={commentary?.body ?? ""} />
+      {/* key: 전날/다음날로 바뀌면 입력칸도 그 날 내용으로 새로 채움 */}
+      <ReadingForm key={`r-${date}`} date={date} reading={reading} />
+      <CommentaryForm key={`c-${date}`} date={date} body={commentary?.body ?? ""} />
 
       {reading && (
         <form action={deleteReading} className="mt-10 border-t border-gray-100 pt-6 text-right">

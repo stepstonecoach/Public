@@ -179,7 +179,10 @@ export default async function MembersPage({
                   {m.birth_date ? `${m.birth_date} (${ageOf(m.birth_date)})` : ""}
                 </td>
                 <td className="px-3 py-2.5 text-gray-700">{m.gender}</td>
-                <td className="px-3 py-2.5 text-gray-700">{m.cell ?? <span className="text-gray-300">미배정</span>}</td>
+                <td className="px-3 py-2.5 text-gray-700">
+                  {m.cell ?? <span className="text-gray-300">미배정</span>}
+                  {m.is_cell_leader && <span className="ml-1.5 rounded bg-leaf-100 px-1.5 py-0.5 text-xs font-semibold text-leaf-700">리더</span>}
+                </td>
                 <td className="px-3 py-2.5 text-gray-700">{m.position}</td>
                 <td className="px-3 py-2.5">
                   <StageCell id={m.id} stage={m.registration_stage} />

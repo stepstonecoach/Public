@@ -28,6 +28,13 @@ export async function requireAdmin() {
   return ctx;
 }
 
+/** 셀리더(또는 관리자)만 통과 */
+export async function requireCellLeader(next = "/cell-report") {
+  const ctx = await requireApproved(next);
+  if (!ctx.profile.is_cell_leader && ctx.profile.role !== "admin") redirect("/");
+  return ctx;
+}
+
 /** 로그인 후 이동할 경로 검증 (외부 사이트로 튕기는 것 방지) */
 export function safeNext(value: unknown, fallback = "/meditation"): string {
   const s = typeof value === "string" ? value : "";

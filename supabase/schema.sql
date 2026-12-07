@@ -73,6 +73,10 @@ alter table public.profiles
   add column if not exists consent_minor      boolean not null default false, -- 14세 미만 자녀 법정대리인 동의
   add column if not exists consent_directory  boolean not null default false; -- 요람·연락망 공유 동의
 
+-- 셀리더 여부 (관리자가 지정) — 셀리더만 주간 셀보고서를 작성
+alter table public.profiles
+  add column if not exists is_cell_leader boolean not null default false;
+
 do $$ begin
   alter table public.profiles add constraint profiles_birth_calendar_chk check (birth_calendar in ('양력', '음력'));
 exception when duplicate_object then null; end $$;
@@ -169,6 +173,7 @@ begin
     new.email  := old.email;
     new.registration_stage := old.registration_stage;
     new.cell   := old.cell;
+    new.is_cell_leader := old.is_cell_leader;
   end if;
   new.updated_at := now();
   return new;
@@ -336,6 +341,95 @@ create policy "cells: 관리자 관리" on public.cells
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 insert into public.cells (name, sort_order) values ('실로암', 1) on conflict (name) do nothing;
+
+
+-- ---------- 4-2. 공개 묵상 나눔 (승인 성도만) ----------------------------
+-- 공개로 선택한 묵상을 작성자 이름과 함께 5개씩 보여 줌.
+-- profiles 는 본인·관리자만 읽을 수 있으므로, 이름은 이 함수로만 꺼냄 (승인 성도만 호출 가능)
+drop function if exists public.shared_meditations(date, int, int);
+create or replace function public.shared_meditations(p_date date default null, p_limit int default 5, p_offset int default 0)
+returns table (
+  id uuid, meditation_date date, passage_title text, content text, prayer text,
+  author_name text, created_at timestamptz, total bigint
+)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.meditation_date, m.passage_title, m.content, m.prayer,
+         p.name, m.created_at, count(*) over ()
+  from public.meditations m
+  join public.profiles p on p.id = m.user_id
+  where m.is_public
+    and public.is_approved()
+    and (p_date is null or m.meditation_date = p_date)
+  order by m.meditation_date desc, m.created_at desc
+  limit least(greatest(p_limit, 1), 50) offset greatest(p_offset, 0);
+$$;
+revoke all on function public.shared_meditations(date, int, int) from public, anon;
+grant execute on function public.shared_meditations(date, int, int) to authenticated;
+
+
+-- ---------- 4-3. 주간 셀보고서 (셀리더 작성, 관리자 열람) -----------------
+create or replace function public.is_cell_leader()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and status = 'approved' and is_cell_leader
+  );
+$$;
+
+create table if not exists public.cell_reports (
+  id             uuid primary key default gen_random_uuid(),
+  author_id      uuid not null default auth.uid() references public.profiles on delete cascade,
+  cell           text not null check (char_length(cell) between 1 and 40),
+  reporter_name  text not null default '' check (char_length(reporter_name) <= 40),
+  meeting_type   text not null default 'offline' check (meeting_type in ('offline', 'online', 'skip')),
+  meeting_date   date not null,
+  start_time     time,
+  end_time       time,
+  attendees      jsonb not null default '[]'::jsonb,  -- [{name, attended}]
+  extra_count    int not null default 0 check (extra_count between 0 and 999),    -- 명단 외 참석
+  youth_count    int not null default 0 check (youth_count between 0 and 999),    -- 그중 어린이·청소년
+  newcomer_count int not null default 0 check (newcomer_count between 0 and 999), -- 그중 첫 참석
+  total_count    int not null default 0 check (total_count between 0 and 999),
+  word_life      text check (word_life is null or char_length(word_life) <= 5000),       -- 함께 나눈 말씀과 삶
+  cell_prayer    text check (cell_prayer is null or char_length(cell_prayer) <= 3000),
+  church_prayer  text check (church_prayer is null or char_length(church_prayer) <= 3000),
+  mission_prayer text check (mission_prayer is null or char_length(mission_prayer) <= 3000),
+  prospects      jsonb not null default '[]'::jsonb,  -- 태신자 [{member, name, note}]
+  care_request   text not null default 'none' check (care_request in ('none', 'call', 'visit')),
+  care_note      text check (care_note is null or char_length(care_note) <= 3000),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+create index if not exists cell_reports_date_idx on public.cell_reports (meeting_date desc, cell);
+create index if not exists cell_reports_cell_idx on public.cell_reports (cell, meeting_date desc);
+create index if not exists cell_reports_author_idx on public.cell_reports (author_id, meeting_date desc);
+
+drop trigger if exists cell_reports_touch on public.cell_reports;
+create trigger cell_reports_touch
+  before update on public.cell_reports
+  for each row execute function public.touch_updated_at();
+
+alter table public.cell_reports enable row level security;
+
+drop policy if exists "cell_reports: 작성자 또는 관리자 조회" on public.cell_reports;
+create policy "cell_reports: 작성자 또는 관리자 조회" on public.cell_reports
+  for select to authenticated using (author_id = auth.uid() or public.is_admin());
+
+drop policy if exists "cell_reports: 셀리더 작성" on public.cell_reports;
+create policy "cell_reports: 셀리더 작성" on public.cell_reports
+  for insert to authenticated
+  with check (author_id = auth.uid() and (public.is_cell_leader() or public.is_admin()));
+
+drop policy if exists "cell_reports: 작성자 또는 관리자 수정" on public.cell_reports;
+create policy "cell_reports: 작성자 또는 관리자 수정" on public.cell_reports
+  for update to authenticated
+  using ((author_id = auth.uid() and (public.is_cell_leader() or public.is_admin())) or public.is_admin())
+  with check ((author_id = auth.uid() and (public.is_cell_leader() or public.is_admin())) or public.is_admin());
+
+drop policy if exists "cell_reports: 작성자 또는 관리자 삭제" on public.cell_reports;
+create policy "cell_reports: 작성자 또는 관리자 삭제" on public.cell_reports
+  for delete to authenticated using (author_id = auth.uid() or public.is_admin());
 
 
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------

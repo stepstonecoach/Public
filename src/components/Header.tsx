@@ -9,12 +9,12 @@ import { createClient } from "@/lib/supabase/client";
 import { logout } from "@/lib/actions/auth";
 import Container from "./Container";
 
-type AuthInfo = { loggedIn: boolean; isAdmin: boolean };
+type AuthInfo = { loggedIn: boolean; isAdmin: boolean; isLeader: boolean };
 
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [auth, setAuth] = useState<AuthInfo>({ loggedIn: false, isAdmin: false });
+  const [auth, setAuth] = useState<AuthInfo>({ loggedIn: false, isAdmin: false, isLeader: false });
 
   // 페이지 이동 시 모바일 메뉴 닫기
   useEffect(() => setOpen(false), [pathname]);
@@ -25,13 +25,14 @@ export default function Header() {
     if (!supabase) return; // Supabase 설정 전: 로그인 버튼만 표시
     const load = async () => {
       const { data } = await supabase.auth.getUser();
-      if (!data.user) return setAuth({ loggedIn: false, isAdmin: false });
+      if (!data.user) return setAuth({ loggedIn: false, isAdmin: false, isLeader: false });
       const { data: p } = await supabase
         .from("profiles")
-        .select("role, status")
+        .select("role, status, is_cell_leader")
         .eq("id", data.user.id)
         .maybeSingle();
-      setAuth({ loggedIn: true, isAdmin: p?.role === "admin" && p?.status === "approved" });
+      const approved = p?.status === "approved";
+      setAuth({ loggedIn: true, isAdmin: approved && p?.role === "admin", isLeader: approved && !!p?.is_cell_leader });
     };
     load();
     const { data: sub } = supabase.auth.onAuthStateChange(() => {
@@ -48,6 +49,11 @@ export default function Header() {
 
   const authLinks = auth.loggedIn ? (
     <>
+      {auth.isLeader && (
+        <Link href="/cell-report" className={linkCls("/cell-report")}>
+          셀보고서
+        </Link>
+      )}
       {auth.isAdmin && (
         <Link href="/admin" className={linkCls("/admin")}>
           관리자

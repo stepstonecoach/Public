@@ -2,8 +2,16 @@
 
 import { useEffect, useState } from "react";
 
-/** "담임목사 해설보기" 버튼 + 해설 창 */
-export default function CommentaryButton({ commentary, pastorName }: { commentary: string | null; pastorName: string }) {
+/** "본문 해설" 버튼 + 해설 창 — 날짜마다 관리자(담임목사 포함)가 입력한 그 날의 해설만 보여 줌 */
+export default function CommentaryButton({
+  commentary,
+  dateLabel,
+  reference,
+}: {
+  commentary: string | null;
+  dateLabel: string;
+  reference: string;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -17,22 +25,16 @@ export default function CommentaryButton({ commentary, pastorName }: { commentar
     };
   }, [open]);
 
-  if (!commentary) {
-    return (
-      <span className="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-400" title="아직 해설이 등록되지 않았습니다">
-        해설 준비 중
-      </span>
-    );
-  }
-
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="shrink-0 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-brand-900 shadow-sm hover:bg-accent-300"
+        className={`shrink-0 rounded-lg px-4 py-2 text-sm font-semibold shadow-sm ${
+          commentary ? "bg-accent-500 text-brand-900 hover:bg-accent-300" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+        }`}
       >
-        담임목사 해설보기
+        본문 해설
       </button>
 
       {open && (
@@ -49,9 +51,9 @@ export default function CommentaryButton({ commentary, pastorName }: { commentar
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-accent-700">담임목사 해설</p>
+                <p className="text-sm font-medium text-accent-700">본문 해설 · {dateLabel}</p>
                 <h2 id="commentary-title" className="text-lg font-bold text-gray-900">
-                  {pastorName}
+                  {reference || "본문"}
                 </h2>
               </div>
               <button
@@ -65,7 +67,11 @@ export default function CommentaryButton({ commentary, pastorName }: { commentar
                 </svg>
               </button>
             </div>
-            <div className="mt-5 whitespace-pre-line text-[16px] leading-8 text-gray-800">{commentary}</div>
+            {commentary ? (
+              <div className="mt-5 whitespace-pre-line text-[16px] leading-8 text-gray-800">{commentary}</div>
+            ) : (
+              <p className="mt-5 rounded-xl bg-gray-50 px-4 py-6 text-center text-gray-500">이 날의 본문 해설이 아직 등록되지 않았습니다.</p>
+            )}
           </div>
         </div>
       )}

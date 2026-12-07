@@ -49,6 +49,7 @@ export type Profile = {
   consent_minor: boolean;
   consent_directory: boolean;
   role: MemberRole;
+  is_cell_leader: boolean;
   privacy_agreed_at: string | null;
   created_at: string;
   updated_at: string;
@@ -82,3 +83,46 @@ export type Meditation = {
 
 /** 서버 액션 결과 */
 export type ActionState = { ok: boolean; message: string } | null;
+
+/** 주간 셀보고서 */
+export type MeetingType = "offline" | "online" | "skip";
+export type CareRequest = "none" | "call" | "visit";
+export type CellAttendee = { name: string; attended: boolean };
+export type CellProspect = { member: string; name: string; note: string };
+
+export type CellReport = {
+  id: string;
+  author_id: string;
+  cell: string;
+  reporter_name: string;
+  meeting_type: MeetingType;
+  meeting_date: string; // YYYY-MM-DD
+  start_time: string | null; // HH:MM:SS
+  end_time: string | null;
+  attendees: CellAttendee[];
+  extra_count: number;
+  youth_count: number;
+  newcomer_count: number;
+  total_count: number;
+  word_life: string | null;
+  cell_prayer: string | null;
+  church_prayer: string | null;
+  mission_prayer: string | null;
+  prospects: CellProspect[];
+  care_request: CareRequest;
+  care_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** 공개 묵상 (은혜 나눔) */
+export type SharedMeditation = {
+  id: string;
+  meditation_date: string;
+  passage_title: string;
+  content: string;
+  prayer: string | null;
+  author_name: string;
+  created_at: string;
+  total: number;
+};
