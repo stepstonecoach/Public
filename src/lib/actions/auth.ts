@@ -3,12 +3,14 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured, SUPABASE_NOT_CONFIGURED } from "@/lib/supabase/env";
 import { safeNext } from "@/lib/auth";
 import type { ActionState } from "@/lib/types";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
 export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: str(formData, "email"),
@@ -24,6 +26,7 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
 }
 
 export async function signup(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
   const email = str(formData, "email");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("passwordConfirm") ?? "");

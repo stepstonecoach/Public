@@ -22,6 +22,7 @@ export default function Header() {
   // 로그인 상태 / 관리자 여부
   useEffect(() => {
     const supabase = createClient();
+    if (!supabase) return; // Supabase 설정 전: 로그인 버튼만 표시
     const load = async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user) return setAuth({ loggedIn: false, isAdmin: false });
