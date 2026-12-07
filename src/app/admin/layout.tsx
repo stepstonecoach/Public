@@ -24,16 +24,21 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="pb-10">
       <div className="border-b border-gray-200 bg-gray-50">
-        <Container className="flex items-center gap-1 overflow-x-auto py-2">
-          <span className="mr-3 shrink-0 text-sm font-bold text-gray-900">관리자</span>
-          {tabs.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              className="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-white hover:text-brand-700"
-            >
-              {t.label}
-            </Link>
+        {/* 좁은 화면: 두 줄(5개 + 4개)로 모두 보이게, 넓은 화면: 한 줄 */}
+        <Container className="py-1.5 lg:flex lg:items-center lg:gap-1 lg:py-2">
+          <span className="mr-3 hidden shrink-0 text-sm font-bold text-gray-900 lg:inline">관리자</span>
+          {[tabs.slice(0, 5), tabs.slice(5)].map((row, i) => (
+            <div key={i} className="grid grid-flow-col auto-cols-fr gap-0.5 lg:flex lg:gap-1">
+              {row.map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className="whitespace-nowrap rounded-md px-1 py-1.5 text-center text-xs font-medium text-gray-600 hover:bg-white hover:text-brand-700 sm:text-sm lg:px-3"
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </div>
           ))}
         </Container>
       </div>
