@@ -21,16 +21,36 @@ export async function saveNotice(_prev: ActionState, fd: FormData): Promise<Acti
   const id = str(fd, "id");
   const title = str(fd, "title").replace(/\s+/g, " ").slice(0, 100);
   const body = str(fd, "body").slice(0, 10000);
+  const popup = fd.get("popup") === "on";
+  const popupStart = str(fd, "popup_start");
   const popupUntil = str(fd, "popup_until");
+  const repeat = str(fd, "popup_repeat");
   if (!title) return { ok: false, message: "제목을 적어 주세요." };
+  if (popupStart && !isValidDate(popupStart)) return { ok: false, message: "팝업 시작일을 확인해 주세요." };
   if (popupUntil && !isValidDate(popupUntil)) return { ok: false, message: "팝업 종료일을 확인해 주세요." };
+  if (popupStart && popupUntil && popupUntil < popupStart) return { ok: false, message: "팝업 종료일이 시작일보다 앞입니다." };
+
+  const popupRepeat = ["daily", "weekly", "monthly", "custom"].includes(repeat) ? repeat : "daily";
+  const nums = (key: string, min: number, max: number) =>
+    [...new Set(fd.getAll(key).map((v) => Number(v)).filter((n) => Number.isInteger(n) && n >= min && n <= max))].sort((a, b) => a - b);
+  const weekdays = nums("popup_weekdays", 0, 6);
+  const monthdays = nums("popup_monthdays", 1, 31);
+  const dates = [...new Set(str(fd, "popup_dates").split(",").map((d) => d.trim()).filter(isValidDate))].sort().slice(0, 100);
+  if (popup && popupRepeat === "weekly" && !weekdays.length) return { ok: false, message: "팝업을 띄울 요일을 하나 이상 골라 주세요." };
+  if (popup && popupRepeat === "monthly" && !monthdays.length) return { ok: false, message: "팝업을 띄울 날짜(매월)를 하나 이상 골라 주세요." };
+  if (popup && popupRepeat === "custom" && !dates.length) return { ok: false, message: "팝업을 띄울 날짜를 하나 이상 추가해 주세요." };
 
   const row = {
     title,
     body,
     pinned: fd.get("pinned") === "on",
-    popup: fd.get("popup") === "on",
+    popup,
+    popup_start: popupStart || null,
     popup_until: popupUntil || null,
+    popup_repeat: popupRepeat,
+    popup_weekdays: popupRepeat === "weekly" ? weekdays : [],
+    popup_monthdays: popupRepeat === "monthly" ? monthdays : [],
+    popup_dates: popupRepeat === "custom" ? dates : [],
   };
   const { error } = isUuid(id)
     ? await supabase.from("notices").update(row).eq("id", id)

@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MEDITATION_POPUP_EVENT } from "@/components/TodayMeditationPopup";
 
-type PopupNotice = { id: string; title: string; body: string; popup_until: string | null };
+import { isPopupDay } from "@/lib/popupSchedule";
+import type { Notice } from "@/lib/types";
+
+type PopupNotice = Pick<
+  Notice,
+  "id" | "title" | "body" | "popup" | "popup_start" | "popup_until" | "popup_repeat" | "popup_weekdays" | "popup_monthdays" | "popup_dates"
+>;
 
 const HIDE_KEY = "grace:notice-hidden"; // {date, ids} 오늘 하루 보지 않기
 const CLOSED_KEY = "grace:notice-closed"; // 이번 방문에서 닫은 공지 id 목록
@@ -50,7 +56,7 @@ export default function NoticePopup() {
     const today = todayKST();
     supabase
       .from("notices")
-      .select("id, title, body, popup_until")
+      .select("id, title, body, popup, popup_start, popup_until, popup_repeat, popup_weekdays, popup_monthdays, popup_dates")
       .eq("popup", true)
       .order("pinned", { ascending: false })
       .order("created_at", { ascending: false })
@@ -61,7 +67,7 @@ export default function NoticePopup() {
         const closed = read<string[]>(sessionStorage, CLOSED_KEY, []);
         setQueue(
           ((data ?? []) as PopupNotice[]).filter(
-            (n) => (!n.popup_until || n.popup_until >= today) && !hiddenIds.includes(n.id) && !closed.includes(n.id),
+            (n) => isPopupDay(n, today) && !hiddenIds.includes(n.id) && !closed.includes(n.id),
           ),
         );
       });

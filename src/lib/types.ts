@@ -140,6 +140,7 @@ export type MeditationComment = {
 };
 
 /** 소식 */
+export type PopupRepeat = "daily" | "weekly" | "monthly" | "custom";
 export type Notice = {
   id: string;
   title: string;
@@ -147,6 +148,11 @@ export type Notice = {
   pinned: boolean;
   popup: boolean;
   popup_until: string | null;
+  popup_start: string | null;
+  popup_repeat: PopupRepeat;
+  popup_weekdays: number[];
+  popup_monthdays: number[];
+  popup_dates: string[];
   created_at: string;
   updated_at: string;
 };

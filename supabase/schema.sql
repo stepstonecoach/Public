@@ -676,6 +676,17 @@ create table if not exists public.notices (
 );
 create index if not exists notices_list_idx on public.notices (pinned desc, created_at desc);
 
+-- 팝업 일정: 기간(시작~종료) + 반복(매일 / 주간: 요일 / 월간: 날짜 / 직접 선택: 날짜 목록)
+alter table public.notices
+  add column if not exists popup_start     date,
+  add column if not exists popup_repeat    text not null default 'daily',
+  add column if not exists popup_weekdays  smallint[] not null default '{}',  -- 0=일 … 6=토
+  add column if not exists popup_monthdays smallint[] not null default '{}',  -- 1~31
+  add column if not exists popup_dates     date[] not null default '{}';
+alter table public.notices drop constraint if exists notices_popup_repeat_check;
+alter table public.notices add constraint notices_popup_repeat_check
+  check (popup_repeat in ('daily', 'weekly', 'monthly', 'custom'));
+
 drop trigger if exists notices_touch on public.notices;
 create trigger notices_touch before update on public.notices
   for each row execute function public.touch_updated_at();

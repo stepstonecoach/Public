@@ -3,6 +3,7 @@ import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
 import { formatShortDate } from "@/lib/format";
 import { kstIso, todayKST } from "@/lib/meditations";
+import { describeSchedule, isPopupDay } from "@/lib/popupSchedule";
 import type { Bulletin, Notice } from "@/lib/types";
 
 const SAVED: Record<string, string> = { notice: "공지사항을 저장했습니다.", bulletin: "주보를 저장했습니다.", deleted: "삭제했습니다." };
@@ -19,7 +20,7 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
   ]);
   const notices = (n.data ?? []) as Notice[];
   const bulletins = (b.data ?? []) as Bulletin[];
-  const isPopupNow = (x: Notice) => x.popup && (!x.popup_until || x.popup_until >= today);
+  const isPopupNow = (x: Notice) => isPopupDay(x, today);
 
   return (
     <Container className="mt-8 max-w-4xl">
@@ -59,8 +60,11 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
             <li key={x.id}>
               <Link href={`/admin/news/notice/${x.id}`} className="flex items-center gap-2 px-1 py-3 hover:bg-gray-50">
                 {x.pinned && <span className="rounded bg-accent-100 px-1.5 py-0.5 text-xs font-semibold text-accent-700">고정</span>}
-                {isPopupNow(x) && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700">팝업 중</span>}
-                <span className="min-w-0 flex-1 truncate font-medium text-gray-900">{x.title}</span>
+                {isPopupNow(x) && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700">오늘 팝업</span>}
+                <span className="min-w-0 flex-1 truncate font-medium text-gray-900">
+                  {x.title}
+                  {x.popup && <span className="ml-2 text-xs font-normal text-gray-500">팝업 {describeSchedule(x)}</span>}
+                </span>
                 <span className="shrink-0 text-sm text-gray-400">{formatShortDate(x.created_at)}</span>
               </Link>
             </li>
