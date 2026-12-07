@@ -217,7 +217,7 @@ export default function SignupForm({
             <Select name="position" options={POSITIONS} defaultValue="성도" required />
           </Field>
           <Field label="소속기관 (셀처치 · 부서)">
-            <Select name="cell" options={cells} placeholder="아직 정하지 않음" defaultValue={cells[0] ?? ""} />
+            <Select name="cell" options={cells} placeholder="아직 정하지 않음" defaultValue="" />
           </Field>
         </div>
 
