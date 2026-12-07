@@ -2,7 +2,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import SermonCard from "@/components/SermonCard";
 import MeditationCard from "@/components/MeditationCard";
-import { church } from "@/data/church";
+import { church, currentMotto } from "@/data/church";
 import { getSermons } from "@/lib/youtube";
 
 export const revalidate = 3600;
@@ -10,15 +10,21 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const sermons = await getSermons();
   const latestSermons = sermons.slice(0, 3);
+  const motto = currentMotto();
 
   return (
     <>
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-20 sm:py-28">
-          <p className="text-sm font-medium tracking-widest text-accent-300">{church.nameEn}</p>
-          <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">{church.intro.headline}</h1>
-          <p className="mt-4 max-w-xl text-lg text-brand-100">{church.slogan}</p>
+          <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
+          <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">{church.description}</h1>
+          {motto && (
+            <p className="mt-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-4 py-2 text-brand-50">
+              <span className="text-sm font-semibold text-accent-300">{motto.year} 표어</span>
+              <span className="text-lg font-medium">“{motto.text}”</span>
+            </p>
+          )}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/worship" className="rounded-lg bg-accent-500 px-5 py-3 font-semibold text-brand-900 hover:bg-accent-300">
               예배 안내

@@ -68,7 +68,10 @@ export default function Header() {
       <Container className="flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2 font-bold text-brand-800">
           <Image src="/logo.jpg" alt="" width={36} height={36} priority />
-          <span className="text-lg">{church.name}</span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-[11px] font-medium text-gray-500">{church.denomination}</span>
+            <span className="text-lg">{church.name}</span>
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">

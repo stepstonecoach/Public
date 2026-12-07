@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="mt-20 bg-brand-900 text-brand-100">
       <Container className="grid gap-6 py-10 text-sm sm:grid-cols-2">
         <div>
-          <p className="text-base font-semibold text-white">{church.name}</p>
+          <p className="text-base font-semibold text-white">{church.fullName}</p>
           <p className="mt-2">
             {church.address} {church.addressDetail}
           </p>

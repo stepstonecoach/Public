@@ -9,7 +9,7 @@ export default function AboutPage() {
   const { intro } = church;
   return (
     <>
-      <PageHeader title="교회소개" description={church.slogan} />
+      <PageHeader title="교회소개" description={`${church.fullName} · ${church.description}`} />
       <Container className="mt-12 grid gap-12 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <h2 className="text-2xl font-bold text-gray-900">{intro.headline}</h2>

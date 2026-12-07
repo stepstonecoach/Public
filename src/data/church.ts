@@ -11,10 +11,33 @@ export type WorshipService = {
   note?: string;
 };
 
+/**
+ * 연도별 교회 표어 — 새해 표어가 정해지면 한 줄 추가하세요.
+ * 사이트는 한국시간 기준 올해 표어를 자동으로 보여 줍니다 (해가 바뀌면 1시간 안에 반영).
+ */
+export const yearlyMottos: Record<number, string> = {
+  2026: "교회여 일어나라",
+  2027: "영으로 진리로 예배하라",
+};
+
+/** 올해 표어 (올해 것이 없으면 가장 최근 연도의 표어) */
+export function currentMotto(now = new Date()): { year: number; text: string } | null {
+  const year = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }).format(now));
+  const years = Object.keys(yearlyMottos)
+    .map(Number)
+    .filter((y) => y <= year)
+    .sort((a, b) => b - a);
+  const y = years[0];
+  return y ? { year: y, text: yearlyMottos[y] } : null;
+}
+
 export const church = {
-  name: "TODO 교회 이름",
-  nameEn: "TODO Church Name",
-  slogan: "TODO 교회 표어",
+  denomination: "대한예수교장로회",
+  name: "그레이스교회",
+  fullName: "대한예수교장로회 그레이스교회",
+  nameEn: "Grace Church",
+  /** 교회를 한 줄로 설명하는 문장 */
+  description: "하나님을 높이고 세상을 살리는 교회",
   domain: "TODO 새 도메인",
   phone: "TODO 02-000-0000",
   email: "TODO@example.com",
@@ -25,7 +48,7 @@ export const church = {
   suTodayUrl: "https://sum.su.or.kr:8888/bible/today",
 
   intro: {
-    headline: "TODO 환영 문구",
+    headline: "하나님을 높이고 세상을 살리는 교회",
     paragraphs: [
       "TODO 교회 소개 첫 문단 — 기존 홈페이지의 교회소개 내용을 옮겨주세요.",
       "TODO 교회 소개 둘째 문단.",

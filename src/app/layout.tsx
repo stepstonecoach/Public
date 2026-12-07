@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: church.name, template: `%s | ${church.name}` },
-  description: church.slogan,
+  description: `${church.fullName} — ${church.description}`,
 };
 
 export const viewport: Viewport = {
