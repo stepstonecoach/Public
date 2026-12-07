@@ -3,10 +3,13 @@
  */
 import { todayKST } from "@/lib/meditations";
 import type { Profile } from "@/lib/types";
+import { STAGE_LABEL } from "@/data/memberFields";
 
 export type MemberFilters = {
   q?: string; // 이름·휴대폰·이메일·주소·가족 검색
   status?: string;
+  stage?: string; // 등록 단계
+  cell?: string; // 소속 셀 ("none" = 미배정)
   role?: string;
   district?: string;
   position?: string;
@@ -21,7 +24,7 @@ export type MemberFilters = {
 };
 
 export const FILTER_KEYS: (keyof MemberFilters)[] = [
-  "q", "status", "role", "district", "position", "baptism", "gender",
+  "q", "status", "stage", "cell", "role", "district", "position", "baptism", "gender",
   "birthMonth", "ageMin", "ageMax", "regFrom", "regTo", "sort",
 ];
 
@@ -72,6 +75,9 @@ export function applyMemberFilters(query: any, f: MemberFilters): any {
     }
   }
   if (f.status) q = q.eq("status", f.status);
+  if (f.stage) q = q.eq("registration_stage", f.stage);
+  if (f.cell === "none") q = q.is("cell", null);
+  else if (f.cell) q = q.eq("cell", f.cell);
   if (f.role) q = q.eq("role", f.role);
   if (f.district) q = q.eq("district", f.district);
   if (f.position) q = q.eq("position", f.position);
@@ -128,7 +134,9 @@ export const EXPORT_COLUMNS: { header: string; width: number; value: (p: Profile
   { header: "신급", width: 10, value: (p) => p.baptism },
   { header: "교회 등록일", width: 12, value: (p) => p.registered_at },
   { header: "가족 관계", width: 30, value: (p) => p.family_note },
-  { header: "상태", width: 10, value: (p) => ({ pending: "승인 대기", approved: "승인", rejected: "반려" })[p.status] },
+  { header: "등록 단계", width: 14, value: (p) => STAGE_LABEL[p.registration_stage] },
+  { header: "소속 셀", width: 12, value: (p) => p.cell },
+  { header: "사이트 승인", width: 10, value: (p) => ({ pending: "승인 대기", approved: "승인", rejected: "반려" })[p.status] },
   { header: "권한", width: 8, value: (p) => (p.role === "admin" ? "관리자" : "성도") },
   { header: "관리자 메모", width: 30, value: (p) => p.memo },
   { header: "가입일", width: 12, value: (p) => p.created_at.slice(0, 10) },

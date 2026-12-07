@@ -14,6 +14,16 @@ export const STATUS_LABEL = {
   rejected: "반려",
 } as const;
 
+/** 교회 등록 단계 — 온라인 등록(임시) → 새가족반 교육 → 수료 후 정식 등록 */
+export const STAGE_LABEL = {
+  temporary: "임시 등록",
+  education: "새가족 교육 중",
+  regular: "정식 등록",
+} as const;
+
+/** 소속 셀 기본 목록 (관리자 화면의 선택지). 목록에 없는 셀도 직접 입력할 수 있습니다. */
+export const CELLS: readonly string[] = [];
+
 export const ROLE_LABEL = {
   member: "성도",
   admin: "관리자",

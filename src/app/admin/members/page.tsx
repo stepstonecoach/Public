@@ -2,10 +2,10 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import { inputClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
-import { setMemberStatus } from "@/lib/actions/admin";
+import { setMemberStage, setMemberStatus } from "@/lib/actions/admin";
 import { ageOf, applyMemberFilters, filtersToQuery, parseMemberFilters } from "@/lib/members";
-import { BAPTISM, DISTRICTS, GENDERS, POSITIONS, ROLE_LABEL, STATUS_LABEL } from "@/data/memberFields";
-import type { Profile } from "@/lib/types";
+import { BAPTISM, CELLS, DISTRICTS, GENDERS, POSITIONS, ROLE_LABEL, STAGE_LABEL, STATUS_LABEL } from "@/data/memberFields";
+import type { Profile, RegistrationStage } from "@/lib/types";
 
 const PAGE_SIZE = 50;
 
@@ -33,6 +33,22 @@ export default async function MembersPage({
     .select("id", { count: "exact", head: true })
     .eq("status", "pending");
 
+  // 등록 단계별 인원, 셀 목록
+  const stageKeys = Object.keys(STAGE_LABEL) as RegistrationStage[];
+  const stageCounts = await Promise.all(
+    stageKeys.map(async (st) => {
+      const { count: c } = await supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("registration_stage", st);
+      return [st, c ?? 0] as const;
+    }),
+  );
+  const { data: cellRows } = await supabase.from("profiles").select("cell").not("cell", "is", null);
+  const cells = [...new Set([...CELLS, ...((cellRows ?? []) as { cell: string }[]).map((r) => r.cell)])].sort((a, b) =>
+    a.localeCompare(b, "ko"),
+  );
+
   const qs = filtersToQuery(filters);
 
   return (
@@ -57,6 +73,21 @@ export default async function MembersPage({
         </a>
       </div>
 
+      {/* 등록 단계별 인원 */}
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        {stageCounts.map(([st, c]) => (
+          <Link
+            key={st}
+            href={`/admin/members?stage=${st}`}
+            className={`rounded-full border px-3 py-1 ${
+              filters.stage === st ? "border-brand-600 bg-brand-600 text-white" : "border-gray-200 text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            {STAGE_LABEL[st]} <b>{c}</b>
+          </Link>
+        ))}
+      </div>
+
       {/* 검색 조건 (GET 폼 — 주소창에 조건이 남아 공유·새로고침 가능) */}
       <form method="get" className="mt-6 grid gap-3 rounded-2xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
         <input
@@ -65,7 +96,14 @@ export default async function MembersPage({
           placeholder="이름·휴대폰·이메일·주소·가족·메모"
           className={`${inputClass} sm:col-span-2 lg:col-span-2`}
         />
-        <Sel name="status" value={filters.status} label="상태" options={Object.entries(STATUS_LABEL)} />
+        <Sel name="stage" value={filters.stage} label="등록 단계" options={Object.entries(STAGE_LABEL)} />
+        <Sel
+          name="cell"
+          value={filters.cell}
+          label="소속 셀"
+          options={[["none", "셀 미배정"], ...cells.map((c) => [c, c])]}
+        />
+        <Sel name="status" value={filters.status} label="사이트 승인" options={Object.entries(STATUS_LABEL)} />
         <Sel name="district" value={filters.district} label="교구/구역" options={DISTRICTS.map((d) => [d, d])} />
         <Sel name="position" value={filters.position} label="직분" options={POSITIONS.map((d) => [d, d])} />
         <Sel name="baptism" value={filters.baptism} label="신급" options={BAPTISM.map((d) => [d, d])} />
@@ -115,7 +153,7 @@ export default async function MembersPage({
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="bg-gray-50 text-gray-600">
             <tr>
-              {["이름", "휴대폰", "생년월일(나이)", "성별", "교구/구역", "직분", "신급", "등록일", "상태", ""].map((h) => (
+              {["이름", "휴대폰", "생년월일(나이)", "성별", "소속 셀", "직분", "등록 단계", "등록일", "사이트 승인", ""].map((h) => (
                 <th key={h} className="px-3 py-3 font-semibold">
                   {h}
                 </th>
@@ -138,9 +176,11 @@ export default async function MembersPage({
                   {m.birth_date ? `${m.birth_date} (${ageOf(m.birth_date)})` : ""}
                 </td>
                 <td className="px-3 py-2.5 text-gray-700">{m.gender}</td>
-                <td className="px-3 py-2.5 text-gray-700">{m.district}</td>
+                <td className="px-3 py-2.5 text-gray-700">{m.cell ?? <span className="text-gray-300">미배정</span>}</td>
                 <td className="px-3 py-2.5 text-gray-700">{m.position}</td>
-                <td className="px-3 py-2.5 text-gray-700">{m.baptism}</td>
+                <td className="px-3 py-2.5">
+                  <StageCell id={m.id} stage={m.registration_stage} />
+                </td>
                 <td className="px-3 py-2.5 text-gray-700">{m.registered_at}</td>
                 <td className="px-3 py-2.5">
                   <StatusBadge status={m.status} />
@@ -219,4 +259,36 @@ function StatusBadge({ status }: { status: Profile["status"] }) {
     rejected: "bg-gray-100 text-gray-500",
   }[status];
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{STATUS_LABEL[status]}</span>;
+}
+
+/** 등록 단계 표시 + 다음 단계로 넘기는 버튼 */
+function StageCell({ id, stage }: { id: string; stage: RegistrationStage }) {
+  const next: Record<RegistrationStage, RegistrationStage | null> = {
+    temporary: "education",
+    education: "regular",
+    regular: null,
+  };
+  const style = {
+    temporary: "bg-gray-100 text-gray-600",
+    education: "bg-accent-100 text-accent-700",
+    regular: "bg-leaf-100 text-leaf-700",
+  }[stage];
+  const to = next[stage];
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{STAGE_LABEL[stage]}</span>
+      {to && (
+        <form action={setMemberStage}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="registration_stage" value={to} />
+          <button
+            className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-[11px] text-gray-500 hover:border-brand-300 hover:text-brand-700"
+            title={`${STAGE_LABEL[to]}(으)로 변경`}
+          >
+            → {to === "education" ? "교육 시작" : "수료·정식 등록"}
+          </button>
+        </form>
+      )}
+    </span>
+  );
 }

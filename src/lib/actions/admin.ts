@@ -45,6 +45,10 @@ export async function updateMember(_prev: ActionState, formData: FormData): Prom
       registered_at: orNull(str(formData, "registered_at")),
       family_note: orNull(str(formData, "family_note")),
       memo: orNull(str(formData, "memo")),
+      cell: orNull(str(formData, "cell")),
+      registration_stage: ["temporary", "education", "regular"].includes(str(formData, "registration_stage"))
+        ? str(formData, "registration_stage")
+        : "temporary",
       status,
       role,
     })
@@ -53,6 +57,16 @@ export async function updateMember(_prev: ActionState, formData: FormData): Prom
   if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
   revalidatePath("/admin/members");
   return { ok: true, message: "저장했습니다." };
+}
+
+/** 목록에서 등록 단계 바로 바꾸기 */
+export async function setMemberStage(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const stage = str(formData, "registration_stage");
+  if (!id || !["temporary", "education", "regular"].includes(stage)) return;
+  await supabase.from("profiles").update({ registration_stage: stage }).eq("id", id);
+  revalidatePath("/admin/members");
 }
 
 /* ---------------- 본문(읽기표) 관리 ---------------- */

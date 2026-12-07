@@ -3,18 +3,42 @@
 import { useActionState } from "react";
 import { updateMember } from "@/lib/actions/admin";
 import { Button, Field, Input, Notice, Select, Textarea } from "@/components/ui";
-import { BAPTISM, DISTRICTS, GENDERS, POSITIONS } from "@/data/memberFields";
+import { BAPTISM, DISTRICTS, GENDERS, POSITIONS, STAGE_LABEL } from "@/data/memberFields";
 import type { Profile } from "@/lib/types";
 
-export default function MemberEditForm({ member: m }: { member: Profile }) {
+export default function MemberEditForm({ member: m, cells }: { member: Profile; cells: string[] }) {
   const [state, action, pending] = useActionState(updateMember, null);
 
   return (
     <form action={action} className="mt-8 space-y-6">
       <input type="hidden" name="id" value={m.id} />
 
+      <div className="grid gap-4 rounded-2xl border border-accent-300 bg-accent-100/40 p-4 sm:grid-cols-2">
+        <Field label="등록 단계" hint="온라인 등록 = 임시 등록 → 새가족반 교육 → 수료하면 정식 등록">
+          <select
+            name="registration_stage"
+            defaultValue={m.registration_stage}
+            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+          >
+            {Object.entries(STAGE_LABEL).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="소속 셀" hint="상담 후 편성된 셀. 목록에 없으면 직접 입력">
+          <Input name="cell" defaultValue={m.cell ?? ""} list="cell-options" placeholder="미배정" />
+          <datalist id="cell-options">
+            {cells.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </Field>
+      </div>
+
       <div className="grid gap-4 rounded-2xl bg-brand-50 p-4 sm:grid-cols-2">
-        <Field label="상태">
+        <Field label="사이트 이용 승인">
           <select name="status" defaultValue={m.status} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
             <option value="pending">승인 대기</option>
             <option value="approved">승인</option>

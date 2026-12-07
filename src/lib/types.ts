@@ -1,5 +1,6 @@
 export type MemberStatus = "pending" | "approved" | "rejected";
 export type MemberRole = "member" | "admin";
+export type RegistrationStage = "temporary" | "education" | "regular";
 
 export type Profile = {
   id: string;
@@ -17,6 +18,8 @@ export type Profile = {
   family_note: string | null;
   memo: string | null;
   status: MemberStatus;
+  registration_stage: RegistrationStage;
+  cell: string | null;
   role: MemberRole;
   privacy_agreed_at: string | null;
   created_at: string;

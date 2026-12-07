@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
 import type { Profile } from "@/lib/types";
+import { CELLS } from "@/data/memberFields";
 import MemberEditForm from "./MemberEditForm";
 
 export default async function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -11,6 +12,10 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
   const { data } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const member = data as Profile;
+  const { data: cellRows } = await supabase.from("profiles").select("cell").not("cell", "is", null);
+  const cells = [...new Set([...CELLS, ...((cellRows ?? []) as { cell: string }[]).map((r) => r.cell)])].sort((a, b) =>
+    a.localeCompare(b, "ko"),
+  );
 
   return (
     <Container className="mt-8 max-w-3xl">
@@ -22,7 +27,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
         {member.email} · 가입 {member.created_at.slice(0, 10)}
         {member.privacy_agreed_at && ` · 개인정보 동의 ${member.privacy_agreed_at.slice(0, 10)}`}
       </p>
-      <MemberEditForm member={member} />
+      <MemberEditForm member={member} cells={cells} />
     </Container>
   );
 }

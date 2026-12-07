@@ -38,6 +38,20 @@ create index if not exists profiles_status_idx   on public.profiles (status);
 create index if not exists profiles_district_idx on public.profiles (district);
 create index if not exists profiles_name_idx     on public.profiles (name);
 
+-- 새가족 등록 단계 (임시 등록 → 새가족 교육 중 → 정식 등록) 와 소속 셀
+--   * status(승인 대기/승인/반려)는 "사이트 이용 승인", registration_stage 는 "교회 등록 단계"
+--   * 이미 테이블을 만든 뒤에 실행해도 안전하도록 alter 로 추가
+do $$ begin
+  create type public.registration_stage as enum ('temporary', 'education', 'regular');
+exception when duplicate_object then null; end $$;
+
+alter table public.profiles
+  add column if not exists registration_stage public.registration_stage not null default 'temporary',
+  add column if not exists cell text;
+
+create index if not exists profiles_stage_idx on public.profiles (registration_stage);
+create index if not exists profiles_cell_idx  on public.profiles (cell);
+
 -- 권한 확인 함수 (RLS 안에서 재귀 없이 쓰기 위해 security definer)
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
@@ -97,6 +111,8 @@ begin
     new.role   := old.role;
     new.memo   := old.memo;
     new.email  := old.email;
+    new.registration_stage := old.registration_stage;
+    new.cell   := old.cell;
   end if;
   new.updated_at := now();
   return new;
