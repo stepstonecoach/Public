@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { addCell, deleteCell, updateCell } from "@/lib/actions/admin";
 import { Button, Notice, inputClass } from "@/components/ui";
 import type { Cell } from "@/lib/cells";
@@ -8,9 +9,13 @@ import type { Cell } from "@/lib/cells";
 export function AddCellForm() {
   const [state, action, pending] = useActionState(addCell, null);
   const ref = useRef<HTMLFormElement>(null);
+  const router = useRouter();
   useEffect(() => {
-    if (state?.ok) ref.current?.reset();
-  }, [state]);
+    if (state?.ok) {
+      ref.current?.reset();
+      router.refresh(); // 추가한 항목을 아래 목록에 바로 표시
+    }
+  }, [state, router]);
 
   return (
     <form ref={ref} action={action} className="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-4">
@@ -34,6 +39,10 @@ export function CellRow({ cell: c, members }: { cell: Cell; members: number }) {
   const [state, action, pending] = useActionState(updateCell, null);
   const [delState, delAction, deleting] = useActionState(deleteCell, null);
   const [confirming, setConfirming] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    if (state?.ok || delState?.ok) router.refresh();
+  }, [state, delState, router]);
 
   return (
     <li className="px-4 py-3">
