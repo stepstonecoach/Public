@@ -12,7 +12,7 @@
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
 - 성도 묵상(meditations): 기본 비공개, is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지
-- 성서유니온·개역개정 본문은 크롤링하거나 iframe으로 넣지 않음 — 공식 사이트(su.or.kr)를 팝업 창으로 여는 방식만 사용
+- 성서유니온·개역개정 본문은 크롤링하거나 iframe으로 넣지 않음 — 공식 페이지(sum.su.or.kr:8888/bible/today)를 팝업 창으로 여는 방식만 사용
 
 ## 폴더
 - `src/data/church.ts` 교회 정보, `src/data/memberFields.ts` 가입 항목 선택지

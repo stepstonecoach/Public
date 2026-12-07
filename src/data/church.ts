@@ -54,7 +54,7 @@ export const church = {
   youtubeChannelId: "UCgIzsXTpKWrWXA-N1adJe4Q",
   instagramUrl: "https://www.instagram.com/ingrace.church/",
   /** 성서유니온 매일성경 공식 사이트 — 묵상 패널의 [오늘의 본문 열기] 팝업으로 엽니다 (본문을 가져오지 않음) */
-  suUrl: "https://su.or.kr",
+  suUrl: "https://sum.su.or.kr:8888/bible/today",
 
   /** 온라인 헌금 */
   offering: {
