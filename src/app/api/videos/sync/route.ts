@@ -14,10 +14,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const result = await syncVideosWithToken(token);
-    if (result.added > 0) {
-      revalidatePath("/");
-      revalidatePath("/sermons");
-    }
+    // 새 영상이 없어도 화면을 새로 그림 (관리자가 숨기거나 고친 내용도 반영)
+    revalidatePath("/");
+    revalidatePath("/sermons");
     return Response.json({ ok: true, ...result });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
