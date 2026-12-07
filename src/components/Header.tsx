@@ -73,7 +73,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2 font-bold text-brand-800">
-          <Image src="/logo.jpg" alt="" width={36} height={36} priority />
+          <Image src="/logo.png" alt="" width={36} height={36} priority />
           <span className="flex flex-col leading-tight">
             <span className="text-[11px] font-medium text-gray-500">{church.denomination}</span>
             <span className="text-lg">{church.name}</span>

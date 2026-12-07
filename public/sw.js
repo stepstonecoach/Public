@@ -4,10 +4,10 @@
  * - 바뀌지 않는 파일(/_next/static, 아이콘, 로고)만 저장해서 빠르게 엶
  * 내용을 바꾸면 VERSION 을 올려 주세요. 옛 저장본은 자동으로 지워집니다.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `grace-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/logo.jpg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/logo.png", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener("activate", (event) => {
 const isStaticAsset = (url) =>
   url.pathname.startsWith("/_next/static/") ||
   url.pathname.startsWith("/icons/") ||
-  url.pathname === "/logo.jpg";
+  url.pathname === "/logo.png";
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
