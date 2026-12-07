@@ -448,5 +448,6 @@ insert into public.videos (video_id, kind, video_date, title, scripture, preache
 ('4NhlnypaOuQ','prayer','2025-01-08','대열을 갖추어','여호수아 6:8-27','승현수 전도사','저녁기도회'),
 ('LW_WskRpJ1k','prayer','2025-01-07','네 발에서, 신을 벗으라','여호수아 5:13-6:7','장효현 장로','저녁기도회'),
 ('oJ6qUNnbWnY','prayer','2025-01-03','문제를 믿음의 도약대 삼도록','여호수아 2:1-24','이승준 목사','저녁기도회'),
-('WE3tF9TJYW4','prayer','2025-01-02','함께 세우라','여호수아 1:10-18','승현수 전도사','저녁기도회')
+('WE3tF9TJYW4','prayer','2025-01-02','함께 세우라','여호수아 1:10-18','승현수 전도사','저녁기도회'),
+('MQimWowfxjw','sermon','2026-11-08','찾으시는 예배자','요한복음 4:19-26','정재승 담임목사','주일예배')
 on conflict (video_id) do nothing;

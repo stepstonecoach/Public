@@ -88,9 +88,9 @@ export async function syncVideos(supabase: SupabaseClient, token: string) {
       });
     }
   };
-  // 주일예배 생방송(라이브)은 편집본(동영상)과 겹치므로 설교는 동영상 탭에서만
+  // 주일 설교는 편집본(동영상 탭)이 기본. 생방송은 편집본이 올라오기 전까지만 보임 (DB 함수가 처리)
   take(uploads, ["sermon", "prayer"], "upload");
-  take(lives, ["prayer"], "live");
+  take(lives, ["sermon", "prayer"], "live");
 
   const { data, error } = await supabase.rpc("ingest_videos", { p_token: token, p_rows: rows });
   if (error) throw new Error(error.code === "42501" ? "권한이 없습니다." : error.message);

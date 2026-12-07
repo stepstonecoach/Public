@@ -489,6 +489,9 @@ create table if not exists public.videos (
   updated_at timestamptz not null default now()
 );
 create index if not exists videos_kind_date_idx on public.videos (kind, video_date desc, created_at desc);
+-- 출처: upload(동영상 탭 편집본) / live(라이브 녹화) / manual(관리자 추가)
+alter table public.videos add column if not exists source text not null default 'upload'
+  check (source in ('upload', 'live', 'manual'));
 
 drop trigger if exists videos_touch on public.videos;
 create trigger videos_touch
@@ -519,24 +522,45 @@ insert into private.settings (name, value) values ('site_url', 'https://homepage
   on conflict (name) do nothing;
 
 -- 새 영상 넣기: 동기화 토큰이 맞거나 관리자일 때만. 이미 있는 영상은 건드리지 않음 (관리자 수정 보존)
+-- 주일 설교: 생방송(live)이 먼저 들어오고, 같은 날 편집본(upload)이 올라오면 편집본으로 바꿈
 create or replace function public.ingest_videos(p_token text, p_rows jsonb)
 returns int language plpgsql security definer set search_path = public as $$
 declare
-  n int;
+  r record;
+  n int := 0;
+  k int;
 begin
   if not (public.is_admin()
           or (p_token is not null and p_token = (select value from private.settings where name = 'video_sync_token'))) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
-  insert into public.videos (video_id, kind, video_date, title, scripture, preacher, service)
-  select r.video_id, r.kind, r.video_date, left(r.title, 200), left(coalesce(r.scripture, ''), 200),
-         left(coalesce(r.preacher, ''), 60), left(coalesce(r.service, ''), 60)
-  from jsonb_to_recordset(p_rows) as r(video_id text, kind text, video_date date, title text,
-                                       scripture text, preacher text, service text)
-  where r.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and r.kind in ('sermon', 'prayer')
-    and r.video_date >= date '2025-01-01'
-  on conflict (video_id) do nothing;
-  get diagnostics n = row_count;
+
+  for r in
+    select * from jsonb_to_recordset(p_rows) as x(video_id text, kind text, video_date date, title text,
+                                                  scripture text, preacher text, service text, source text)
+    where x.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and x.kind in ('sermon', 'prayer')
+      and x.video_date >= date '2025-01-01'
+    order by (x.source = 'live')  -- 편집본 먼저 처리
+  loop
+    if r.kind = 'sermon' then
+      if coalesce(r.source, 'upload') = 'live' then
+        -- 그 주일 설교가 이미 있으면 생방송은 넣지 않음
+        continue when exists (select 1 from public.videos v where v.kind = 'sermon' and v.video_date = r.video_date);
+      else
+        -- 편집본이 올라오면 같은 날 생방송 설교는 지움
+        delete from public.videos v
+         where v.kind = 'sermon' and v.video_date = r.video_date and v.source = 'live' and v.video_id <> r.video_id;
+      end if;
+    end if;
+
+    insert into public.videos (video_id, kind, video_date, title, scripture, preacher, service, source)
+    values (r.video_id, r.kind, r.video_date, left(r.title, 200), left(coalesce(r.scripture, ''), 200),
+            left(coalesce(r.preacher, ''), 60), left(coalesce(r.service, ''), 60),
+            case when r.source in ('upload', 'live') then r.source else 'upload' end)
+    on conflict (video_id) do nothing;
+    get diagnostics k = row_count;
+    n := n + k;
+  end loop;
   return n;
 end;
 $$;
