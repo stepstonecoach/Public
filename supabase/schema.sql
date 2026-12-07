@@ -159,6 +159,15 @@ create policy "readings: 관리자 관리" on public.daily_readings
   for all using (public.is_admin()) with check (public.is_admin());
 
 
+-- 날짜의 "본문 범위"(예: 시편 23:1-6)만 누구나 볼 수 있게 하는 함수
+-- (본문 내용은 승인된 성도만 — 휴대폰 홈 팝업에서 오늘 본문 범위를 보여 주는 데 사용)
+create or replace function public.reading_reference(d date)
+returns text language sql stable security definer set search_path = public as $$
+  select reference from public.daily_readings where reading_date = d;
+$$;
+grant execute on function public.reading_reference(date) to anon, authenticated;
+
+
 -- ---------- 3. 담임목사 해설 ------------------------------------------
 create table if not exists public.commentaries (
   reading_date date primary key,

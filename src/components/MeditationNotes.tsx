@@ -1,34 +1,27 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import MeditationPanel from "@/components/MeditationPanel";
-import { useToast } from "@/components/Toast";
+import { useMeditation } from "@/components/MeditationProvider";
 import { deleteMeditation } from "@/lib/actions/meditation";
-import { loadDraft, type MeditationDraft } from "@/lib/meditationDraft";
 import { formatDate } from "@/lib/format";
 import { kstIso } from "@/lib/meditations";
 import type { Meditation } from "@/lib/types";
 
 /** 내 묵상 카드 목록 — 카드마다 수정·삭제 */
 export default function MeditationNotes({ items, emptyText }: { items: Meditation[]; emptyText: string }) {
-  const [editing, setEditing] = useState<MeditationDraft | null>(null);
-  const { toast, show } = useToast();
-  const close = useCallback(() => setEditing(null), []);
+  const { openEdit, notify } = useMeditation();
 
-  const startEdit = (m: Meditation) => {
-    // 수정하다 닫은 내용이 남아 있으면 이어서
-    setEditing(
-      loadDraft(m.id) ?? {
-        id: m.id,
-        date: m.meditation_date,
-        passage: m.passage_title,
-        content: m.content,
-        prayer: m.prayer ?? "",
-        isPublic: m.is_public,
-      },
-    );
-  };
+  // 수정하다 닫은 내용이 남아 있으면 이어서 (MeditationProvider 가 처리)
+  const startEdit = (m: Meditation) =>
+    openEdit({
+      id: m.id,
+      date: m.meditation_date,
+      passage: m.passage_title,
+      content: m.content,
+      prayer: m.prayer ?? "",
+      isPublic: m.is_public,
+    });
 
   return (
     <>
@@ -37,18 +30,10 @@ export default function MeditationNotes({ items, emptyText }: { items: Meditatio
       ) : (
         <ul className="space-y-4">
           {items.map((m) => (
-            <NoteCard key={m.id} item={m} onEdit={() => startEdit(m)} onToast={show} />
+            <NoteCard key={m.id} item={m} onEdit={() => startEdit(m)} onToast={notify} />
           ))}
         </ul>
       )}
-      <MeditationPanel
-        open={editing !== null}
-        initial={editing ?? { date: "", passage: "", content: "", prayer: "", isPublic: false }}
-        onClose={close}
-        onSaved={(msg) => show(msg, true)}
-        onError={(msg) => show(msg, false)}
-      />
-      {toast}
     </>
   );
 }

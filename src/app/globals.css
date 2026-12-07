@@ -39,3 +39,13 @@ body {
   @apply bg-white text-gray-800 antialiased;
   word-break: keep-all;
 }
+
+/* 휴대폰 '오늘의 묵상' 팝업이 아래에서 올라오는 효과 */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
