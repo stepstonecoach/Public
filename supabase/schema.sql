@@ -735,6 +735,23 @@ create policy "bulletins: 관리자 삭제" on storage.objects
   for delete to authenticated using (bucket_id = 'bulletins' and public.is_admin());
 
 
+-- ---------- 4-7. 그레이스 가이드 비밀 값 (승인 성도만 열람) -------------
+-- 와이파이·출입문·화장실 비밀번호 등. 저장소가 공개이므로 값은 여기에 적지 않고
+-- 관리자 > 그레이스 가이드 화면에서 입력합니다.
+create table if not exists public.guide_secrets (
+  key        text primary key check (key ~ '^[a-z0-9_]{1,40}$'),
+  value      text not null check (char_length(value) <= 200),
+  updated_at timestamptz not null default now()
+);
+alter table public.guide_secrets enable row level security;
+drop policy if exists "guide_secrets: 승인 성도 조회" on public.guide_secrets;
+create policy "guide_secrets: 승인 성도 조회" on public.guide_secrets
+  for select to authenticated using (public.is_approved());
+drop policy if exists "guide_secrets: 관리자 관리" on public.guide_secrets;
+create policy "guide_secrets: 관리자 관리" on public.guide_secrets
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+
 -- ---------- 5. 교적 사진 저장소 (비공개) ------------------------------
 --   * 경로: member-photos/<사용자 id>/photo.jpg
 --   * 본인은 자기 폴더만 올리기·보기·지우기, 관리자는 모두 보기

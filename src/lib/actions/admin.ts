@@ -267,3 +267,26 @@ export async function deleteMission(formData: FormData) {
   refreshMissions();
   redirect("/admin/missions");
 }
+
+/* ---------------- 그레이스 가이드 비밀 값 ---------------- */
+
+export async function saveGuideSecrets(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const { guideSecretFields } = await import("@/data/guide");
+  const upserts: { key: string; value: string; updated_at: string }[] = [];
+  const removes: string[] = [];
+  const now = new Date().toISOString();
+  for (const f of guideSecretFields) {
+    const v = str(formData, f.key).slice(0, 200);
+    if (v) upserts.push({ key: f.key, value: v, updated_at: now });
+    else removes.push(f.key);
+  }
+  if (upserts.length) {
+    const { error } = await supabase.from("guide_secrets").upsert(upserts, { onConflict: "key" });
+    if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+  }
+  if (removes.length) await supabase.from("guide_secrets").delete().in("key", removes);
+  revalidatePath("/guide");
+  revalidatePath("/admin/guide");
+  return { ok: true, message: "저장했습니다. 그레이스 가이드에 바로 반영됩니다." };
+}

@@ -44,7 +44,7 @@ export default function Header() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const linkCls = (href: string) =>
-    `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+    `whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3 ${
       isActive(href) ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50 hover:text-brand-700"
     }`;
 
@@ -81,7 +81,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="주 메뉴">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} className={linkCls(item.href)}>
               {item.label}
@@ -98,7 +98,7 @@ export default function Header() {
 
         <button
           type="button"
-          className="relative rounded-md p-2 text-gray-700 md:hidden"
+          className="relative rounded-md p-2 text-gray-700 lg:hidden"
           aria-label={`${open ? "메뉴 닫기" : "메뉴 열기"}${auth.loggedIn ? " (로그인됨)" : ""}`}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -116,7 +116,7 @@ export default function Header() {
       </Container>
 
       {open && (
-        <nav className="border-t border-gray-100 px-4 pb-4 md:hidden" aria-label="모바일 메뉴">
+        <nav className="border-t border-gray-100 px-4 pb-4 lg:hidden" aria-label="모바일 메뉴">
           <ul className="py-2">
             {navItems.map((item) => (
               <li key={item.href}>

@@ -8,6 +8,8 @@ export type WorshipService = {
   day: string; // 예: 주일
   time: string; // 예: 오전 9:00
   place: string; // 예: 본당
+  broadcast?: string; // 송출 여부 (예: YouTube 송출)
+  replay?: string; // 다시보기 (예: 설교 업로드)
   note?: string;
 };
 
@@ -104,10 +106,10 @@ export const church = {
 
   worship: [
     { name: "주일 1부 예배", day: "주일", time: "오전 9:00", place: "샬롬홀 (3층)" },
-    { name: "주일 2부 예배", day: "주일", time: "오전 11:00", place: "그레이스홀 (2층)", note: "설교 유튜브 업로드" },
+    { name: "주일 2부 예배", day: "주일", time: "오전 11:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
     { name: "주일학교 예배", day: "주일", time: "오전 11:00", place: "비젼홀 (3층)" },
-    { name: "수요성경공부", day: "수요일", time: "저녁 8:00", place: "그레이스홀 (2층)", note: "유튜브 송출" },
-    { name: "새벽기도회", day: "화·수·목·금", time: "오전 6:00", place: "그레이스홀 (2층)" },
+    { name: "수요성경공부", day: "수요일", time: "저녁 8:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
+    { name: "새벽기도회", day: "화·수·목·금", time: "오전 6:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
     { name: "중보기도회 (인천)", day: "수요일", time: "오전 10:30", place: "샬롬홀 (3층)" },
     { name: "중보기도회 (서울)", day: "목요일", time: "오전 11:00", place: "더함교회 (압구정)" },
   ] as readonly WorshipService[],
@@ -144,5 +146,6 @@ export const navItems = [
   { href: "/sermons", label: "설교" },
   { href: "/meditation", label: "매일묵상" },
   { href: "/news", label: "소식" },
+  { href: "/guide", label: "그레이스 가이드" },
   { href: "/location", label: "오시는길" },
 ] as const;
