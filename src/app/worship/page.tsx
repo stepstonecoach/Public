@@ -5,6 +5,7 @@ import WorshipTable from "@/components/WorshipTable";
 import { church } from "@/data/church";
 
 export const metadata: Metadata = { title: "예배안내" };
+export const revalidate = 3600; // 새로 시작하는 예배의 '○월부터' 표시가 날짜 따라 사라지도록
 
 export default function WorshipPage() {
   return (

@@ -10,6 +10,7 @@ export type WorshipService = {
   place: string; // 예: 본당
   broadcast?: string; // 송출 여부 (예: YouTube 송출)
   replay?: string; // 다시보기 (예: 설교 업로드)
+  startsOn?: string; // 아직 시작 전인 예배: 시작일(YYYY-MM-DD). 그 전까지 '○년 ○월부터' 표시
   note?: string;
 };
 
@@ -109,7 +110,7 @@ export const church = {
     { name: "주일 2부 예배", day: "주일", time: "오전 11:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
     { name: "주일학교 예배", day: "주일", time: "오전 11:00", place: "비젼홀 (3층)" },
     { name: "수요성경공부", day: "수요일", time: "저녁 8:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
-    { name: "새벽기도회", day: "화·수·목·금", time: "오전 6:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
+    { name: "새벽기도회", day: "화·수·목·금", time: "오전 6:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드", startsOn: "2027-01-01" },
     { name: "중보기도회 (인천)", day: "수요일", time: "오전 10:30", place: "샬롬홀 (3층)" },
     { name: "중보기도회 (서울)", day: "목요일", time: "오전 11:00", place: "더함교회 (압구정)" },
   ] as readonly WorshipService[],

@@ -39,8 +39,8 @@ export type Facility = { name: string; floor: string; use: string; codeKey?: str
 export const facilities: Facility[] = [
   { name: "그레이스홀 (본당)", floor: "2층", use: "주일 예배 및 각종 예배", codeKey: "door_grace_hall" },
   { name: "자모실", floor: "2층", use: "주일 예배 및 각종 예배" },
-  { name: "비젼홀", floor: "3층", use: "주일 1부 예배 및 청년부 모임" },
-  { name: "샬롬홀", floor: "3층", use: "주일학교 예배" },
+  { name: "비젼홀", floor: "3층", use: "주일학교 예배 및 청년부 모임" },
+  { name: "샬롬홀", floor: "3층", use: "주일 1부 예배 및 중보기도회(인천)" },
   { name: "목양실", floor: "3층", use: "담임목사 업무 및 목양 공간" },
   { name: "사무실", floor: "3층", use: "교역자 및 사무 공간", codeKey: "door_office" },
   { name: "카페테리아", floor: "3층", use: "조리 및 식사 공간" },
