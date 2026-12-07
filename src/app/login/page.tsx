@@ -28,7 +28,7 @@ export default async function LoginPage({
       )}
       {error === "confirm" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          이메일 인증 링크가 만료되었거나 올바르지 않습니다. 다시 로그인하거나 관리자에게 문의해 주세요.
+          인증 링크를 처리하지 못했습니다. 인증은 이미 완료되었을 수 있으니 먼저 로그인해 보시고, 안 되면 교회 사무실에 문의해 주세요.
         </p>
       )}
       <LoginForm next={next ?? "/meditation"} />

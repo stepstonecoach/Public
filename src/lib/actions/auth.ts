@@ -42,7 +42,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
     (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -66,9 +66,14 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
 
   if (error) {
     const already = error.message.toLowerCase().includes("already");
+    const lower = error.message.toLowerCase();
+    if (lower.includes("not authorized") || lower.includes("rate limit")) {
+      return { ok: false, message: "지금은 인증 메일을 보낼 수 없습니다. 잠시 후 다시 시도하거나 교회 사무실에 문의해 주세요." };
+    }
     return { ok: false, message: already ? "이미 가입된 이메일입니다." : `가입 중 오류가 발생했습니다: ${error.message}` };
   }
-  redirect("/signup/done");
+  // Supabase 에서 '이메일 인증'을 끈 경우 바로 로그인 상태가 됨 → 승인 대기 화면으로
+  redirect(data.session ? "/pending" : "/signup/done");
 }
 
 export async function logout() {
