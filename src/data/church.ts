@@ -112,9 +112,6 @@ export const church = {
     { name: "중보기도회 (서울)", day: "목요일", time: "오전 11:00", place: "더함교회 (압구정)" },
   ] as readonly WorshipService[],
 
-  /** 협력선교지 — 셀보고서의 '협력선교지를 위한 기도제목'에 표시 */
-  partnerMission: "프랑스",
-
   /** 교통 안내 — 비워 두면 해당 항목을 표시하지 않음 */
   directions: {
     subway: [] as readonly string[],

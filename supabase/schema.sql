@@ -346,6 +346,28 @@ create policy "cells: 관리자 관리" on public.cells
 
 insert into public.cells (name, sort_order) values ('실로암', 1) on conflict (name) do nothing;
 
+-- 협력선교지: 셀마다 하나씩 연결, 기도제목은 관리자가 수시로 고침 (셀보고서에 보임)
+create table if not exists public.missions (
+  id                uuid primary key default gen_random_uuid(),
+  name              text not null unique check (char_length(btrim(name)) between 1 and 40),
+  sort_order        int not null default 0,
+  prayer            text not null default '' check (char_length(prayer) <= 5000),
+  prayer_updated_at timestamptz,
+  created_at        timestamptz not null default now()
+);
+alter table public.missions enable row level security;
+drop policy if exists "missions: 승인 성도 조회" on public.missions;
+create policy "missions: 승인 성도 조회" on public.missions
+  for select to authenticated using (public.is_approved());
+drop policy if exists "missions: 관리자 관리" on public.missions;
+create policy "missions: 관리자 관리" on public.missions
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+insert into public.missions (name, sort_order) values ('프랑스', 1), ('조지아', 2), ('캄보디아', 3)
+  on conflict (name) do nothing;
+
+alter table public.cells
+  add column if not exists mission_id uuid references public.missions on delete set null;
+
 
 -- ---------- 4-2. 공개 묵상 나눔 (승인 성도만) ----------------------------
 -- 공개로 선택한 묵상을 작성자 이름과 함께 5개씩 보여 줌.
@@ -453,6 +475,10 @@ create table if not exists public.cell_reports (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
+
+-- 보고서를 낸 때의 협력선교지 이름 (나중에 셀 연결이 바뀌어도 그대로)
+alter table public.cell_reports
+  add column if not exists mission text check (mission is null or char_length(mission) <= 40);
 
 create index if not exists cell_reports_date_idx on public.cell_reports (meeting_date desc, cell);
 create index if not exists cell_reports_cell_idx on public.cell_reports (cell, meeting_date desc);

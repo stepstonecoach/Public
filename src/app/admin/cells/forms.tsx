@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { addCell, deleteCell, updateCell } from "@/lib/actions/admin";
 import { Button, Notice, inputClass } from "@/components/ui";
 import type { Cell } from "@/lib/cells";
+import type { Mission } from "@/lib/types";
 
 export function AddCellForm() {
   const [state, action, pending] = useActionState(addCell, null);
@@ -35,7 +36,7 @@ export function AddCellForm() {
   );
 }
 
-export function CellRow({ cell: c, members }: { cell: Cell; members: number }) {
+export function CellRow({ cell: c, members, missions }: { cell: Cell; members: number; missions: Mission[] }) {
   const [state, action, pending] = useActionState(updateCell, null);
   const [delState, delAction, deleting] = useActionState(deleteCell, null);
   const [confirming, setConfirming] = useState(false);
@@ -49,7 +50,7 @@ export function CellRow({ cell: c, members }: { cell: Cell; members: number }) {
 
   return (
     <li className="px-4 py-3">
-      <form action={action} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 sm:grid-cols-[5rem_1fr_6rem_5rem_auto] sm:gap-3">
+      <form action={action} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 sm:grid-cols-[5rem_1fr_8rem_6rem_5rem_auto] sm:gap-3">
         <input type="hidden" name="id" value={c.id} />
         <input
           name="sort_order"
@@ -61,6 +62,19 @@ export function CellRow({ cell: c, members }: { cell: Cell; members: number }) {
           className={`${inputClass} px-2 py-1.5`}
         />
         <input name="name" defaultValue={c.name} required maxLength={40} aria-label="이름" className={`${inputClass} py-1.5`} />
+        <select
+          name="mission_id"
+          defaultValue={c.mission_id ?? ""}
+          aria-label={`${c.name} 협력선교지`}
+          className={`${inputClass} col-span-2 py-1.5 sm:col-span-1`}
+        >
+          <option value="">선교지 없음</option>
+          {missions.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
         <label className="flex items-center gap-1.5 text-sm text-gray-700">
           <input type="checkbox" name="is_active" defaultChecked={c.is_active} className="h-4 w-4 accent-brand-600" />
           {c.is_active ? "표시" : "숨김"}

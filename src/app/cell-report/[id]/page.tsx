@@ -3,10 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import CellReportForm from "@/components/CellReportForm";
-import { church } from "@/data/church";
 import { deleteCellReport } from "@/lib/actions/cellReport";
 import { requireCellLeader } from "@/lib/auth";
-import { getActiveCellNames } from "@/lib/cells";
+import { getActiveCellNames, getCellMissionMap } from "@/lib/cells";
 import { formatDate } from "@/lib/format";
 import { kstIso, todayKST } from "@/lib/meditations";
 import type { CellReport } from "@/lib/types";
@@ -21,7 +20,7 @@ export default async function EditCellReportPage({ params }: { params: Promise<{
   const { data } = await supabase.from("cell_reports").select("*").eq("id", id).eq("author_id", user.id).maybeSingle();
   const report = data as CellReport | null;
   if (!report) notFound();
-  const cells = await getActiveCellNames();
+  const [cells, missionByCell] = await Promise.all([getActiveCellNames(), getCellMissionMap()]);
 
   return (
     <Container className="mt-6 max-w-3xl">
@@ -49,7 +48,7 @@ export default async function EditCellReportPage({ params }: { params: Promise<{
         defaultCell={profile.cell ?? ""}
         reporterName={profile.name}
         today={todayKST()}
-        partnerMission={church.partnerMission}
+        missionByCell={missionByCell}
         report={report}
       />
     </Container>

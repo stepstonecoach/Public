@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireCellLeader } from "@/lib/auth";
-import { getActiveCellNames } from "@/lib/cells";
+import { getActiveCellNames, getCellMissionMap } from "@/lib/cells";
 import { count, parseAttendees, parseProspects, totalCount } from "@/lib/cellReports";
 import { isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
@@ -49,6 +49,7 @@ export async function saveCellReport(_prev: ActionState, formData: FormData): Pr
   if (!skipped && !wordLife) return { ok: false, message: "함께 나눈 말씀과 삶을 한 줄이라도 적어 주세요." };
 
   const careRequest = str(formData, "care_request");
+  const mission = (await getCellMissionMap())[cell]?.name ?? null;
 
   const row = {
     cell,
@@ -65,7 +66,8 @@ export async function saveCellReport(_prev: ActionState, formData: FormData): Pr
     word_life: wordLife,
     cell_prayer: text(formData, "cell_prayer", 3000),
     church_prayer: text(formData, "church_prayer", 3000),
-    mission_prayer: text(formData, "mission_prayer", 3000),
+    mission,
+    mission_prayer: mission ? text(formData, "mission_prayer", 3000) : null,
     prospects: parseProspects(str(formData, "prospects")),
     care_request: ["none", "call", "visit"].includes(careRequest) ? careRequest : "none",
     care_note: text(formData, "care_note", 3000),

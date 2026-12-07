@@ -1,11 +1,11 @@
 import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
-import { getAllCells } from "@/lib/cells";
+import { getAllCells, getMissions } from "@/lib/cells";
 import { AddCellForm, CellRow } from "./forms";
 
 export default async function CellsPage() {
   const { supabase } = await requireAdmin();
-  const cells = await getAllCells();
+  const [cells, missions] = await Promise.all([getAllCells(), getMissions()]);
 
   // 소속기관별 배정 인원
   const { data: rows } = await supabase.from("profiles").select("cell").not("cell", "is", null);
@@ -23,9 +23,10 @@ export default async function CellsPage() {
       <AddCellForm />
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200">
-        <div className="hidden grid-cols-[5rem_1fr_6rem_5rem_auto] gap-3 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-500 sm:grid">
+        <div className="hidden grid-cols-[5rem_1fr_8rem_6rem_5rem_auto] gap-3 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-500 sm:grid">
           <span>순서</span>
           <span>이름</span>
+          <span>협력선교지</span>
           <span>등록 양식</span>
           <span className="text-right">배정 인원</span>
           <span />
@@ -35,7 +36,7 @@ export default async function CellsPage() {
         ) : (
           <ul className="divide-y divide-gray-100">
             {cells.map((c) => (
-              <CellRow key={c.id} cell={c} members={counts.get(c.name) ?? 0} />
+              <CellRow key={c.id} cell={c} members={counts.get(c.name) ?? 0} missions={missions} />
             ))}
           </ul>
         )}

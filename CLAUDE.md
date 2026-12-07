@@ -10,6 +10,7 @@
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report 주간 셀보고서 작성 (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람
+- 협력선교지(missions, cells.mission_id): 셀마다 선교지 연결, 기도제목은 관리자가 /admin/missions 에서 업데이트 → 셀보고서에 표시. 보고서에는 낸 때의 선교지 이름(cell_reports.mission)을 기록
 - 그레이스 달력(calendar_events, sunday_duties): 누구나 조회(첫 화면), 관리자만 수정 (/admin/calendar, 엑셀 양식 다운로드·일괄 업로드)
 - 설교·기도회 영상(videos): 유튜브 RSS에서 30분마다 자동 수집 (Supabase pg_cron → /api/videos/sync → ingest_videos, 토큰은 private.settings). 누구나 조회, 관리자만 수정
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)

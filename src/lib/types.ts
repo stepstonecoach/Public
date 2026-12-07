@@ -107,6 +107,7 @@ export type CellReport = {
   word_life: string | null;
   cell_prayer: string | null;
   church_prayer: string | null;
+  mission: string | null; // 보고서를 낸 때의 협력선교지
   mission_prayer: string | null;
   prospects: CellProspect[];
   care_request: CareRequest;
@@ -162,3 +163,6 @@ export type Bulletin = {
 /** 그레이스 달력 */
 export type CalendarEvent = { id: string; event_date: string; title: string; sort_order: number };
 export type SundayDuty = { duty_date: string; prayer_leader: string | null; servers: string | null };
+
+/** 협력선교지 (기도제목은 관리자가 업데이트) */
+export type Mission = { id: string; name: string; sort_order: number; prayer: string; prayer_updated_at: string | null };

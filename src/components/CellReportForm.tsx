@@ -4,20 +4,23 @@ import { useActionState, useState, type ReactNode } from "react";
 import { saveCellReport } from "@/lib/actions/cellReport";
 import { CARE_REQUESTS, MAX_ATTENDEES, MAX_PROSPECTS, MEETING_TYPES, count, totalCount } from "@/lib/cellReports";
 import { Notice, inputClass } from "@/components/ui";
-import type { CareRequest, CellAttendee, CellProspect, CellReport, MeetingType } from "@/lib/types";
+import type { CareRequest, CellAttendee, CellProspect, CellReport, MeetingType, Mission } from "@/lib/types";
 
 type Props = {
   cells: string[];
   defaultCell: string;
   reporterName: string;
   today: string;
-  partnerMission: string;
+  /** 셀 이름 → 협력선교지 (관리자가 연결, 기도제목 포함) */
+  missionByCell: Record<string, Mission>;
   report?: CellReport | null;
 };
 
 /** 주간 셀보고서 작성·수정 양식 */
-export default function CellReportForm({ cells, defaultCell, reporterName, today, partnerMission, report }: Props) {
+export default function CellReportForm({ cells, defaultCell, reporterName, today, missionByCell, report }: Props) {
   const [state, action, pending] = useActionState(saveCellReport, null);
+  const [cell, setCell] = useState(report?.cell ?? defaultCell);
+  const mission = missionByCell[cell];
 
   const [meetingType, setMeetingType] = useState<MeetingType>(report?.meeting_type ?? "offline");
   const [attendees, setAttendees] = useState<CellAttendee[]>(() => {
@@ -66,7 +69,7 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
       <Card icon="calendar" title="모임 소식">
         <div className="grid gap-4 sm:grid-cols-2">
           <Label text="셀 이름" required>
-            <select name="cell" defaultValue={report?.cell ?? defaultCell} required className={inputClass}>
+            <select name="cell" value={cell} onChange={(e) => setCell(e.target.value)} required className={inputClass}>
               <option value="">셀을 골라 주세요</option>
               {cellOptions.map((c) => (
                 <option key={c} value={c}>
@@ -189,9 +192,33 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
           <Label text="교회를 위한 기도제목" optional>
             <textarea name="church_prayer" rows={2} maxLength={3000} defaultValue={report?.church_prayer ?? ""} className={inputClass} />
           </Label>
-          <Label text="협력선교지를 위한 기도제목" optional hint={`협력선교지 · ${partnerMission}`}>
-            <textarea name="mission_prayer" rows={2} maxLength={3000} defaultValue={report?.mission_prayer ?? ""} className={inputClass} />
-          </Label>
+          {mission && (
+            <div className="rounded-xl border border-leaf-100 bg-leaf-100/40 p-4">
+              <p className="text-sm font-semibold text-gray-800">
+                협력선교지 · <span className="text-leaf-700">{mission.name}</span>
+              </p>
+              {mission.prayer ? (
+                <>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-gray-700">{mission.prayer}</p>
+                  {mission.prayer_updated_at && (
+                    <p className="mt-1 text-xs text-gray-400">
+                      교회 업데이트{" "}
+                      {new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }).format(
+                        new Date(mission.prayer_updated_at),
+                      )}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-gray-500">교회에서 올린 기도제목이 아직 없습니다.</p>
+              )}
+              <div className="mt-3">
+                <Label text={`${mission.name}을(를) 위해 함께 기도한 내용`} optional small>
+                  <textarea name="mission_prayer" rows={2} maxLength={3000} defaultValue={report?.mission_prayer ?? ""} className={inputClass} />
+                </Label>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-6">

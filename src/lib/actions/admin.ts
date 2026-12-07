@@ -178,13 +178,14 @@ export async function updateCell(_prev: ActionState, formData: FormData): Promis
   const name = cleanCellName(str(formData, "name"));
   const sortOrder = Math.max(0, Math.min(9999, Math.trunc(Number(str(formData, "sort_order")) || 0)));
   const isActive = formData.get("is_active") === "on";
+  const missionId = str(formData, "mission_id") || null;
   if (!id || !name) return { ok: false, message: "이름을 입력해 주세요." };
 
   const { data: before } = await supabase.from("cells").select("name").eq("id", id).maybeSingle();
   const oldName = (before as { name: string } | null)?.name;
   if (!oldName) return { ok: false, message: "이미 삭제된 소속기관입니다." };
 
-  const { error } = await supabase.from("cells").update({ name, sort_order: sortOrder, is_active: isActive }).eq("id", id);
+  const { error } = await supabase.from("cells").update({ name, sort_order: sortOrder, is_active: isActive, mission_id: missionId }).eq("id", id);
   if (error) {
     return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `저장하지 못했습니다: ${error.message}` };
   }
@@ -195,6 +196,7 @@ export async function updateCell(_prev: ActionState, formData: FormData): Promis
   }
   revalidatePath("/admin/cells");
   revalidatePath("/admin/members");
+  revalidatePath("/admin/missions");
   revalidatePath("/signup");
   return { ok: true, message: moved ? `저장했습니다. 배정된 성도 ${moved}명의 소속도 '${name}'(으)로 바꿨습니다.` : "저장했습니다." };
 }
@@ -216,4 +218,52 @@ export async function deleteCell(_prev: ActionState, formData: FormData): Promis
   revalidatePath("/admin/cells");
   revalidatePath("/signup");
   return { ok: true, message: `'${name}'을(를) 삭제했습니다.` };
+}
+
+/* ---------------- 협력선교지 ---------------- */
+
+const refreshMissions = () => {
+  revalidatePath("/admin/missions");
+  revalidatePath("/admin/cells");
+  revalidatePath("/cell-report");
+};
+
+/** 기도제목 저장 */
+export async function saveMissionPrayer(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const name = cleanCellName(str(formData, "name"));
+  const prayer = str(formData, "prayer").slice(0, 5000);
+  if (!id || !name) return { ok: false, message: "선교지 이름을 적어 주세요." };
+
+  const { data: before } = await supabase.from("missions").select("prayer").eq("id", id).maybeSingle();
+  const changed = (before as { prayer: string } | null)?.prayer !== prayer;
+  const { error } = await supabase
+    .from("missions")
+    .update({ name, prayer, ...(changed ? { prayer_updated_at: new Date().toISOString() } : {}) })
+    .eq("id", id);
+  if (error) return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `저장하지 못했습니다: ${error.message}` };
+  refreshMissions();
+  return { ok: true, message: changed ? "기도제목을 업데이트했습니다. 셀보고서에 바로 보입니다." : "저장했습니다." };
+}
+
+export async function addMission(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const name = cleanCellName(str(formData, "name"));
+  if (!name) return { ok: false, message: "선교지 이름을 적어 주세요." };
+  const { data: last } = await supabase.from("missions").select("sort_order").order("sort_order", { ascending: false }).limit(1);
+  const next = ((last?.[0] as { sort_order: number } | undefined)?.sort_order ?? 0) + 1;
+  const { error } = await supabase.from("missions").insert({ name, sort_order: next });
+  if (error) return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `추가하지 못했습니다: ${error.message}` };
+  refreshMissions();
+  return { ok: true, message: `'${name}'을(를) 추가했습니다. 소속기관 관리에서 셀과 연결해 주세요.` };
+}
+
+/** 삭제 — 연결된 셀은 '선교지 없음'으로, 이미 낸 보고서의 선교지 이름은 그대로 남음 */
+export async function deleteMission(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  if (id) await supabase.from("missions").delete().eq("id", id);
+  refreshMissions();
+  redirect("/admin/missions");
 }

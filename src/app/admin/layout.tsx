@@ -14,6 +14,7 @@ const tabs = [
   { href: "/admin/videos", label: "설교 영상" },
   { href: "/admin/news", label: "소식" },
   { href: "/admin/cells", label: "소속기관 관리" },
+  { href: "/admin/missions", label: "협력선교지" },
   { href: "/admin/readings", label: "본문·해설 관리" },
 ];
 

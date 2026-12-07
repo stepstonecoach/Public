@@ -5,7 +5,7 @@ import { kstIso } from "@/lib/meditations";
 import type { CellReport } from "@/lib/types";
 
 /** 셀보고서 한 건 읽기 화면 (관리자 상세 · 셀리더 확인용) */
-export default function CellReportView({ report: r, partnerMission }: { report: CellReport; partnerMission: string }) {
+export default function CellReportView({ report: r }: { report: CellReport }) {
   const time = [formatTime(r.start_time), formatTime(r.end_time)].filter(Boolean).join(" ~ ");
   const attended = r.attendees.filter((a) => a.attended);
   const absent = r.attendees.filter((a) => !a.attended);
@@ -39,7 +39,7 @@ export default function CellReportView({ report: r, partnerMission }: { report: 
         <Item label="함께 나눈 말씀과 삶" value={r.word_life} />
         <Item label="셀 공동 기도제목" value={r.cell_prayer} />
         <Item label="교회를 위한 기도제목" value={r.church_prayer} />
-        <Item label={`협력선교지(${partnerMission})를 위한 기도제목`} value={r.mission_prayer} />
+        <Item label={r.mission ? `협력선교지(${r.mission})를 위해 함께 기도한 내용` : "협력선교지를 위한 기도"} value={r.mission_prayer} />
         {r.prospects.length > 0 && (
           <div className="mt-4">
             <p className="text-sm font-semibold text-gray-600">셀원이 품고 있는 태신자</p>

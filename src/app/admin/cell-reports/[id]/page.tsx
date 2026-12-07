@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import CellReportView from "@/components/CellReportView";
-import { church } from "@/data/church";
 import { adminDeleteCellReport } from "@/lib/actions/cellReport";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
@@ -24,7 +23,7 @@ export default async function AdminCellReportPage({ params }: { params: Promise<
         </Link>
         <span className="text-xs text-gray-400">제출 {formatDateTime(report.created_at)}</span>
       </div>
-      <CellReportView report={report} partnerMission={church.partnerMission} />
+      <CellReportView report={report} />
       <details className="mt-6 text-right">
         <summary className="inline-block cursor-pointer list-none rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50">보고서 삭제</summary>
         <form action={adminDeleteCellReport} className="mt-2 inline-flex items-center gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm">
