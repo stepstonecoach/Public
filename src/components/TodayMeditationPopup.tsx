@@ -265,6 +265,7 @@ export default function TodayMeditationPopup() {
                     ) : (
                       <p className="mt-1 text-sm text-gray-500">말씀을 읽고 마음에 주신 은혜를 기록해 보세요.</p>
                     )}
+                    {word.myNotes.length === 0 && (
                     <button
                       type="button"
                       onClick={writeMeditation}
@@ -274,8 +275,9 @@ export default function TodayMeditationPopup() {
                         <path d="M12 20h9" />
                         <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
                       </svg>
-                      {word.myNotes.length ? "묵상 하나 더 기록하기" : "오늘의 묵상 기록하기"}
+                      오늘의 묵상 기록하기
                     </button>
+                    )}
 
                     {/* 성도들의 은혜 나눔 */}
                     <div className="mt-6 flex items-center justify-between gap-2">
