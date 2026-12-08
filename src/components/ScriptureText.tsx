@@ -41,7 +41,7 @@ export default function ScriptureText({ text, fontSize }: { text: string; fontSi
       <p className="leading-8">
         {parts.map((p, i) => (
           <span key={i}>
-            {p.verse && <sup className="mr-1 align-baseline text-[0.85em] font-semibold text-leaf-700">{p.verse}</sup>}
+            {p.verse && <span className="mr-1.5 font-semibold text-leaf-700">{p.verse}</span>}
             {p.text}{" "}
           </span>
         ))}
