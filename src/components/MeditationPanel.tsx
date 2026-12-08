@@ -201,7 +201,7 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
 
         {/* ── 아래(PC: 오른쪽): 나의 묵상 기록 + (PC) 성도들의 은혜 나눔 ── */}
         <div className="flex min-h-0 flex-1 flex-col">
-        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:basis-[58%]">
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:basis-[70%]">
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
             <div className="grid grid-cols-[auto_1fr] gap-2">
               <input
@@ -222,11 +222,31 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
               />
             </div>
 
-            <label className="block">
-              <span className="mb-1 block text-sm font-semibold text-gray-800">
-                나의 묵상 <span className="text-red-500">*</span>
-              </span>
+            <div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label htmlFor={`${uid}-content`} className="text-sm font-semibold text-gray-800">
+                  나의 묵상 <span className="text-red-500">*</span>
+                </label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={draft.isPublic}
+                  onClick={() => set("isPublic", !draft.isPublic)}
+                  title={draft.isPublic ? "승인된 성도들이 이 묵상을 볼 수 있습니다." : "나만 볼 수 있습니다."}
+                  className="flex items-center gap-2 rounded-full py-0.5 pl-2 text-xs font-semibold text-gray-700"
+                >
+                  {draft.isPublic ? "성도들과 나누기" : "나만 보기"}
+                  <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${draft.isPublic ? "bg-leaf-500" : "bg-gray-300"}`}>
+                    <span
+                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                        draft.isPublic ? "translate-x-[18px]" : "translate-x-0.5"
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
               <textarea
+                id={`${uid}-content`}
                 ref={contentField}
                 required
                 value={draft.content}
@@ -234,9 +254,9 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
                 rows={7}
                 maxLength={20000}
                 placeholder={"말씀을 통해 깨달은 것, 마음에 남는 구절, 오늘 삶에 적용할 것을 적어 보세요."}
-                className={`${inputClass} min-h-[9rem] leading-7`}
+                className={`${inputClass} min-h-[9rem] leading-7 lg:min-h-[14rem]`}
               />
-            </label>
+            </div>
 
             <label className="block">
               <span className="mb-1 block text-sm font-semibold text-gray-800">
@@ -251,29 +271,9 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
               />
             </label>
 
-            <div className="flex items-center justify-between rounded-xl border border-gray-200 px-3 py-2.5">
-              <div>
-                <p className="text-sm font-semibold text-gray-900">{draft.isPublic ? "성도들과 은혜 나누기" : "나만 보기"}</p>
-                <p className="text-xs text-gray-500">
-                  {draft.isPublic ? "승인된 성도들이 이 묵상을 볼 수 있습니다." : "나만 볼 수 있습니다."}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={draft.isPublic}
-                aria-label="성도들과 은혜 나누기"
-                onClick={() => set("isPublic", !draft.isPublic)}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${draft.isPublic ? "bg-leaf-500" : "bg-gray-300"}`}
-              >
-                <span
-                  className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                    draft.isPublic ? "translate-x-[22px]" : "translate-x-0.5"
-                  }`}
-                />
-              </button>
-            </div>
-            <p className="text-[11px] text-gray-400">작성 중인 내용은 이 기기에 자동으로 임시 저장됩니다.</p>
+            <p className="text-[11px] text-gray-400">
+              {draft.isPublic ? "승인된 성도들이 이 묵상을 볼 수 있습니다. " : "나만 볼 수 있습니다. "}작성 중인 내용은 이 기기에 자동으로 임시 저장됩니다.
+            </p>
           </div>
 
           <div className="flex shrink-0 gap-2 border-t border-gray-100 px-4 py-3">
@@ -296,7 +296,7 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
 
         {/* PC: 오른쪽 아래 — 그날 성도들이 공개한 묵상 */}
         {open && isValidDate(draft.date) && (
-          <section aria-label="성도들의 은혜 나눔" className="hidden min-h-0 basis-[42%] flex-col border-t-4 border-leaf-100 bg-leaf-100/40 lg:flex">
+          <section aria-label="성도들의 은혜 나눔" className="hidden min-h-0 basis-[30%] flex-col border-t-4 border-leaf-100 bg-leaf-100/40 lg:flex">
             <SharedMeditationList date={draft.date} onNavigate={onClose} />
           </section>
         )}

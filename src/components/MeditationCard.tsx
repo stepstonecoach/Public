@@ -8,7 +8,8 @@ export default function MeditationCard() {
       <div>
         <p className="text-lg font-bold text-gray-900">오늘의 말씀으로 하루를 시작하세요</p>
         <p className="mt-1 text-sm text-gray-600">
-          묵상 창 위쪽에서 본문을 읽고, 아래쪽에 묵상과 기도를 기록합니다.
+          <span className="lg:hidden">묵상 창 위쪽에서 본문을 읽고, 아래쪽에 묵상과 기도를 기록합니다.</span>
+          <span className="hidden lg:inline">왼쪽에서 본문을 읽고, 오른쪽에 묵상과 기도를 기록합니다. 오른쪽 아래에서 성도들의 은혜 나눔도 볼 수 있습니다.</span>
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
