@@ -5,16 +5,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { saveMeditation } from "@/lib/actions/meditation";
 import { getReading, type ReadingView } from "@/lib/actions/reading";
-import { clearDraft, openScripturePopup, REOPEN_PARAM, saveDraft, type MeditationDraft } from "@/lib/meditationDraft";
+import { clearDraft, REOPEN_PARAM, saveDraft, type MeditationDraft } from "@/lib/meditationDraft";
 import { isValidDate } from "@/lib/meditations";
-import { church } from "@/data/church";
 import { inputClass } from "@/components/ui";
 
 type Props = {
   open: boolean;
   initial: MeditationDraft;
-  /** 버튼을 눌렀을 때 성서유니온 팝업이 차단되었는지 */
-  scriptureBlocked?: boolean;
+  /** 첫 화면에서 저절로 뜬 경우 — [오늘 하루 보지 않기] */
+  onHideToday?: () => void;
   onClose: () => void;
   onSaved: (message: string) => void;
   onError: (message: string) => void;
@@ -26,12 +25,11 @@ const FONT_SIZES = [15, 17, 19, 21];
  * 묵상 창 — 위: 성경 본문(따로 스크롤) / 아래: 나의 묵상 기록(따로 스크롤)
  * PC: 화면 오른쪽 패널, 휴대폰: 전체 화면
  */
-export default function MeditationPanel({ open, initial, scriptureBlocked = false, onClose, onSaved, onError }: Props) {
+export default function MeditationPanel({ open, initial, onHideToday, onClose, onSaved, onError }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const uid = useId();
   const [draft, setDraft] = useState<MeditationDraft>(initial);
-  const [blocked, setBlocked] = useState(scriptureBlocked);
   const [reading, setReading] = useState<ReadingView | null>(null);
   const [loadingReading, setLoadingReading] = useState(false);
   const [fontIdx, setFontIdx] = useState(1);
@@ -42,11 +40,10 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
   useEffect(() => {
     if (!open) return;
     setDraft(initial);
-    setBlocked(scriptureBlocked);
     if (window.matchMedia("(min-width: 640px)").matches) {
       setTimeout(() => contentField.current?.focus(), 250);
     }
-  }, [open, initial, scriptureBlocked]);
+  }, [open, initial]);
 
   // 입력할 때마다 임시 저장
   useEffect(() => {
@@ -94,8 +91,6 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
   const set = <K extends keyof MeditationDraft>(key: K, value: MeditationDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
-  const onOpenScripture = () => setBlocked(!openScripturePopup(church.suUrl));
-
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     saveDraft(draft);
@@ -136,11 +131,18 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
           <h2 id={titleId} className="text-base font-bold text-gray-900">
             {draft.id ? "묵상 수정하기" : "오늘의 말씀 묵상"}
           </h2>
+          <div className="flex items-center gap-1">
+          {onHideToday && (
+            <button type="button" onClick={onHideToday} className="rounded-md px-2 py-1 text-xs text-gray-500 hover:bg-gray-100">
+              오늘 하루 보지 않기
+            </button>
+          )}
           <button type="button" onClick={onClose} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100" aria-label="닫기">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
+          </div>
         </div>
 
         {/* ── 위: 성경 본문 (따로 스크롤) ── */}
@@ -171,23 +173,8 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={onOpenScripture}
-                className="rounded-md bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
-              >
-                성서유니온 ↗
-              </button>
             </div>
           </div>
-          {blocked && (
-            <p className="mx-4 mt-2 rounded-lg bg-accent-100 px-3 py-2 text-xs text-accent-700">
-              팝업이 차단되었습니다.{" "}
-              <a href={church.suUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-                여기를 눌러 성서유니온 오늘의 본문 열기
-              </a>
-            </p>
-          )}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-3">
             {loadingReading ? (
@@ -198,7 +185,7 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
                 <p className="mt-3 text-right text-[11px] text-gray-400">개역개정</p>
               </div>
             ) : (
-              <ScriptureFallback access={reading?.access ?? "none"} hasReference={!!reading?.reference} onOpen={onOpenScripture} />
+              <ScriptureFallback access={reading?.access ?? "none"} hasReference={!!reading?.reference} />
             )}
           </div>
         </section>
@@ -305,11 +292,9 @@ export default function MeditationPanel({ open, initial, scriptureBlocked = fals
 function ScriptureFallback({
   access,
   hasReference,
-  onOpen,
 }: {
   access: ReadingView["access"];
   hasReference: boolean;
-  onOpen: () => void;
 }) {
   const message =
     access === "full"
@@ -319,14 +304,7 @@ function ScriptureFallback({
       : "로그인한 성도는 이곳에서 본문을 함께 볼 수 있습니다.";
   return (
     <div className="space-y-3 text-sm text-gray-600">
-      <p>{message} 성서유니온 오늘의 본문을 열어 읽으면서 아래에 묵상을 적어 보세요.</p>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="w-full rounded-xl bg-white px-4 py-3 font-semibold text-brand-800 shadow-sm ring-1 ring-brand-200 hover:bg-brand-50"
-      >
-        성서유니온 오늘의 본문 열기
-      </button>
+      <p>{message}</p>
       {access !== "full" && (
         <p className="text-center text-xs">
           <Link href="/login" className="text-brand-700 underline">

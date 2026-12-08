@@ -55,22 +55,3 @@ export function clearDraft(id?: string) {
     /* 무시 */
   }
 }
-
-/**
- * 성서유니온 매일성경 공식 사이트를 화면 왼쪽 팝업으로 엽니다.
- * PC: 왼쪽 위(0,0)에 500×800 창 → 오른쪽 패널에서 묵상을 쓰면서 볼 수 있음
- * 모바일: 브라우저가 크기를 무시하고 새 탭(팝업)으로 엽니다.
- * 팝업이 차단되면 false 를 돌려줍니다.
- */
-export function openScripturePopup(url: string): boolean {
-  const features = "popup=yes,left=0,top=0,width=500,height=800,scrollbars=yes,resizable=yes";
-  const win = window.open(url, "su-today", features);
-  if (!win) return false;
-  try {
-    win.opener = null; // 열린 외부 사이트가 이 페이지를 조작하지 못하게
-    win.focus();
-  } catch {
-    /* 무시 */
-  }
-  return true;
-}

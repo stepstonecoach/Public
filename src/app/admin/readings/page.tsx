@@ -3,7 +3,6 @@ import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { daysInMonth, kstIso, shiftMonth, todayKST } from "@/lib/meditations";
-import { church } from "@/data/church";
 import ImportForm from "./ImportForm";
 
 type Row = { reading_date: string; reference: string; scripture: string | null };
@@ -30,11 +29,7 @@ export default async function ReadingsPage({ searchParams }: { searchParams: Pro
         <div>
           <h1 className="text-2xl font-bold text-gray-900">본문·해설 관리</h1>
           <p className="mt-1 text-sm text-gray-500">
-            날짜를 눌러 본문(개역개정)과 본문 해설을 입력하세요. 아래에서 묵상 계획표 사진과 한 달치 엑셀로 한꺼번에 넣을 수도 있습니다. 계획표는{" "}
-            <a href={church.suUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
-              성서유니온 매일성경
-            </a>
-            을 참고합니다.
+            날짜를 눌러 본문(개역개정)과 본문 해설을 입력하세요. 아래에서 묵상 계획표 사진과 한 달치 엑셀로 한꺼번에 넣을 수도 있습니다. 계획표는 성서유니온 매일성경을 참고합니다.
           </p>
         </div>
         <div className="flex items-center gap-1 text-sm">

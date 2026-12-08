@@ -1,17 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import MeditationPanel from "@/components/MeditationPanel";
 import { useToast } from "@/components/Toast";
-import { church } from "@/data/church";
-import { loadDraft, openScripturePopup, REOPEN_PARAM, type MeditationDraft } from "@/lib/meditationDraft";
+import { loadDraft, REOPEN_PARAM, type MeditationDraft } from "@/lib/meditationDraft";
 import { todayKST } from "@/lib/meditations";
 
 type OpenNewOptions = {
   date?: string;
   passage?: string;
-  /** 패널과 함께 성서유니온 오늘의 본문을 팝업으로 열지 (클릭 이벤트 안에서만 동작) */
-  withScripture?: boolean;
+  /** 첫 화면에서 저절로 뜬 경우: [오늘 하루 보지 않기] 표시 */
+  onHideToday?: () => void;
+  /** 창이 닫힐 때 (저장 후 닫힘 포함) */
+  onClosed?: () => void;
 };
 
 type Ctx = {
@@ -37,12 +38,13 @@ const EMPTY: MeditationDraft = { date: "", passage: "", content: "", prayer: "",
 export default function MeditationProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [initial, setInitial] = useState<MeditationDraft>(EMPTY);
-  const [scriptureBlocked, setScriptureBlocked] = useState(false);
+  const [hideToday, setHideToday] = useState<(() => void) | null>(null);
+  const onClosedRef = useRef<(() => void) | null>(null);
   const { toast, show } = useToast();
 
   const openNew = useCallback((opts: OpenNewOptions = {}) => {
-    // 팝업은 클릭 직후에 열어야 브라우저가 막지 않음
-    setScriptureBlocked(opts.withScripture ? !openScripturePopup(church.suUrl) : false);
+    setHideToday(() => opts.onHideToday ?? null);
+    onClosedRef.current = opts.onClosed ?? null;
     const saved = loadDraft();
     setInitial(
       saved ?? {
@@ -57,12 +59,18 @@ export default function MeditationProvider({ children }: { children: ReactNode }
   }, []);
 
   const openEdit = useCallback((draft: MeditationDraft) => {
-    setScriptureBlocked(false);
+    setHideToday(null);
+    onClosedRef.current = null;
     setInitial(loadDraft(draft.id) ?? draft);
     setOpen(true);
   }, []);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    const cb = onClosedRef.current;
+    onClosedRef.current = null;
+    cb?.();
+  }, []);
 
   // 로그인하고 돌아왔으면 (?meditate=1) 패널을 다시 열기
   useEffect(() => {
@@ -82,7 +90,14 @@ export default function MeditationProvider({ children }: { children: ReactNode }
       <MeditationPanel
         open={open}
         initial={initial}
-        scriptureBlocked={scriptureBlocked}
+        onHideToday={
+          hideToday
+            ? () => {
+                hideToday();
+                close();
+              }
+            : undefined
+        }
         onClose={close}
         onSaved={(m) => show(m, true)}
         onError={(m) => show(m, false)}

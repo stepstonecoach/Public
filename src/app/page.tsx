@@ -17,7 +17,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <TodayMeditationPopup motto={motto} />
+      <TodayMeditationPopup />
       <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">

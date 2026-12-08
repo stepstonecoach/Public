@@ -15,8 +15,7 @@ type Props = {
 
 /**
  * [오늘의 말씀 묵상하기]
- * 누르면 성서유니온 오늘의 본문이 바로 열리고(PC: 왼쪽 팝업 창, 휴대폰: 새 탭),
- * 이 페이지에는 위(본문)·아래(묵상 기록)로 나뉜 묵상 창이 열립니다.
+ * 누르면 위(본문)·아래(묵상 기록)로 나뉜 묵상 창이 열립니다.
  */
 export default function MeditateButton({ date, passage, label = "오늘의 말씀 묵상하기", className, onOpened }: Props) {
   const { openNew } = useMeditation();
@@ -24,7 +23,7 @@ export default function MeditateButton({ date, passage, label = "오늘의 말�
     <button
       type="button"
       onClick={() => {
-        openNew({ date, passage, withScripture: true });
+        openNew({ date, passage });
         onOpened?.();
       }}
       className={
