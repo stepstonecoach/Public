@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import ScriptureText from "@/components/ScriptureText";
+import SharedMeditationList from "@/components/SharedMeditationList";
 import { usePathname, useRouter } from "next/navigation";
 import { saveMeditation } from "@/lib/actions/meditation";
 import { getReading, type ReadingView } from "@/lib/actions/reading";
@@ -24,7 +25,8 @@ const FONT_SIZES = [15, 17, 19, 21];
 
 /**
  * 묵상 창 — 위: 성경 본문(따로 스크롤) / 아래: 나의 묵상 기록(따로 스크롤)
- * PC: 화면 오른쪽 패널, 휴대폰: 전체 화면
+ * 휴대폰: 전체 화면(위·아래) / 태블릿: 오른쪽 패널(위·아래)
+ * PC(넓은 화면): 왼쪽 성경 본문 | 오른쪽 위 나의 묵상 노트, 오른쪽 아래 성도들의 은혜 나눔
  */
 export default function MeditationPanel({ open, initial, onHideToday, onClose, onSaved, onError }: Props) {
   const router = useRouter();
@@ -128,8 +130,8 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out sm:max-w-lg ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out sm:max-w-lg lg:inset-6 lg:w-auto lg:max-w-none lg:overflow-hidden lg:rounded-2xl ${
+          open ? "translate-x-0" : "translate-x-full lg:translate-x-[calc(100%+3rem)]"
         }`}
       >
         {/* 머리 */}
@@ -151,8 +153,9 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
           </div>
         </div>
 
-        {/* ── 위: 성경 본문 (따로 스크롤) ── */}
-        <section aria-label="성경 본문" className="flex min-h-0 basis-[45%] flex-col border-b-4 border-brand-100 bg-brand-50/50">
+        <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-2">
+        {/* ── 위(PC: 왼쪽): 성경 본문 (따로 스크롤) ── */}
+        <section aria-label="성경 본문" className="flex min-h-0 basis-[45%] flex-col border-b-4 border-brand-100 bg-brand-50/50 lg:border-b-0 lg:border-r-4">
           <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3">
             <div className="min-w-0">
               <p className="text-xs font-medium text-accent-700">오늘의 본문</p>
@@ -196,8 +199,9 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
           </div>
         </section>
 
-        {/* ── 아래: 나의 묵상 기록 (따로 스크롤) ── */}
-        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+        {/* ── 아래(PC: 오른쪽): 나의 묵상 기록 + (PC) 성도들의 은혜 나눔 ── */}
+        <div className="flex min-h-0 flex-1 flex-col">
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:basis-[58%]">
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
             <div className="grid grid-cols-[auto_1fr] gap-2">
               <input
@@ -289,6 +293,15 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
             </button>
           </div>
         </form>
+
+        {/* PC: 오른쪽 아래 — 그날 성도들이 공개한 묵상 */}
+        {open && isValidDate(draft.date) && (
+          <section aria-label="성도들의 은혜 나눔" className="hidden min-h-0 basis-[42%] flex-col border-t-4 border-leaf-100 bg-leaf-100/40 lg:flex">
+            <SharedMeditationList date={draft.date} onNavigate={onClose} />
+          </section>
+        )}
+        </div>
+        </div>
       </aside>
     </div>
   );
