@@ -12,7 +12,7 @@ export default async function AdminMissionsPage() {
 
   return (
     <Container className="mt-8 max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900">협력선교지 기도제목</h1>
+      <h1 className="text-2xl font-bold text-gray-900">선교기도제목</h1>
       <p className="mt-1 text-sm text-gray-500">
         여기에서 고친 기도제목이 연결된 셀의 주간 셀보고서에 바로 보입니다. 셀과 선교지 연결은{" "}
         <Link href="/admin/cells" className="text-brand-700 hover:underline">

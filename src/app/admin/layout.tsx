@@ -15,7 +15,7 @@ const tabs = [
   { href: "/admin/news", label: "소식" },
   { href: "/admin/guide", label: "가이드 비밀번호" },
   { href: "/admin/cells", label: "소속기관 관리" },
-  { href: "/admin/missions", label: "협력선교지" },
+  { href: "/admin/missions", label: "선교기도제목" },
   { href: "/admin/readings", label: "본문·해설 관리" },
 ];
 
