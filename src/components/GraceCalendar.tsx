@@ -132,14 +132,13 @@ export default function GraceCalendar() {
 
       <UpcomingList today={today} data={upcoming} dayHref={isAdmin ? (d) => `/admin/calendar/${d}` : undefined} />
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-        <span>주일에는 대표기도자와 봉사 담당자가 표시됩니다.</span>
-        {isAdmin && (
+      {isAdmin && (
+        <div className="mt-2 text-right text-xs">
           <Link href={`/admin/calendar?month=${month}`} className="font-medium text-brand-700 hover:underline">
             달력 관리 · 달력 일괄 업데이트 →
           </Link>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
