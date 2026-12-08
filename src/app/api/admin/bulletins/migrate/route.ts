@@ -48,6 +48,9 @@ function sundayOf(title: string, posted: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 앞서 중간에 멈춘 적이 있어 같은 파일이 이미 있으면 그대로 씀 */
+const isDuplicate = (msg: string) => /exist|duplicate/i.test(msg);
+
 type Sharp = (input: Buffer) => {
   rotate: () => ReturnType<Sharp>;
   resize: (o: { width: number; withoutEnlargement: boolean }) => ReturnType<Sharp>;
@@ -119,8 +122,8 @@ export async function POST(request: NextRequest) {
             if (!thumb_path) {
               const t = await sharp(buf).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
               const tp = `${date}/old-${num}-thumb.webp`;
-              const { error } = await supabase.storage.from("bulletins").upload(tp, new Uint8Array(t), { contentType: "image/webp", upsert: true });
-              if (!error) thumb_path = tp;
+              const { error } = await supabase.storage.from("bulletins").upload(tp, new Uint8Array(t), { contentType: "image/webp" });
+              if (!error || isDuplicate(error.message)) thumb_path = tp;
             }
             const out: Buffer = await sharp(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
             if (out.length < buf.length) {
@@ -135,8 +138,8 @@ export async function POST(request: NextRequest) {
         if (!isPdf && type === "image/gif") continue; // 저장소 허용 형식 아님
 
         const path = `${date}/old-${num}-${i + 1}.${ext}`;
-        const { error } = await supabase.storage.from("bulletins").upload(path, new Uint8Array(buf), { contentType: type, upsert: true });
-        if (error) return NextResponse.json({ num, date, error: `파일 저장 실패: ${error.message}` }, { status: 500 });
+        const { error } = await supabase.storage.from("bulletins").upload(path, new Uint8Array(buf), { contentType: type });
+        if (error && !isDuplicate(error.message)) return NextResponse.json({ num, date, error: `파일 저장 실패: ${error.message}` }, { status: 500 });
         files.push({ path, name: `${i + 1}면.${ext}`, type });
         saved += buf.length;
       }
