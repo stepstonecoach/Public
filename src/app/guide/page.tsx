@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import WorshipTable from "@/components/WorshipTable";
+import { church } from "@/data/church";
 import { facilities, facilityRules, guideIntro, onlineEtiquette, worshipEtiquette, worshipIntro } from "@/data/guide";
 import { getSession } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -40,8 +41,8 @@ export default async function GuidePage() {
           <p className="leading-7 text-gray-700">{guideIntro}</p>
         </Section>
 
-        {/* 예배 안내 */}
-        <Section title={["그레이스교회", "예배 안내"]}>
+        {/* 예배 안내 (메인 메뉴 '예배안내'를 여기로 합침 — /worship → /guide#worship) */}
+        <Section id="worship" title={["그레이스교회", "예배 안내"]}>
           <div className="space-y-1 leading-7 text-gray-700">
             {worshipIntro.map((t) => (
               <p key={t}>{t}</p>
@@ -56,6 +57,17 @@ export default async function GuidePage() {
           <Rules title="예배 에티켓" items={worshipEtiquette.map((text) => ({ text }))} />
           <Rules title="온라인 예배 에티켓" items={onlineEtiquette.map((text) => ({ text }))} />
         </div>
+
+        {/* 온라인 헌금 */}
+        <section className="rounded-2xl border border-accent-300 bg-accent-100/40 p-5 lg:ml-[16rem]">
+          <h3 className="font-bold text-gray-900">온라인 헌금 안내</h3>
+          <p className="mt-1.5 text-sm text-gray-600">교회에 직접 출석하시기 어렵거나 타지에 계신 성도님들은 아래 계좌로 헌금하실 수 있습니다.</p>
+          <p className="mt-3 text-lg font-semibold text-brand-900">
+            {church.offering.bank} {church.offering.account}
+            <span className="ml-2 text-sm font-normal text-gray-600">(예금주: {church.offering.holder})</span>
+          </p>
+          <p className="mt-1.5 text-sm text-gray-600">{church.offering.note}</p>
+        </section>
 
         {/* 교회 시설 안내 */}
         <Section title={["그레이스교회", "교회 시설 안내"]}>
@@ -130,9 +142,9 @@ export default async function GuidePage() {
   );
 }
 
-function Section({ title, children }: { title: [string, string]; children: ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: [string, string]; children: ReactNode }) {
   return (
-    <section className="grid gap-3 lg:grid-cols-[16rem_1fr] lg:gap-10">
+    <section id={id} className="grid scroll-mt-24 gap-3 lg:grid-cols-[16rem_1fr] lg:gap-10">
       <h2 className="border-l-[5px] border-brand-700 pl-3 text-xl font-bold leading-snug text-gray-900 sm:text-3xl">
         {title[0]}
         <br />

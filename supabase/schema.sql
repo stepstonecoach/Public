@@ -746,6 +746,49 @@ create policy "bulletins: 관리자 삭제" on storage.objects
   for delete to authenticated using (bucket_id = 'bulletins' and public.is_admin());
 
 
+-- ---------- 4-8. 그레이스 사진첩 (소식 > 그레이스 사진첩) -------------
+-- 사진 갤러리 + 새가족 갤러리를 하나로, 최신순. 새가족 사진은 승인 성도만 (기존 홈페이지도 로그인 회원만)
+create table if not exists public.photo_albums (
+  id            uuid primary key default gen_random_uuid(),
+  album_date    date not null,
+  title         text not null check (char_length(title) between 1 and 200),
+  members_only  boolean not null default false,          -- true: 사진은 albums-private 저장소
+  photos        jsonb not null default '[]'::jsonb,      -- [{path}]
+  thumb_path    text,
+  source        text,                                    -- 기존 홈페이지 게시판 (www29 사진 / www28 새가족)
+  old_num       integer,
+  created_at    timestamptz not null default now()
+);
+create unique index if not exists photo_albums_old_idx on public.photo_albums (source, old_num) where old_num is not null;
+create index if not exists photo_albums_date_idx on public.photo_albums (album_date desc, old_num desc);
+
+alter table public.photo_albums enable row level security;
+drop policy if exists "albums: 조회" on public.photo_albums;
+create policy "albums: 조회" on public.photo_albums
+  for select using (not members_only or public.is_approved());
+drop policy if exists "albums: 관리자 관리" on public.photo_albums;
+create policy "albums: 관리자 관리" on public.photo_albums
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- 저장소: albums(공개) / albums-private(승인 성도만, 서명된 주소로 보여 줌)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('albums', 'albums', true, 10485760, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('albums-private', 'albums-private', false, 10485760, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "albums: 관리자 업로드" on storage.objects;
+create policy "albums: 관리자 업로드" on storage.objects
+  for insert to authenticated with check (bucket_id in ('albums', 'albums-private') and public.is_admin());
+drop policy if exists "albums: 관리자 삭제" on storage.objects;
+create policy "albums: 관리자 삭제" on storage.objects
+  for delete to authenticated using (bucket_id in ('albums', 'albums-private') and public.is_admin());
+drop policy if exists "albums-private: 승인 성도 조회" on storage.objects;
+create policy "albums-private: 승인 성도 조회" on storage.objects
+  for select to authenticated using (bucket_id = 'albums-private' and public.is_approved());
+
+
 -- ---------- 4-7. 그레이스 가이드 비밀 값 (승인 성도만 열람) -------------
 -- 와이파이·출입문·화장실 비밀번호 등. 저장소가 공개이므로 값은 여기에 적지 않고
 -- 관리자 > 그레이스 가이드 화면에서 입력합니다.

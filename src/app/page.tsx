@@ -32,7 +32,7 @@ export default async function HomePage() {
             </p>
           )}
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/worship" className="rounded-lg bg-accent-500 px-5 py-3 font-semibold text-brand-900 hover:bg-accent-300">
+            <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-5 py-3 font-semibold text-brand-900 hover:bg-accent-300">
               예배 안내
             </Link>
             <Link href="/location" className="rounded-lg border border-white/40 px-5 py-3 font-semibold hover:bg-white/10">

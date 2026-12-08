@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       { source: "/manifest.json", headers: [{ key: "Content-Type", value: "application/manifest+json; charset=utf-8" }] },
     ];
   },
+  // '예배안내' 메뉴는 그레이스 가이드의 예배 안내로 합침
+  async redirects() {
+    return [{ source: "/worship", destination: "/guide#worship", permanent: false }];
+  },
   images: {
     // 유튜브 썸네일
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],

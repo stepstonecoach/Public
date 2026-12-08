@@ -4,6 +4,7 @@ import Container from "@/components/Container";
 import NewsPager from "@/components/NewsPager";
 import PageHeader from "@/components/PageHeader";
 import { formatShortDate } from "@/lib/format";
+import { ALBUM_PAGE_SIZE, getAlbums } from "@/lib/albums";
 import { BULLETIN_PAGE_SIZE, NEWS_PAGE_SIZE, bulletinFileUrl, getBulletins, getNotices } from "@/lib/news";
 
 export const metadata: Metadata = { title: "소식" };
@@ -13,17 +14,18 @@ type Search = { tab?: string; page?: string };
 
 export default async function NewsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
-  const tab = sp.tab === "bulletin" ? "bulletin" : "notice";
+  const tab = sp.tab === "bulletin" ? "bulletin" : sp.tab === "album" ? "album" : "notice";
   const page = Math.max(1, Math.trunc(Number(sp.page) || 1));
 
   return (
     <>
-      <PageHeader title="소식" description="교회 공지사항과 주보를 전해 드립니다." />
-      <Container className={`mt-8 ${tab === "bulletin" ? "max-w-5xl" : "max-w-3xl"}`}>
+      <PageHeader title="소식" description="교회 공지사항과 주보, 그레이스 사진첩을 전해 드립니다." />
+      <Container className={`mt-8 ${tab === "notice" ? "max-w-3xl" : "max-w-5xl"}`}>
         <div className="flex gap-2 border-b border-gray-200">
           {[
             ["notice", "공지사항"],
             ["bulletin", "주보"],
+            ["album", "그레이스 사진첩"],
           ].map(([v, label]) => (
             <Link
               key={v}
@@ -34,7 +36,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
             </Link>
           ))}
         </div>
-        {tab === "notice" ? <NoticeList page={page} /> : <BulletinList page={page} />}
+        {tab === "notice" ? <NoticeList page={page} /> : tab === "bulletin" ? <BulletinList page={page} /> : <AlbumList page={page} />}
       </Container>
     </>
   );
@@ -91,6 +93,38 @@ async function BulletinList({ page }: { page: number }) {
         })}
       </ul>
       <NewsPager page={page} pages={Math.ceil(total / BULLETIN_PAGE_SIZE)} href={(p) => `/news?tab=bulletin&page=${p}`} />
+    </>
+  );
+}
+
+async function AlbumList({ page }: { page: number }) {
+  const { items, total } = await getAlbums(page);
+  if (!items.length) return <p className="mt-8 rounded-2xl bg-gray-50 px-5 py-10 text-center text-gray-500">등록된 사진이 없습니다.</p>;
+  return (
+    <>
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        {items.map((a) => (
+          <li key={a.id}>
+            <Link href={`/news/album/${a.id}`} className="group block overflow-hidden rounded-xl border border-gray-200 bg-white hover:border-brand-300 hover:shadow-md">
+              <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
+                {a.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={a.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-3xl text-gray-300">📷</div>
+                )}
+                {a.count > 1 && <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/55 px-1.5 py-0.5 text-xs text-white">{a.count}장</span>}
+                {a.members_only && <span className="absolute left-1.5 top-1.5 rounded-md bg-leaf-500 px-1.5 py-0.5 text-xs font-semibold text-white">새가족</span>}
+              </div>
+              <div className="px-3 py-2.5">
+                <p className="truncate font-semibold text-gray-900">{a.title}</p>
+                <p className="mt-0.5 text-sm text-gray-500">{a.album_date.replaceAll("-", ".")}</p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <NewsPager page={page} pages={Math.ceil(total / ALBUM_PAGE_SIZE)} href={(p) => `/news?tab=album&page=${p}`} />
     </>
   );
 }

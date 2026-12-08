@@ -174,3 +174,16 @@ export type SundayDuty = { duty_date: string; prayer_leader: string | null; serv
 
 /** 협력선교지 (기도제목은 관리자가 업데이트) */
 export type Mission = { id: string; name: string; sort_order: number; prayer: string; prayer_updated_at: string | null };
+
+/** 그레이스 사진첩 */
+export type PhotoAlbum = {
+  id: string;
+  album_date: string;
+  title: string;
+  members_only: boolean;
+  photos: { path: string }[];
+  thumb_path: string | null;
+  source: string | null;
+  old_num: number | null;
+  created_at: string;
+};

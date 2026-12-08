@@ -139,7 +139,6 @@ export const socialProviders = [
 
 export const navItems = [
   { href: "/about", label: "교회소개" },
-  { href: "/worship", label: "예배안내" },
   { href: "/sermons", label: "설교" },
   { href: "/meditation", label: "매일묵상" },
   { href: "/news", label: "소식" },
