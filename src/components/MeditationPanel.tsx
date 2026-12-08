@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
+import ScriptureText from "@/components/ScriptureText";
 import { usePathname, useRouter } from "next/navigation";
 import { saveMeditation } from "@/lib/actions/meditation";
 import { getReading, type ReadingView } from "@/lib/actions/reading";
@@ -185,8 +186,8 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
             {loadingReading ? (
               <p className="text-sm text-gray-400">본문을 불러오는 중…</p>
             ) : reading?.scripture ? (
-              <div className="whitespace-pre-line leading-8 text-gray-800" style={{ fontSize }}>
-                {reading.scripture}
+              <div>
+                <ScriptureText text={reading.scripture} fontSize={fontSize} />
                 <p className="mt-3 text-right text-[11px] text-gray-400">개역개정</p>
               </div>
             ) : (

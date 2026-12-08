@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ScriptureText from "@/components/ScriptureText";
 import { useMeditation } from "@/components/MeditationProvider";
 import { getSharedPage, getTodayWord, type SharedPage, type TodayWord } from "@/lib/actions/todayWord";
 import { formatDate } from "@/lib/format";
@@ -214,8 +215,8 @@ export default function TodayMeditationPopup() {
                   )}
                 </div>
                 {word?.scripture ? (
-                  <div className="whitespace-pre-line leading-8 text-gray-800" style={{ fontSize: FONT_SIZES[fontIdx] }}>
-                    {word.scripture}
+                  <div>
+                    <ScriptureText text={word.scripture} fontSize={FONT_SIZES[fontIdx]} />
                     <p className="mt-2 text-right text-[11px] text-gray-400">개역개정</p>
                   </div>
                 ) : (

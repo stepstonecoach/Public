@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ScriptureText from "@/components/ScriptureText";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import CommentaryButton from "@/components/CommentaryButton";
@@ -86,8 +87,8 @@ export default async function MeditationPage({ params }: Props) {
 
       <section aria-label="성경 본문" className="mt-6">
         {reading?.scripture ? (
-          <div className="whitespace-pre-line rounded-2xl bg-brand-50/60 px-5 py-6 text-[17px] leading-8 text-gray-800 sm:px-8">
-            {reading.scripture}
+          <div className="rounded-2xl bg-brand-50/60 px-5 py-6 sm:px-8">
+            <ScriptureText text={reading.scripture} fontSize={17} />
           </div>
         ) : (
           <p className="rounded-2xl bg-gray-50 px-5 py-6 text-gray-500">본문 내용이 아직 준비되지 않았습니다.</p>
