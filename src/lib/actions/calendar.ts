@@ -99,15 +99,37 @@ export async function saveDuty(_prev: ActionState, formData: FormData): Promise<
   return { ok: true, message: prayer || servers ? "저장했습니다." : "비워서 저장해 이 주일의 담당자를 지웠습니다." };
 }
 
+/** 엑셀 시간 칸 → "HH:MM" (못 읽으면 null). 14:00 · 14:00:00 · 오후 2시 · 오후 2:30 · 엑셀 시간 값 */
+function parseTimeCell(value: unknown, text: string): string | null {
+  const fmt = (h: number, m: number) => (h >= 0 && h < 24 && m >= 0 && m < 60 ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}` : null);
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return fmt(value.getUTCHours(), value.getUTCMinutes());
+  if (typeof value === "number" && value >= 0 && value < 1) {
+    const mins = Math.round(value * 1440);
+    return fmt(Math.floor(mins / 60), mins % 60);
+  }
+  const t = text.trim();
+  if (!t) return null;
+  const m = t.match(/^(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})\s*(?:[:시]\s*(\d{1,2})?\s*분?(?::\d{1,2})?)?\s*(오전|오후|AM|PM|am|pm)?$/);
+  if (!m) return null;
+  let h = Number(m[2]);
+  const min = Number(m[3] ?? 0);
+  const ampm = (m[1] ?? m[4] ?? "").toLowerCase();
+  if ((ampm === "오후" || ampm === "pm") && h < 12) h += 12;
+  if ((ampm === "오전" || ampm === "am") && h === 12) h = 0;
+  return fmt(h, min);
+}
+
 /**
- * 엑셀 일괄 업데이트 — 다운로드한 양식(날짜 | 요일 | 대표기도자 | 봉사 담당자)을 고쳐서 올림
- * 두 칸을 모두 비운 주일은 담당자를 지움. 주일이 아닌 날짜는 건너뜀.
+ * 달력 일괄 업데이트 — 다운로드한 양식(날짜 | 요일 | 시간 | 행사·모임 | 장소 | 대표기도자 | 봉사 담당자)
+ * - 파일에 있는 날짜의 행사·모임은 파일 내용으로 통째로 바뀜 (한 날짜에 여러 줄 = 여러 일정, 이름을 비우면 그 날 일정 없음)
+ * - 주일: 대표기도자·봉사 담당자 저장 (두 칸 모두 비우면 지움)
+ * - 파일에 없는 날짜는 그대로
  */
-export async function importDuties(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function importCalendar(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "엑셀 파일을 골라 주세요." };
-  if (file.size > 900 * 1024) return { ok: false, message: "파일이 너무 큽니다. 양식 파일(1MB 미만)로 올려 주세요." };
+  if (file.size > 900 * 1024) return { ok: false, message: "파일이 너무 큽니다. 기간을 나눠 올려 주세요 (1MB 미만)." };
   if (!/\.xlsx$/i.test(file.name)) return { ok: false, message: "다운로드한 양식(.xlsx)으로 올려 주세요. (.xls·.csv는 안 됩니다)" };
 
   const wb = new ExcelJS.Workbook();
@@ -120,59 +142,97 @@ export async function importDuties(_prev: ActionState, formData: FormData): Prom
   const ws = wb.worksheets[0];
   if (!ws) return { ok: false, message: "시트가 비어 있습니다." };
 
-  // 제목 줄 찾기 (앞 10줄 안에서 '날짜' 칸)
+  // 제목 줄 찾기 (앞 10줄 안)
   let headerRow = 0;
-  const col = { date: 0, prayer: 0, servers: 0 };
+  const col = { date: 0, time: 0, title: 0, place: 0, prayer: 0, servers: 0 };
   for (let r = 1; r <= Math.min(10, ws.rowCount) && !headerRow; r++) {
     ws.getRow(r).eachCell((cell, c) => {
       const t = cell.text.replace(/\s/g, "");
       if (t === "날짜") col.date = c;
+      else if (t === "시간") col.time = c;
+      else if (t.includes("행사") || t.includes("모임") || t === "일정") col.title = c;
+      else if (t === "장소") col.place = c;
       else if (t.includes("대표기도")) col.prayer = c;
       else if (t.includes("봉사")) col.servers = c;
     });
-    if (col.date && (col.prayer || col.servers)) headerRow = r;
+    if (col.date && (col.title || col.prayer || col.servers)) headerRow = r;
   }
-  if (!headerRow) return { ok: false, message: "'날짜', '대표기도자', '봉사 담당자' 제목 줄을 찾지 못했습니다. 양식을 다시 받아 주세요." };
+  if (!headerRow) return { ok: false, message: "'날짜', '행사·모임' 제목 줄을 찾지 못했습니다. 양식을 다시 받아 주세요." };
 
-  const upserts: { duty_date: string; prayer_leader: string | null; servers: string | null }[] = [];
-  const clears: string[] = [];
+  type Ev = { event_date: string; title: string; start_time: string | null; place: string | null; sort_order: number };
+  const dates = new Set<string>();
+  const events: Ev[] = [];
+  const duty = new Map<string, { prayer: string; servers: string }>();
   const skipped: number[] = [];
-  const seen = new Set<string>();
+  const badTime: number[] = [];
+  const dutyNotSunday = new Set<string>();
+  const text = (row: ExcelJS.Row, c: number) => (c ? row.getCell(c).text.trim() : "");
 
   for (let r = headerRow + 1; r <= ws.rowCount; r++) {
     const row = ws.getRow(r);
     const dateCell = row.getCell(col.date);
-    const prayer = col.prayer ? oneLine(row.getCell(col.prayer).text, 40) : "";
-    const servers = col.servers ? row.getCell(col.servers).text.trim().slice(0, 300) : "";
-    const rawDate = dateCell.value;
-    if ((rawDate === null || rawDate === undefined || dateCell.text.trim() === "") && !prayer && !servers) continue;
+    const title = oneLine(text(row, col.title), 60);
+    const place = oneLine(text(row, col.place), 40);
+    const prayer = oneLine(text(row, col.prayer), 40);
+    const servers = text(row, col.servers).slice(0, 300);
+    const timeText = text(row, col.time);
+    if (!dateCell.text.trim() && !title && !prayer && !servers) continue;
 
-    const date = normalizeDate(rawDate instanceof Date || typeof rawDate === "number" ? rawDate : dateCell.text);
-    if (!date || !isValidDate(date) || !isSunday(date) || seen.has(date)) {
+    const raw = dateCell.value;
+    const date = normalizeDate(raw instanceof Date || typeof raw === "number" ? raw : dateCell.text);
+    if (!date || !isValidDate(date)) {
       skipped.push(r);
       continue;
     }
-    seen.add(date);
-    if (prayer || servers) upserts.push({ duty_date: date, prayer_leader: prayer || null, servers: servers || null });
-    else clears.push(date);
+    dates.add(date);
+
+    if (title) {
+      const start_time = col.time ? parseTimeCell(row.getCell(col.time).value, timeText) : null;
+      if (timeText && !start_time) badTime.push(r);
+      events.push({ event_date: date, title, start_time, place: place || null, sort_order: events.filter((e) => e.event_date === date).length + 1 });
+    }
+
+    if (isSunday(date)) {
+      const d = duty.get(date) ?? { prayer: "", servers: "" };
+      duty.set(date, { prayer: d.prayer || prayer, servers: d.servers || servers });
+    } else if (prayer || servers) {
+      dutyNotSunday.add(date);
+    }
   }
 
-  if (upserts.length === 0 && clears.length === 0) {
-    return { ok: false, message: `반영할 주일이 없습니다.${skipped.length ? ` 날짜를 읽지 못했거나 주일이 아닌 줄: ${skipped.join(", ")}번` : ""}` };
+  if (dates.size === 0) {
+    return { ok: false, message: `반영할 날짜가 없습니다.${skipped.length ? ` 날짜를 읽지 못한 줄: ${skipped.join(", ")}번` : ""}` };
   }
 
+  const dateList = [...dates];
+  // 1) 파일에 있는 날짜의 행사·모임을 파일 내용으로 바꿈
+  for (let i = 0; i < dateList.length; i += 200) {
+    const { error } = await supabase.from("calendar_events").delete().in("event_date", dateList.slice(i, i + 200));
+    if (error) return { ok: false, message: `기존 일정을 정리하지 못했습니다: ${error.message}` };
+  }
+  if (events.length) {
+    const { error } = await supabase.from("calendar_events").insert(events);
+    if (error) return { ok: false, message: `행사·모임을 저장하지 못했습니다: ${error.message}` };
+  }
+
+  // 2) 주일 섬김
+  const upserts = [...duty].filter(([, d]) => d.prayer || d.servers).map(([duty_date, d]) => ({ duty_date, prayer_leader: d.prayer || null, servers: d.servers || null }));
+  const clears = [...duty].filter(([, d]) => !d.prayer && !d.servers).map(([date]) => date);
   if (upserts.length) {
     const { error } = await supabase.from("sunday_duties").upsert(upserts, { onConflict: "duty_date" });
-    if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+    if (error) return { ok: false, message: `주일 담당자를 저장하지 못했습니다: ${error.message}` };
   }
   if (clears.length) {
     const { error } = await supabase.from("sunday_duties").delete().in("duty_date", clears);
-    if (error) return { ok: false, message: `일부를 지우지 못했습니다: ${error.message}` };
+    if (error) return { ok: false, message: `주일 담당자를 지우지 못했습니다: ${error.message}` };
   }
 
   refresh();
-  const parts = [`주일 ${upserts.length}개를 반영했습니다`];
-  if (clears.length) parts.push(`빈칸인 ${clears.length}개 주일은 담당자를 지웠습니다`);
-  if (skipped.length) parts.push(`날짜를 읽지 못했거나 주일이 아니어서 건너뛴 줄: ${skipped.join(", ")}번`);
-  return { ok: skipped.length === 0, message: `${parts.join(". ")}.` };
+  revalidatePath("/");
+  const sorted = dateList.sort();
+  const parts = [`${sorted[0]} ~ ${sorted[sorted.length - 1]} (${dates.size}일)을 반영했습니다: 행사·모임 ${events.length}개, 주일 담당자 ${upserts.length}주`];
+  if (skipped.length) parts.push(`날짜를 읽지 못해 건너뛴 줄: ${skipped.join(", ")}번`);
+  if (badTime.length) parts.push(`시간을 읽지 못해 시간 없이 넣은 줄: ${badTime.join(", ")}번 (예: 14:00 또는 오후 2시)`);
+  if (dutyNotSunday.size) parts.push(`주일이 아닌 날의 대표기도자·봉사 담당자는 넣지 않았습니다 (${[...dutyNotSunday].sort().join(", ")})`);
+  return { ok: skipped.length === 0 && badTime.length === 0, message: `${parts.join(". ")}.` };
 }

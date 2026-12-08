@@ -136,7 +136,7 @@ export default function GraceCalendar() {
         <span>주일에는 대표기도자와 봉사 담당자가 표시됩니다.</span>
         {isAdmin && (
           <Link href={`/admin/calendar?month=${month}`} className="font-medium text-brand-700 hover:underline">
-            달력 관리 · 엑셀 일괄 수정 →
+            달력 관리 · 달력 일괄 업데이트 →
           </Link>
         )}
       </div>

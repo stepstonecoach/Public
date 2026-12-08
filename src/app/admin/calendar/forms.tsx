@@ -2,13 +2,18 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { addEvent, deleteEvent, importDuties, saveDuty, updateEvent } from "@/lib/actions/calendar";
+import { addEvent, deleteEvent, importCalendar, saveDuty, updateEvent } from "@/lib/actions/calendar";
 import { Button, Notice, inputClass } from "@/components/ui";
 import type { CalendarEvent, SundayDuty } from "@/lib/types";
 
-/** 엑셀 양식 다운로드 + 일괄 업데이트 */
-export function DutyExcel({ month }: { month: string }) {
-  const [state, action, pending] = useActionState(importDuties, null);
+const monthEnd = (month: string) => {
+  const [y, m] = month.split("-").map(Number);
+  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+};
+
+/** 달력 일괄 업데이트 — 고른 기간의 매일을 엑셀로 */
+export function CalendarExcel({ month }: { month: string }) {
+  const [state, action, pending] = useActionState(importCalendar, null);
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -20,21 +25,21 @@ export function DutyExcel({ month }: { month: string }) {
 
   return (
     <section className="rounded-2xl border border-accent-300 bg-accent-100/30 p-5">
-      <h2 className="font-bold text-gray-900">주일 대표기도자 · 봉사 담당자 엑셀로 한꺼번에 입력</h2>
+      <h2 className="font-bold text-gray-900">달력 일괄 업데이트</h2>
       <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600">
-        <li>기간을 골라 양식을 내려받습니다. 그 기간의 모든 주일과 지금 입력된 내용이 채워져 있습니다.</li>
-        <li>엑셀에서 &apos;대표기도자&apos;, &apos;봉사 담당자&apos; 칸을 고쳐 저장합니다. (두 칸을 비우면 그 주일 담당자를 지웁니다)</li>
-        <li>아래에서 파일을 올리면 한꺼번에 반영됩니다.</li>
+        <li>기간을 골라 양식을 내려받습니다. 그 기간의 하루하루가 한 줄씩 있고, 지금 입력된 행사·모임과 주일 담당자가 채워져 있습니다.</li>
+        <li>엑셀에서 날마다 행사·모임(시간·장소)과, 주일에는 대표기도자·봉사 담당자를 적어 저장합니다. 하루에 일정이 여럿이면 그 날짜 줄을 하나 더 넣으세요.</li>
+        <li>아래에서 파일을 올리면 파일에 있는 날짜의 달력이 파일 내용으로 한꺼번에 바뀝니다.</li>
       </ol>
 
       <form method="get" action="/admin/calendar/template" className="mt-4 flex flex-wrap items-end gap-2 text-sm">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-gray-700">시작 월</span>
-          <input type="month" name="from" defaultValue={month} required className={`${inputClass} py-1.5`} />
+          <span className="mb-1 block text-xs font-semibold text-gray-700">시작일</span>
+          <input type="date" name="from" defaultValue={`${month}-01`} required className={`${inputClass} py-1.5`} />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-gray-700">끝 월</span>
-          <input type="month" name="to" defaultValue={month} required className={`${inputClass} py-1.5`} />
+          <span className="mb-1 block text-xs font-semibold text-gray-700">종료일</span>
+          <input type="date" name="to" defaultValue={monthEnd(month)} required className={`${inputClass} py-1.5`} />
         </label>
         <Button type="submit" variant="secondary">
           ⬇ 엑셀 양식 다운로드
@@ -50,7 +55,7 @@ export function DutyExcel({ month }: { month: string }) {
           className="max-w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold file:text-gray-700"
         />
         <Button type="submit" disabled={pending}>
-          {pending ? "반영 중…" : "⬆ 엑셀 일괄 업데이트"}
+          {pending ? "반영 중…" : "⬆ 달력 일괄 업데이트"}
         </Button>
       </form>
       <div className="mt-3">

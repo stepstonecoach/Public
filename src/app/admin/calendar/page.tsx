@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { EVENT_COLUMNS, MONTH_RE, monthRange, sortEvents } from "@/lib/calendar";
 import { shiftMonth, todayKST } from "@/lib/meditations";
 import type { CalendarEvent, SundayDuty } from "@/lib/types";
-import { AddEventForm, DutyExcel } from "./forms";
+import { AddEventForm, CalendarExcel } from "./forms";
 
 export default async function AdminCalendarPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const { supabase } = await requireAdmin();
@@ -73,7 +73,7 @@ export default async function AdminCalendarPage({ searchParams }: { searchParams
         />
       </div>
 
-      <DutyExcel month={month} />
+      <CalendarExcel key={`xl-${month}`} month={month} />
     </Container>
   );
 }
