@@ -4,8 +4,7 @@ import Container from "@/components/Container";
 import NewsPager from "@/components/NewsPager";
 import PageHeader from "@/components/PageHeader";
 import { formatShortDate } from "@/lib/format";
-import { kstIso } from "@/lib/meditations";
-import { NEWS_PAGE_SIZE, getBulletins, getNotices } from "@/lib/news";
+import { BULLETIN_PAGE_SIZE, NEWS_PAGE_SIZE, bulletinFileUrl, getBulletins, getNotices } from "@/lib/news";
 
 export const metadata: Metadata = { title: "소식" };
 export const dynamic = "force-dynamic";
@@ -20,7 +19,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="소식" description="교회 공지사항과 주보를 전해 드립니다." />
-      <Container className="mt-8 max-w-3xl">
+      <Container className={`mt-8 ${tab === "bulletin" ? "max-w-5xl" : "max-w-3xl"}`}>
         <div className="flex gap-2 border-b border-gray-200">
           {[
             ["notice", "공지사항"],
@@ -67,18 +66,31 @@ async function BulletinList({ page }: { page: number }) {
   if (!items.length) return <p className="mt-8 rounded-2xl bg-gray-50 px-5 py-10 text-center text-gray-500">등록된 주보가 없습니다.</p>;
   return (
     <>
-      <ul className="divide-y divide-gray-100">
-        {items.map((b) => (
-          <li key={b.id}>
-            <Link href={`/news/bulletin/${b.id}`} className="flex items-center gap-3 px-1 py-3.5 hover:bg-gray-50">
-              <span className="shrink-0 font-semibold text-brand-700">{formatShortDate(kstIso(b.bulletin_date))}</span>
-              <span className="min-w-0 flex-1 truncate text-gray-900">{b.title || "주보"}</span>
-              {b.files.length > 0 && <span className="shrink-0 text-xs text-gray-400">파일 {b.files.length}</span>}
-            </Link>
-          </li>
-        ))}
+      {/* 갤러리 — 주보 첫 면 미리보기 + 제목 + 주일 날짜 */}
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        {items.map((b) => {
+          const cover = b.thumb_path ?? b.files.find((f) => f.type.startsWith("image/"))?.path ?? null;
+          return (
+            <li key={b.id}>
+              <Link href={`/news/bulletin/${b.id}`} className="group block overflow-hidden rounded-xl border border-gray-200 bg-white hover:border-brand-300 hover:shadow-md">
+                <div className="aspect-[4/3] overflow-hidden border-b border-gray-100 bg-gray-50">
+                  {cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={bulletinFileUrl(cover)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform group-hover:scale-[1.02]" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-3xl text-gray-300">📄</div>
+                  )}
+                </div>
+                <div className="px-3 py-2.5">
+                  <p className="truncate font-semibold text-gray-900">{b.title || "주보"}</p>
+                  <p className="mt-0.5 text-sm text-gray-500">{b.bulletin_date.replaceAll("-", ".")}</p>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-      <NewsPager page={page} pages={Math.ceil(total / NEWS_PAGE_SIZE)} href={(p) => `/news?tab=bulletin&page=${p}`} />
+      <NewsPager page={page} pages={Math.ceil(total / BULLETIN_PAGE_SIZE)} href={(p) => `/news?tab=bulletin&page=${p}`} />
     </>
   );
 }

@@ -110,8 +110,9 @@ export async function deleteBulletin(fd: FormData) {
   const { supabase } = await requireAdmin();
   const id = str(fd, "id");
   if (isUuid(id)) {
-    const { data } = await supabase.from("bulletins").select("files").eq("id", id).maybeSingle();
+    const { data } = await supabase.from("bulletins").select("files, thumb_path").eq("id", id).maybeSingle();
     const paths = ((data?.files ?? []) as BulletinFile[]).map((f) => f.path);
+    if (data?.thumb_path) paths.push(data.thumb_path as string);
     if (paths.length) await supabase.storage.from("bulletins").remove(paths);
     await supabase.from("bulletins").delete().eq("id", id);
   }

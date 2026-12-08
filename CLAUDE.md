@@ -15,7 +15,7 @@
 - 설교·기도회 영상(videos): 유튜브 RSS에서 30분마다 자동 수집 (Supabase pg_cron → /api/videos/sync → ingest_videos, 토큰은 private.settings). 누구나 조회, 관리자만 수정
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
 - 소셜 로그인(카카오·네이버·구글): Supabase에서 켠 공급자만 버튼 표시(lib/social.ts). 처음 들어온 소셜 회원은 privacy_agreed_at 이 비어 있어 /signup 에서 교적카드(completeRegistry)부터 작성
-- 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news). 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
+- 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
 - 그레이스 가이드(/guide): 내용은 src/data/guide.ts(공개), 비밀번호·와이파이는 DB guide_secrets(승인 성도만 조회, 관리자 /admin/guide 에서 수정). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)

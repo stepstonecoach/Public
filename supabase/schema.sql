@@ -716,6 +716,9 @@ create table if not exists public.bulletins (
   updated_at     timestamptz not null default now()
 );
 
+-- 목록(갤러리)용 작은 미리보기 이미지 (bulletins 저장소 경로, 없으면 첫 이미지를 씀)
+alter table public.bulletins add column if not exists thumb_path text;
+
 drop trigger if exists bulletins_touch on public.bulletins;
 create trigger bulletins_touch before update on public.bulletins
   for each row execute function public.touch_updated_at();

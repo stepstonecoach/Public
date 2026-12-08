@@ -163,6 +163,8 @@ export type Bulletin = {
   title: string;
   body: string | null;
   files: BulletinFile[];
+  /** 목록용 미리보기 (없으면 첫 이미지) */
+  thumb_path: string | null;
   created_at: string;
 };
 
