@@ -6,6 +6,9 @@ import { getSession } from "@/lib/auth";
  * 기존 홈페이지(ingrace.church) 사진 갤러리 → 새 홈페이지 '그레이스 사진첩' (관리자 전용, 한 번 쓰는 도구)
  *  POST { action: "list", page }                  → 목록 [{num, title, posted}]
  *  POST { action: "import", num, title, posted }  → 사진을 줄여 저장하고 앨범으로 등록 (동영상은 건너뜀)
+ *  POST { action: "prepare-private", items: [{num, title, posted, count}] }
+ *       → 새가족 갤러리(로그인 회원 전용이라 서버가 직접 못 읽음): 앨범을 만들고 사진마다 1회용 업로드 주소를 돌려줌.
+ *         기존 홈페이지에 로그인한 브라우저가 사진을 받아 줄인 뒤 그 주소로 올림 (albums-private, 승인 성도만)
  * 이미 옮긴 글(같은 게시판·글번호)은 건너뜀 — 여러 번 실행해도 안전
  */
 export const dynamic = "force-dynamic";
@@ -13,6 +16,7 @@ export const maxDuration = 300;
 
 const OLD = "http://www.ingrace.church";
 const BOARD = "www29"; // 사진 갤러리 (공개)
+const PRIVATE_BOARD = "www28"; // 새가족 갤러리 (기존 홈페이지 로그인 회원 전용)
 
 async function oldHtml(path: string) {
   const r = await fetch(`${OLD}${path}`, { cache: "no-store", headers: { "User-Agent": "Mozilla/5.0 (church-web migration)" } });
@@ -140,6 +144,48 @@ export async function POST(request: NextRequest) {
       if (error) return NextResponse.json({ num, error: `앨범 저장 실패: ${error.message}` }, { status: 500 });
       revalidatePath("/news");
       return NextResponse.json({ num, date, photos: photos.length, videos, kb: Math.round(saved / 1024) });
+    }
+
+    if (body.action === "prepare-private") {
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40) as { num: number; title: string; posted: string; count: number }[];
+      const out: { num: number; skipped?: string; uploads?: { path: string; url: string; thumb?: boolean }[] }[] = [];
+      for (const it of items) {
+        const num = Math.trunc(Number(it.num));
+        const posted = String(it.posted ?? "");
+        const count = Math.min(80, Math.max(0, Math.trunc(Number(it.count)) || 0));
+        if (!num || !/^\d{4}\.\d{2}\.\d{2}$/.test(posted) || !count) {
+          out.push({ num, skipped: "사진 없음" });
+          continue;
+        }
+        const { data: exists } = await supabase.from("photo_albums").select("id").eq("source", PRIVATE_BOARD).eq("old_num", num).maybeSingle();
+        if (exists) {
+          out.push({ num, skipped: "이미 옮김" });
+          continue;
+        }
+        const rawTitle = decode(String(it.title ?? "")).slice(0, 200);
+        const date = albumDate(rawTitle, posted);
+        const paths = Array.from({ length: count }, (_, i) => `${date}/old-${num}-${String(i + 1).padStart(2, "0")}.jpg`);
+        const thumb = `${date}/old-${num}-thumb.jpg`;
+        const uploads: { path: string; url: string; thumb?: boolean }[] = [];
+        for (const path of [...paths, thumb]) {
+          const { data, error } = await supabase.storage.from("albums-private").createSignedUploadUrl(path, { upsert: true });
+          if (error || !data) return NextResponse.json({ num, error: `업로드 주소를 만들지 못했습니다: ${error?.message}` }, { status: 500 });
+          uploads.push({ path, url: data.signedUrl, ...(path === thumb ? { thumb: true } : {}) });
+        }
+        const { error } = await supabase.from("photo_albums").insert({
+          album_date: date,
+          title: cleanTitle(rawTitle).slice(0, 200),
+          members_only: true,
+          photos: paths.map((path) => ({ path })),
+          thumb_path: thumb,
+          source: PRIVATE_BOARD,
+          old_num: num,
+        });
+        if (error) return NextResponse.json({ num, error: `앨범 저장 실패: ${error.message}` }, { status: 500 });
+        out.push({ num, uploads });
+      }
+      revalidatePath("/news");
+      return NextResponse.json({ items: out });
     }
 
     return NextResponse.json({ error: "알 수 없는 요청" }, { status: 400 });
