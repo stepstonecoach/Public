@@ -201,7 +201,7 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
 
         {/* ── 아래(PC: 오른쪽): 나의 묵상 기록 + (PC) 성도들의 은혜 나눔 ── */}
         <div className="flex min-h-0 flex-1 flex-col">
-        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:basis-[70%]">
+        <form id={`${uid}-form`} onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col lg:basis-[70%]">
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
             <div className="grid grid-cols-[auto_1fr] gap-2">
               <input
@@ -276,7 +276,7 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
             </p>
           </div>
 
-          <div className="flex shrink-0 gap-2 border-t border-gray-100 px-4 py-3">
+          <div className="flex shrink-0 gap-2 border-t border-gray-100 px-4 py-3 lg:hidden">
             <button
               type="button"
               onClick={onClose}
@@ -300,6 +300,24 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
             <SharedMeditationList date={draft.date} onNavigate={onClose} />
           </section>
         )}
+                  {/* PC: 저장 버튼은 나눔 영역 아래 (form 속성으로 위 기록 칸과 연결) */}
+          <div className="hidden shrink-0 gap-2 border-t border-gray-100 px-4 py-3 lg:flex">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              닫기
+            </button>
+            <button
+              type="submit"
+              form={`${uid}-form`}
+              disabled={pending || !draft.content.trim()}
+              className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:bg-brand-300"
+            >
+              {pending ? "저장 중…" : draft.id ? "수정 저장" : "묵상 저장"}
+            </button>
+          </div>
         </div>
         </div>
       </aside>
