@@ -215,9 +215,11 @@ create table if not exists public.daily_readings (
 
 alter table public.daily_readings enable row level security;
 
+-- 오늘의 말씀(본문·해설)은 첫 화면 팝업에서 로그인과 상관없이 누구나 봄
 drop policy if exists "readings: 승인 성도 조회" on public.daily_readings;
-create policy "readings: 승인 성도 조회" on public.daily_readings
-  for select using (public.is_approved());
+drop policy if exists "readings: 누구나 조회" on public.daily_readings;
+create policy "readings: 누구나 조회" on public.daily_readings
+  for select using (true);
 
 drop policy if exists "readings: 관리자 관리" on public.daily_readings;
 create policy "readings: 관리자 관리" on public.daily_readings
@@ -244,8 +246,9 @@ create table if not exists public.commentaries (
 alter table public.commentaries enable row level security;
 
 drop policy if exists "commentaries: 승인 성도 조회" on public.commentaries;
-create policy "commentaries: 승인 성도 조회" on public.commentaries
-  for select using (public.is_approved());
+drop policy if exists "commentaries: 누구나 조회" on public.commentaries;
+create policy "commentaries: 누구나 조회" on public.commentaries
+  for select using (true);
 
 drop policy if exists "commentaries: 관리자 관리" on public.commentaries;
 create policy "commentaries: 관리자 관리" on public.commentaries

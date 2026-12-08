@@ -6,6 +6,7 @@ import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import NoticePopup from "@/components/NoticePopup";
 import InstallAppButton from "@/components/InstallAppButton";
+import OpenTodayWordButton from "@/components/OpenTodayWordButton";
 import { church, currentMotto } from "@/data/church";
 import { getVideos } from "@/lib/videos";
 
@@ -44,7 +45,10 @@ export default async function HomePage() {
 
       {/* 오늘의 묵상 */}
       <Container className="mt-16">
-        <SectionTitle title="오늘의 묵상" href="/meditation" />
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="text-2xl font-bold text-gray-900">오늘의 묵상</h2>
+          <OpenTodayWordButton className="text-sm font-medium text-brand-600 hover:text-brand-800">전체 보기 →</OpenTodayWordButton>
+        </div>
         <MeditationCard />
       </Container>
 

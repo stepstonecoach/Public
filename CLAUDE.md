@@ -6,7 +6,7 @@
 - 배포: GitHub `main` push → Vercel 자동 배포
 
 ## 권한 모델
-- 비로그인: 홈, 교회소개, 예배안내, 오시는길, 설교
+- 비로그인: 홈, 교회소개, 예배안내, 오시는길, 설교, 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회)
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report 주간 셀보고서 작성 (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
@@ -21,7 +21,7 @@
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
 - 성도 묵상(meditations): 기본 비공개, is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지
-- 성서유니온·개역개정 본문은 크롤링하거나 iframe으로 넣지 않음 — 외부 페이지 팝업도 쓰지 않고, 관리자가 등록한 본문(daily_readings)만 묵상 창 위쪽에 표시. 홈 첫 팝업은 이 묵상 창(휴대폰)
+- 성서유니온·개역개정 본문은 크롤링하거나 iframe으로 넣지 않음 — 외부 페이지 팝업도 쓰지 않고, 관리자가 등록한 본문(daily_readings)만 묵상 창 위쪽에 표시. 홈 첫 팝업은 '오늘의 말씀 묵상'(TodayMeditationPopup: 본문·해설 누구나, 승인 성도는 묵상 기록 + 그날 공개 묵상 5개씩 숫자 탭)
 
 ## 폴더
 - `src/data/church.ts` 교회 정보, `src/data/memberFields.ts` 가입 항목 선택지

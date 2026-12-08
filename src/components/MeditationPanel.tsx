@@ -115,7 +115,12 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
   const fontSize = FONT_SIZES[fontIdx];
 
   return (
-    <div className={`fixed inset-0 z-[70] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open} inert={!open}>
+    <div
+      className={`fixed inset-0 z-[70] ${open ? "" : "pointer-events-none"}`}
+      aria-hidden={!open}
+      inert={!open}
+      data-meditation-panel={open ? "open" : "closed"}
+    >
       <div className={`absolute inset-0 bg-black/30 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
 
       <aside
