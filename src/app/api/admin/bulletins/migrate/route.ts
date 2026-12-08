@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
       for (const [i, u] of urls.entries()) {
         const r = await fetch(`${OLD}${u}`, { cache: "no-store" });
         if (!r.ok) continue;
-        let buf = Buffer.from(await r.arrayBuffer());
+        let buf: Buffer = Buffer.from(await r.arrayBuffer());
         const isPdf = /\.pdf$/i.test(u);
         let type = isPdf ? "application/pdf" : /\.png$/i.test(u) ? "image/png" : /\.webp$/i.test(u) ? "image/webp" : "image/jpeg";
         let ext = isPdf ? "pdf" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
@@ -119,12 +119,12 @@ export async function POST(request: NextRequest) {
             if (!thumb_path) {
               const t = await sharp(buf).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
               const tp = `${date}/old-${num}-thumb.webp`;
-              const { error } = await supabase.storage.from("bulletins").upload(tp, t, { contentType: "image/webp", upsert: true });
+              const { error } = await supabase.storage.from("bulletins").upload(tp, new Uint8Array(t), { contentType: "image/webp", upsert: true });
               if (!error) thumb_path = tp;
             }
-            const out = await sharp(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
-            if (out.length < buf.length) buf = out;
-            if (buf === out) {
+            const out: Buffer = await sharp(buf).rotate().resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
+            if (out.length < buf.length) {
+              buf = out;
               type = "image/jpeg";
               ext = "jpg";
             }
@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
         if (!isPdf && type === "image/gif") continue; // 저장소 허용 형식 아님
 
         const path = `${date}/old-${num}-${i + 1}.${ext}`;
-        const { error } = await supabase.storage.from("bulletins").upload(path, buf, { contentType: type, upsert: true });
+        const { error } = await supabase.storage.from("bulletins").upload(path, new Uint8Array(buf), { contentType: type, upsert: true });
         if (error) return NextResponse.json({ num, date, error: `파일 저장 실패: ${error.message}` }, { status: 500 });
         files.push({ path, name: `${i + 1}면.${ext}`, type });
         saved += buf.length;
