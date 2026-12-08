@@ -50,3 +50,26 @@ export function normalizeDate(v: unknown): string | null {
   if (!m) return null;
   return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
 }
+
+/** 일정 목록을 불러올 때 쓰는 칸 (시간 순 정렬은 sortEvents) */
+export const EVENT_COLUMNS = "id, event_date, title, sort_order, start_time, place";
+
+/** "14:30:00" → "오후 2:30", "10:00" → "오전 10시" */
+export function timeLabel(t: string | null | undefined): string {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  if (Number.isNaN(h)) return "";
+  const ampm = h < 12 ? "오전" : "오후";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return m ? `${ampm} ${h12}:${String(m).padStart(2, "0")}` : `${ampm} ${h12}시`;
+}
+
+/** 같은 날 일정: 시간 없는 것 → 시간 순 → 입력 순 */
+export function sortEvents<T extends { event_date: string; start_time: string | null; sort_order: number }>(list: T[]): T[] {
+  return [...list].sort(
+    (a, b) =>
+      a.event_date.localeCompare(b.event_date) ||
+      (a.start_time ?? "").localeCompare(b.start_time ?? "") ||
+      a.sort_order - b.sort_order,
+  );
+}

@@ -167,7 +167,7 @@ export type Bulletin = {
 };
 
 /** 그레이스 달력 */
-export type CalendarEvent = { id: string; event_date: string; title: string; sort_order: number };
+export type CalendarEvent = { id: string; event_date: string; title: string; sort_order: number; start_time: string | null; place: string | null };
 export type SundayDuty = { duty_date: string; prayer_leader: string | null; servers: string | null };
 
 /** 협력선교지 (기도제목은 관리자가 업데이트) */

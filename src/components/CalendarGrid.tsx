@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { WEEKDAYS, isSunday, monthWeeks, weekday } from "@/lib/calendar";
+import { WEEKDAYS, isSunday, monthWeeks, timeLabel, weekday } from "@/lib/calendar";
 import type { CalendarEvent, SundayDuty } from "@/lib/types";
 
 type Props = {
@@ -12,10 +12,17 @@ type Props = {
   dayHref?: (date: string) => string;
   /** 일정이 없는 주일에도 '대표기도·봉사 미정' 표시 (관리자 화면) */
   showEmptyDuty?: boolean;
+  /** 휴대폰에서 달력 아래 '이달의 일정' 목록 (첫 화면은 대신 '앞으로 2주' 목록을 씀) */
+  monthList?: boolean;
 };
 
+/** "오후 2시 제직회 · 그레이스홀" */
+export function eventText(e: CalendarEvent, withPlace = true): string {
+  return [timeLabel(e.start_time), e.title].filter(Boolean).join(" ") + (withPlace && e.place ? ` · ${e.place}` : "");
+}
+
 /** 월별 달력 — 첫 화면과 관리자 화면에서 함께 씀 (화면 상태 없음) */
-export default function CalendarGrid({ month, today, events, duties, dayHref, showEmptyDuty }: Props) {
+export default function CalendarGrid({ month, today, events, duties, dayHref, showEmptyDuty, monthList = true }: Props) {
   const byDate = new Map<string, CalendarEvent[]>();
   for (const e of events) byDate.set(e.event_date, [...(byDate.get(e.event_date) ?? []), e]);
   const duty = new Map(duties.map((d) => [d.duty_date, d]));
@@ -72,7 +79,8 @@ export default function CalendarGrid({ month, today, events, duties, dayHref, sh
                     {/* 태블릿·PC: 글자로 표시 */}
                     <div className="mt-1 hidden space-y-0.5 sm:block">
                       {list.map((e) => (
-                        <p key={e.id} title={e.title} className="truncate rounded bg-brand-50 px-1 py-0.5 text-[11px] leading-tight text-brand-800">
+                        <p key={e.id} title={eventText(e)} className="truncate rounded bg-brand-50 px-1 py-0.5 text-[11px] leading-tight text-brand-800">
+                          {e.start_time && <span className="font-semibold">{timeLabel(e.start_time)} </span>}
                           {e.title}
                         </p>
                       ))}
@@ -96,6 +104,7 @@ export default function CalendarGrid({ month, today, events, duties, dayHref, sh
       </div>
 
       {/* 휴대폰: 이달의 일정 목록 */}
+      {monthList && (
       <ul className="mt-3 space-y-2 sm:hidden">
         {listed.length === 0 ? (
           <li className="rounded-xl bg-gray-50 px-4 py-3 text-center text-sm text-gray-500">이달에 등록된 일정이 없습니다.</li>
@@ -112,7 +121,7 @@ export default function CalendarGrid({ month, today, events, duties, dayHref, sh
                 <span className="min-w-0 flex-1 space-y-0.5">
                   {(byDate.get(date) ?? []).map((e) => (
                     <span key={e.id} className="block text-gray-800">
-                      {e.title}
+                      {eventText(e)}
                     </span>
                   ))}
                   {hasDuty(d) && (
@@ -147,6 +156,7 @@ export default function CalendarGrid({ month, today, events, duties, dayHref, sh
           })
         )}
       </ul>
+      )}
     </div>
   );
 }

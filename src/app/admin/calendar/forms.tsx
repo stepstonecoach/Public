@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addEvent, deleteEvent, importDuties, saveDuty, updateEvent } from "@/lib/actions/calendar";
 import { Button, Notice, inputClass } from "@/components/ui";
@@ -94,34 +94,64 @@ export function DutyForm({ date, duty }: { date: string; duty: SundayDuty | null
   );
 }
 
-/** 일정 추가 */
-export function AddEventForm({ date }: { date: string }) {
+/** 행사·모임 추가 — 날짜 고르기, 시간·장소(선택), 매주 반복(선택) */
+export function AddEventForm({ date, pickDate = false }: { date: string; pickDate?: boolean }) {
   const [state, action, pending] = useActionState(addEvent, null);
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
+  const [repeat, setRepeat] = useState(false);
   useEffect(() => {
     if (state?.ok) {
       ref.current?.reset();
+      setRepeat(false);
       router.refresh();
     }
   }, [state, router]);
   return (
-    <form ref={ref} action={action} className="mt-3">
-      <input type="hidden" name="event_date" value={date} />
-      <div className="flex gap-2">
-        <input name="title" required maxLength={60} placeholder="예: 성탄 축하 예배, 오후 2시 제직회" className={inputClass} />
-        <Button type="submit" disabled={pending} className="shrink-0">
-          {pending ? "추가 중…" : "추가"}
+    <form ref={ref} action={action} className="mt-3 space-y-2">
+      <div className="grid gap-2 sm:grid-cols-[auto_auto_1fr]">
+        {pickDate ? (
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-gray-700">날짜</span>
+            <input type="date" name="event_date" defaultValue={date} required className={`${inputClass} py-1.5`} />
+          </label>
+        ) : (
+          <input type="hidden" name="event_date" value={date} />
+        )}
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-gray-700">시간 (선택)</span>
+          <input type="time" name="start_time" step={600} className={`${inputClass} py-1.5`} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-semibold text-gray-700">장소 (선택)</span>
+          <input name="place" maxLength={40} placeholder="예: 본당, 그레이스홀" className={`${inputClass} py-1.5`} />
+        </label>
+      </div>
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold text-gray-700">행사·모임 이름</span>
+        <input name="title" required maxLength={60} placeholder="예: 성탄절 예배, 제직회, 청년부 모임" className={inputClass} />
+      </label>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-1.5 text-gray-700">
+          <input type="checkbox" name="repeat" value="weekly" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+          매주 반복
+        </label>
+        {repeat && (
+          <label className="flex items-center gap-1.5 text-gray-700">
+            <input type="date" name="repeat_until" required className={`${inputClass} py-1`} />
+            까지
+          </label>
+        )}
+        <Button type="submit" disabled={pending} className="ml-auto shrink-0">
+          {pending ? "추가 중…" : "＋ 추가"}
         </Button>
       </div>
-      <div className="mt-2">
-        <Notice state={state} />
-      </div>
+      <Notice state={state} />
     </form>
   );
 }
 
-/** 일정 한 줄 (이름 수정 · 삭제) */
+/** 일정 한 줄 (이름·시간·장소 수정 · 삭제) */
 export function EventRow({ event: e }: { event: CalendarEvent }) {
   const [state, action, pending] = useActionState(updateEvent, null);
   const [delState, delAction, deleting] = useActionState(deleteEvent, null);
@@ -134,10 +164,12 @@ export function EventRow({ event: e }: { event: CalendarEvent }) {
   return (
     <li className="py-2">
       <div className="flex gap-2">
-        <form action={action} className="flex flex-1 gap-2">
+        <form action={action} className="grid flex-1 gap-2 sm:grid-cols-[auto_1fr_8rem_auto]">
           <input type="hidden" name="id" value={e.id} />
           <input type="hidden" name="event_date" value={e.event_date} />
-          <input name="title" defaultValue={e.title} required maxLength={60} aria-label="일정 이름" className={`${inputClass} py-1.5`} />
+          <input type="time" name="start_time" step={600} defaultValue={e.start_time?.slice(0, 5) ?? ""} aria-label="시간" className={`${inputClass} py-1.5`} />
+          <input name="title" defaultValue={e.title} required maxLength={60} aria-label="행사·모임 이름" className={`${inputClass} py-1.5`} />
+          <input name="place" defaultValue={e.place ?? ""} maxLength={40} placeholder="장소" aria-label="장소" className={`${inputClass} py-1.5`} />
           <Button type="submit" variant="secondary" disabled={pending} className="shrink-0 px-3 py-1.5">
             {pending ? "…" : "저장"}
           </Button>

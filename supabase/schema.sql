@@ -524,6 +524,11 @@ create table if not exists public.calendar_events (
   created_at timestamptz not null default now()
 );
 create index if not exists calendar_events_date_idx on public.calendar_events (event_date, sort_order, created_at);
+-- 행사·모임 시간과 장소 (선택)
+alter table public.calendar_events add column if not exists start_time time;
+alter table public.calendar_events add column if not exists place text;
+alter table public.calendar_events drop constraint if exists calendar_events_place_len;
+alter table public.calendar_events add constraint calendar_events_place_len check (place is null or char_length(place) <= 40);
 
 alter table public.calendar_events enable row level security;
 drop policy if exists "calendar_events: 누구나 조회" on public.calendar_events;

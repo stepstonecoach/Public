@@ -4,7 +4,7 @@ import ExcelJS from "exceljs";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { isSunday, normalizeDate } from "@/lib/calendar";
-import { isValidDate } from "@/lib/meditations";
+import { addDays, isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -17,26 +17,56 @@ const refresh = (date?: string) => {
 
 /* ---------- 주요 일정 ---------- */
 
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const readTime = (fd: FormData) => {
+  const t = str(fd, "start_time").slice(0, 5);
+  return TIME_RE.test(t) ? t : null;
+};
+const readPlace = (fd: FormData) => oneLine(str(fd, "place"), 40) || null;
+
+/**
+ * 행사·모임 추가 — 아무 날짜나 가능
+ * repeat=weekly 이면 repeat_until 까지 매주 같은 요일에 넣음 (최대 60번)
+ */
 export async function addEvent(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const date = str(formData, "event_date");
   const title = oneLine(str(formData, "title"), 60);
-  if (!isValidDate(date)) return { ok: false, message: "날짜가 올바르지 않습니다." };
-  if (!title) return { ok: false, message: "일정 이름을 적어 주세요." };
+  if (!isValidDate(date)) return { ok: false, message: "날짜를 골라 주세요." };
+  if (!title) return { ok: false, message: "행사·모임 이름을 적어 주세요." };
+  const start_time = readTime(formData);
+  const place = readPlace(formData);
 
-  const { count } = await supabase.from("calendar_events").select("id", { count: "exact", head: true }).eq("event_date", date);
-  const { error } = await supabase.from("calendar_events").insert({ event_date: date, title, sort_order: (count ?? 0) + 1 });
+  const dates = [date];
+  if (str(formData, "repeat") === "weekly") {
+    const until = str(formData, "repeat_until");
+    if (!isValidDate(until) || until <= date) return { ok: false, message: "매주 반복할 마지막 날짜를 시작일 뒤로 골라 주세요." };
+    for (let d = addDays(date, 7); d <= until && dates.length < 60; d = addDays(d, 7)) dates.push(d);
+  }
+
+  const { data: existing } = await supabase.from("calendar_events").select("event_date").in("event_date", dates);
+  const countBy = new Map<string, number>();
+  for (const r of (existing ?? []) as { event_date: string }[]) countBy.set(r.event_date, (countBy.get(r.event_date) ?? 0) + 1);
+
+  const rows = dates.map((d) => ({ event_date: d, title, start_time, place, sort_order: (countBy.get(d) ?? 0) + 1 }));
+  const { error } = await supabase.from("calendar_events").insert(rows);
   if (error) return { ok: false, message: `추가하지 못했습니다: ${error.message}` };
   refresh(date);
-  return { ok: true, message: `'${title}' 일정을 추가했습니다.` };
+  return {
+    ok: true,
+    message: dates.length > 1 ? `'${title}'을(를) ${dates.length}주 동안 매주 추가했습니다 (${dates[0]} ~ ${dates[dates.length - 1]}).` : `'${title}' 일정을 추가했습니다.`,
+  };
 }
 
 export async function updateEvent(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const id = str(formData, "id");
   const title = oneLine(str(formData, "title"), 60);
-  if (!id || !title) return { ok: false, message: "일정 이름을 적어 주세요." };
-  const { error } = await supabase.from("calendar_events").update({ title }).eq("id", id);
+  if (!id || !title) return { ok: false, message: "행사·모임 이름을 적어 주세요." };
+  const { error } = await supabase
+    .from("calendar_events")
+    .update({ title, start_time: readTime(formData), place: readPlace(formData) })
+    .eq("id", id);
   if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
   refresh(str(formData, "event_date"));
   return { ok: true, message: "저장했습니다." };

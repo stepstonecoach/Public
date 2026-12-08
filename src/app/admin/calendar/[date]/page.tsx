@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { requireAdmin } from "@/lib/auth";
-import { isSunday } from "@/lib/calendar";
+import { EVENT_COLUMNS, isSunday, sortEvents } from "@/lib/calendar";
 import { formatDate } from "@/lib/format";
 import { addDays, isValidDate, kstIso } from "@/lib/meditations";
 import type { CalendarEvent, SundayDuty } from "@/lib/types";
@@ -15,10 +15,10 @@ export default async function AdminCalendarDayPage({ params }: { params: Promise
   const sunday = isSunday(date);
 
   const [e, d] = await Promise.all([
-    supabase.from("calendar_events").select("id, event_date, title, sort_order").eq("event_date", date).order("sort_order").order("created_at"),
+    supabase.from("calendar_events").select(EVENT_COLUMNS).eq("event_date", date).order("sort_order").order("created_at"),
     sunday ? supabase.from("sunday_duties").select("duty_date, prayer_leader, servers").eq("duty_date", date).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const events = (e.data ?? []) as CalendarEvent[];
+  const events = sortEvents((e.data ?? []) as CalendarEvent[]);
   const duty = d.data as SundayDuty | null;
 
   return (
@@ -38,7 +38,7 @@ export default async function AdminCalendarDayPage({ params }: { params: Promise
       <h1 className={`text-2xl font-bold ${sunday ? "text-accent-700" : "text-gray-900"}`}>{formatDate(kstIso(date))}</h1>
 
       <section className="rounded-2xl border border-gray-200 p-5">
-        <h2 className="font-bold text-gray-900">주요 일정</h2>
+        <h2 className="font-bold text-gray-900">행사 · 모임</h2>
         {events.length === 0 ? (
           <p className="mt-2 text-sm text-gray-500">등록된 일정이 없습니다.</p>
         ) : (
