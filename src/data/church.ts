@@ -23,6 +23,11 @@ export const yearlyMottos: Record<number, string> = {
   2027: "영으로 진리로 예배하라",
 };
 
+/** 표어 캘리그라피 이미지 (public/motto, 투명 배경) — 없는 해는 글자로 표시 */
+export const mottoImages: Record<number, { light: string; dark: string; width: number; height: number }> = {
+  2026: { light: "/motto/2026-white.png", dark: "/motto/2026-black.png", width: 1157, height: 557 },
+};
+
 /** 올해 표어 (올해 것이 없으면 가장 최근 연도의 표어) */
 export function currentMotto(now = new Date()): { year: number; text: string } | null {
   const year = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }).format(now));

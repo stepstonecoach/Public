@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
-import { church, currentMotto } from "@/data/church";
+import { church, currentMotto, mottoImages } from "@/data/church";
 
 export const metadata: Metadata = { title: "교회소개" };
 export const revalidate = 3600; // 연도별 표어 자동 전환
@@ -41,12 +41,25 @@ export default function AboutPage() {
                 </li>
               ))}
             </ul>
-            {motto && (
-              <p className="mt-6 text-gray-700">
-                <span className="mr-2 text-sm font-semibold text-accent-700">{motto.year} 표어</span>
-                “{motto.text}”
-              </p>
-            )}
+            {motto &&
+              (mottoImages[motto.year] ? (
+                <figure className="mt-6 flex items-end gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={mottoImages[motto.year].dark}
+                    width={mottoImages[motto.year].width}
+                    height={mottoImages[motto.year].height}
+                    alt={`${motto.year} 표어 ${motto.text}`}
+                    className="h-auto w-56 sm:w-72"
+                  />
+                  <figcaption className="mb-1 text-sm font-semibold text-accent-700">{motto.year} 표어</figcaption>
+                </figure>
+              ) : (
+                <p className="mt-6 text-gray-700">
+                  <span className="mr-2 text-sm font-semibold text-accent-700">{motto.year} 표어</span>
+                  “{motto.text}”
+                </p>
+              ))}
           </section>
 
           {/* 연혁 */}
