@@ -21,7 +21,7 @@
 - 그레이스 가이드(/guide): 내용은 src/data/guide.ts(공개), 비밀번호·와이파이는 DB guide_secrets(승인 성도만 조회, 관리자 /admin/guide 에서 수정 — 관리자 메뉴에는 없고 /guide 에서 관리자에게만 보이는 '비밀번호·와이파이 수정' 링크로 이동). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
-- 성도 묵상(meditations): 기본 비공개, is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지
+- 성도 묵상(meditations): 작성 창에서 '성도들과 나누기'가 기본으로 켜져 있음(끌 수 있음, DB 기본값은 비공개). is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지
 - 개역개정: 대한성서공회 사용 허락. 관리자가 본문·해설 관리에서 개역개정 파일(.txt)을 올리면 bible_verses(관리자만 조회)에 저장, 본문 범위대로 daily_readings.scripture 를 채움(lib/bibleText.ts). 파일은 공개 저장소에 넣지 않음
 - 성서유니온·개역개정 본문은 크롤링하거나 iframe으로 넣지 않음 — 외부 페이지 팝업도 쓰지 않고, 관리자가 등록한 본문(daily_readings)만 묵상 창 위쪽에 표시. 홈 첫 팝업은 '오늘의 말씀 묵상'(TodayMeditationPopup: 본문·해설 누구나, 승인 성도는 묵상 기록 + 그날 공개 묵상 5개씩 숫자 탭)
 

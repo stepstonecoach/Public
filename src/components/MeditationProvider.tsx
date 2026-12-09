@@ -34,7 +34,7 @@ export function useMeditation(): Ctx {
   return ctx;
 }
 
-const EMPTY: MeditationDraft = { date: "", passage: "", content: "", prayer: "", isPublic: false };
+const EMPTY: MeditationDraft = { date: "", passage: "", content: "", prayer: "", isPublic: true };
 
 /** 사이트 전체에 묵상 패널 하나를 두고, 어느 버튼에서든 열 수 있게 함 */
 export default function MeditationProvider({ children }: { children: ReactNode }) {
@@ -59,7 +59,7 @@ export default function MeditationProvider({ children }: { children: ReactNode }
             passage: opts.passage ?? "",
             content: "",
             prayer: "",
-            isPublic: false,
+            isPublic: true, // 기본: 성도들과 나누기 (끌 수 있음)
           },
     );
     setOpen(true);
