@@ -23,17 +23,22 @@ export default async function HomePage() {
       <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
-        <Container className="py-8 sm:py-20 lg:grid lg:grid-cols-[auto_1fr] lg:items-center lg:gap-12">
-          <div>
+        <Container className="py-8 sm:py-16">
           <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
           <h1 className="mt-2 text-[1.75rem] font-bold leading-tight sm:mt-3 sm:text-5xl">{church.description}</h1>
           {motto &&
             (mottoImg ? (
-              // 표어 캘리그라피 (휴대폰: 제목 아래, PC: 왼쪽에 크게)
-              <figure className="mt-3 flex items-end gap-3 sm:mt-5 lg:hidden">
+              // 표어 캘리그라피 — 제목 아래 가운데
+              <figure className="mt-4 flex items-end justify-center gap-3 sm:mt-6">
+                <figcaption className="mb-1 text-xs font-semibold text-accent-300 sm:text-sm">{motto.year} 표어</figcaption>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mottoImg.light} width={mottoImg.width} height={mottoImg.height} alt={`${motto.year} 표어 ${motto.text}`} className="h-auto w-44 drop-shadow sm:w-64" />
-                <figcaption className="mb-1 text-xs font-semibold text-accent-300">{motto.year} 표어</figcaption>
+                <img
+                  src={mottoImg.light}
+                  width={mottoImg.width}
+                  height={mottoImg.height}
+                  alt={`${motto.year} 표어 ${motto.text}`}
+                  className="h-auto w-52 drop-shadow sm:w-80 lg:w-[26rem]"
+                />
               </figure>
             ) : (
               <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-3.5 py-1.5 text-brand-50 sm:mt-6 sm:px-4 sm:py-2">
@@ -50,14 +55,6 @@ export default async function HomePage() {
             </Link>
             <InstallAppButton variant="hero" />
           </div>
-          </div>
-          {motto && mottoImg && (
-            <figure className="hidden lg:order-first lg:block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={mottoImg.light} width={mottoImg.width} height={mottoImg.height} alt={`${motto.year} 표어 ${motto.text}`} className="h-auto w-[26rem] drop-shadow-lg xl:w-[30rem]" />
-              <figcaption className="mt-1 text-sm font-semibold text-accent-300">{motto.year} 표어</figcaption>
-            </figure>
-          )}
         </Container>
       </section>
 
