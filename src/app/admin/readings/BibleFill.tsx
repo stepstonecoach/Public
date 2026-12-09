@@ -8,6 +8,16 @@ import { Button, Notice, inputClass } from "@/components/ui";
 
 const CHUNK = 800;
 
+/** 파일 글자 읽기 — UTF-8 이 아니면 한글 윈도우 형식(EUC-KR/CP949)으로 다시 읽음 */
+async function readText(f: File): Promise<string> {
+  const buf = await f.arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+  } catch {
+    return new TextDecoder("euc-kr").decode(buf);
+  }
+}
+
 /** 개역개정 본문 파일 등록 + 본문 범위대로 '본문 내용' 자동 채우기 */
 export default function BibleFill({ status, month }: { status: { verses: number; books: number }; month: string }) {
   const router = useRouter();
@@ -25,12 +35,16 @@ export default function BibleFill({ status, month }: { status: { verses: number;
     setBusy(true);
     try {
       const all: Verse[] = [];
+      const seen: string[] = [];
       for (const f of Array.from(files)) {
         setMsg(`${f.name} 읽는 중…`);
-        all.push(...parseBibleText(await f.text()));
+        const text = await readText(f);
+        const found = parseBibleText(text);
+        all.push(...found);
+        seen.push(`${f.name}: ${found.length.toLocaleString()}절 (앞부분: ${text.replace(/\s+/g, " ").trim().slice(0, 30)}…)`);
       }
       if (all.length < 100) {
-        setMsg("성경 본문을 찾지 못했습니다. '창1:1태초에…'처럼 절 표시가 붙은 개역개정 텍스트 파일인지 확인해 주세요.");
+        setMsg(`성경 본문을 찾지 못했습니다. '창1:1태초에…'처럼 절 표시가 붙은 개역개정 텍스트 파일인지 확인해 주세요. [${seen.join(" / ")}]`);
         return;
       }
       let saved = 0;
