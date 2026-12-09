@@ -277,11 +277,11 @@ function MonthExcel({ month }: { month: string }) {
 
   return (
     <section className="rounded-2xl border border-accent-300 bg-accent-100/30 p-5">
-      <h2 className="font-bold text-gray-900">본문 해설 엑셀로 한 달 입력</h2>
+      <h2 className="font-bold text-gray-900">본문 해설을 엑셀로 한 달 입력</h2>
       <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600">
-        <li>달을 골라 양식을 내려받습니다. 날짜 · 본문 범위 · 본문 해설 칸이 있고, 지금 입력된 해설이 채워져 있습니다.</li>
-        <li>&apos;본문 해설&apos; 칸만 채워 저장합니다. 날짜와 본문 범위는 고칠 수 없게 잠겨 있습니다. 해설 담당자에게 이 파일을 보내 받아도 됩니다.</li>
-        <li>아래에서 파일을 올리면 해설이 한꺼번에 반영됩니다. 빈 칸은 바꾸지 않습니다. (본문 내용은 위 &apos;개역개정 본문 자동 채우기&apos;로 채워집니다)</li>
+        <li>달을 골라 양식을 내려받습니다. 그 달의 모든 날짜와 본문 범위가 채워져 있습니다.</li>
+        <li>본문 범위에 맞춰 &apos;본문 해설&apos; 칸을 채워 저장합니다. 해설 담당자에게 이 파일을 보내 받아도 됩니다.</li>
+        <li>아래에서 파일을 올리면 한꺼번에 반영됩니다. 회색 칸은 바꾸지 않습니다.</li>
       </ol>
 
       <form method="get" action="/admin/readings/template" className="mt-4 flex flex-wrap items-end gap-2 text-sm">
