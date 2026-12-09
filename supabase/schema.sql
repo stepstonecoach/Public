@@ -232,7 +232,7 @@ create or replace function public.reading_reference(d date)
 returns text language sql stable security definer set search_path = public as $$
   select reference from public.daily_readings where reading_date = d;
 $$;
-grant execute on function public.reading_reference(date) to anon, authenticated;
+-- 지금은 화면에서 쓰지 않음 (본문·해설이 누구나 조회로 바뀜) — 외부 호출 막음 (아래 보안 정리 참고)
 
 
 -- ---------- 3. 담임목사 해설 ------------------------------------------
@@ -841,3 +841,11 @@ create policy "member-photos: 본인·관리자 삭제" on storage.objects
 -- update public.profiles set role = 'admin', status = 'approved'
 -- where email = '담임목사님이메일@example.com';
 -- =====================================================================
+
+-- ---------- 보안 정리 (Supabase Security Advisor) ------------------
+-- 트리거 전용 함수·쓰지 않는 함수는 API로 직접 부르지 못하게 (트리거는 그대로 동작)
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.protect_profile_columns() from public, anon, authenticated;
+revoke execute on function public.reading_reference(date) from public, anon, authenticated;
+-- 함수 검색 경로 고정
+alter function public.touch_updated_at() set search_path = '';
