@@ -20,8 +20,10 @@ export default function VideoSection({ id, title, videos }: { id: string; title:
   const pages = Math.max(1, Math.ceil(videos.length / PAGE_SIZE));
   const list = videos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   // 숫자 탭은 10개씩 묶어서
-  const start = Math.floor((page - 1) / 10) * 10 + 1;
-  const numbers = Array.from({ length: Math.min(10, pages - start + 1) }, (_, i) => start + i);
+  // 숫자 탭은 7개씩 묶어서 (1~7, 8~14 …)
+  const GROUP = 7;
+  const start = Math.floor((page - 1) / GROUP) * GROUP + 1;
+  const numbers = Array.from({ length: Math.min(GROUP, pages - start + 1) }, (_, i) => start + i);
 
   const play = (v: Video) => {
     setCurrent(v);
@@ -101,28 +103,52 @@ export default function VideoSection({ id, title, videos }: { id: string; title:
           </ul>
 
           {pages > 1 && (
-            <nav className="mt-3 flex flex-wrap items-center justify-center gap-1 text-sm" aria-label={`${title} 페이지`}>
-              {start > 1 && (
-                <button type="button" onClick={() => setPage(start - 1)} className="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100">
-                  ‹
+            <nav className="mt-3 flex items-center justify-center gap-0.5 text-sm" aria-label={`${title} 페이지`}>
+              {(
+                [
+                  ["«", 1, "처음"],
+                  ["‹", page - 1, "이전"],
+                ] as const
+              ).map(([label, to, name]) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setPage(to)}
+                  disabled={page === 1}
+                  aria-label={`${name} 페이지`}
+                  className="rounded-md px-1.5 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  {label}
                 </button>
-              )}
+              ))}
               {numbers.map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setPage(n)}
                   aria-current={n === page ? "page" : undefined}
-                  className={`min-w-8 rounded-md px-2.5 py-1.5 font-medium ${n === page ? "bg-brand-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+                  className={`min-w-7 rounded-md px-1.5 py-1 font-medium ${n === page ? "bg-brand-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
                 >
                   {n}
                 </button>
               ))}
-              {start + 10 <= pages && (
-                <button type="button" onClick={() => setPage(start + 10)} className="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100">
-                  ›
+              {(
+                [
+                  ["›", page + 1, "다음"],
+                  ["»", pages, "마지막"],
+                ] as const
+              ).map(([label, to, name]) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setPage(to)}
+                  disabled={page === pages}
+                  aria-label={`${name} 페이지`}
+                  className="rounded-md px-1.5 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                >
+                  {label}
                 </button>
-              )}
+              ))}
             </nav>
           )}
         </>
