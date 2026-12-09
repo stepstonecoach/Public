@@ -22,20 +22,20 @@ export default async function HomePage() {
       <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
-        <Container className="py-20 sm:py-28">
+        <Container className="py-8 sm:py-28">
           <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
-          <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">{church.description}</h1>
+          <h1 className="mt-2 text-[1.75rem] font-bold leading-tight sm:mt-3 sm:text-5xl">{church.description}</h1>
           {motto && (
-            <p className="mt-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-4 py-2 text-brand-50">
+            <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-3.5 py-1.5 text-brand-50 sm:mt-6 sm:px-4 sm:py-2">
               <span className="text-sm font-semibold text-accent-300">{motto.year} 표어</span>
-              <span className="text-lg font-medium">“{motto.text}”</span>
+              <span className="font-medium sm:text-lg">“{motto.text}”</span>
             </p>
           )}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-5 py-3 font-semibold text-brand-900 hover:bg-accent-300">
+          <div className="mt-4 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
+            <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
               예배 안내
             </Link>
-            <Link href="/location" className="rounded-lg border border-white/40 px-5 py-3 font-semibold hover:bg-white/10">
+            <Link href="/location" className="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10 sm:px-5 sm:py-3 sm:text-base">
               오시는 길
             </Link>
             <InstallAppButton variant="hero" />
@@ -44,8 +44,8 @@ export default async function HomePage() {
       </section>
 
       {/* 오늘의 묵상 */}
-      <Container className="mt-16">
-        <div className="mb-6 flex items-end justify-between">
+      <Container className="mt-8 sm:mt-16">
+        <div className="mb-4 flex items-end justify-between sm:mb-6">
           <h2 className="text-2xl font-bold text-gray-900">오늘의 묵상</h2>
           <OpenTodayWordButton className="text-sm font-medium text-brand-600 hover:text-brand-800">전체 보기 →</OpenTodayWordButton>
         </div>
