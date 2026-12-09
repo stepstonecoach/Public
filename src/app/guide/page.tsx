@@ -15,8 +15,10 @@ export const dynamic = "force-dynamic";
 export default async function GuidePage() {
   // 비밀번호·와이파이는 승인된 성도에게만
   let secrets: Record<string, string> | null = null;
+  let isAdmin = false;
   if (isSupabaseConfigured) {
     const { supabase, profile } = await getSession();
+    isAdmin = profile?.role === "admin" && profile.status === "approved";
     if (profile?.status === "approved" && profile.privacy_agreed_at) {
       const { data } = await supabase.from("guide_secrets").select("key, value");
       secrets = Object.fromEntries(((data ?? []) as { key: string; value: string }[]).map((r) => [r.key, r.value]));
@@ -121,6 +123,14 @@ export default async function GuidePage() {
               </tbody>
             </table>
           </div>
+          {/* 관리자에게만: 비밀번호·와이파이 고치기 (관리자 메뉴에는 없음) */}
+          {isAdmin && (
+            <p className="mt-3 text-right text-sm">
+              <Link href="/admin/guide" className="font-semibold text-brand-700 hover:underline">
+                비밀번호·와이파이 수정 →
+              </Link>
+            </p>
+          )}
           {!secrets && (
             <p className="mt-3 text-sm text-gray-500">
               비밀번호와 와이파이 정보는 승인된 성도가{" "}
