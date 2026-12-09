@@ -129,7 +129,7 @@ export default function SignupForm({
             <Input name="name" autoComplete="name" placeholder="예: 홍길동" defaultValue={complete?.name ?? ""} required />
           </Field>
           <Field label="교인번호 (선택)">
-            <Input name="member_no" placeholder="예: GC-2026-001" />
+            <Input name="member_no" placeholder="예: OOOOO" />
           </Field>
 
           <fieldset>
