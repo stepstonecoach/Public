@@ -23,13 +23,13 @@ export default async function HomePage() {
       <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
-        <Container className="py-8 sm:py-20 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
+        <Container className="py-8 sm:py-20 lg:grid lg:grid-cols-[auto_1fr] lg:items-center lg:gap-12">
           <div>
           <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
           <h1 className="mt-2 text-[1.75rem] font-bold leading-tight sm:mt-3 sm:text-5xl">{church.description}</h1>
           {motto &&
             (mottoImg ? (
-              // 표어 캘리그라피 (휴대폰: 제목 아래, PC: 오른쪽에 크게)
+              // 표어 캘리그라피 (휴대폰: 제목 아래, PC: 왼쪽에 크게)
               <figure className="mt-3 flex items-end gap-3 sm:mt-5 lg:hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={mottoImg.light} width={mottoImg.width} height={mottoImg.height} alt={`${motto.year} 표어 ${motto.text}`} className="h-auto w-44 drop-shadow sm:w-64" />
@@ -52,7 +52,7 @@ export default async function HomePage() {
           </div>
           </div>
           {motto && mottoImg && (
-            <figure className="hidden text-right lg:block">
+            <figure className="hidden lg:order-first lg:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={mottoImg.light} width={mottoImg.width} height={mottoImg.height} alt={`${motto.year} 표어 ${motto.text}`} className="h-auto w-[26rem] drop-shadow-lg xl:w-[30rem]" />
               <figcaption className="mt-1 text-sm font-semibold text-accent-300">{motto.year} 표어</figcaption>
