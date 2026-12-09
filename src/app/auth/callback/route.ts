@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     if (!error) {
       // 소셜로 처음 가입했으면 교적카드부터 작성
       const { data: p } = await supabase.from("profiles").select("privacy_agreed_at").eq("id", data.user.id).maybeSingle();
-      if (!p?.privacy_agreed_at) return NextResponse.redirect(`${origin}/signup`);
+      if (!p?.privacy_agreed_at && next !== "/reset-password") return NextResponse.redirect(`${origin}/signup`);
       return NextResponse.redirect(`${origin}${next}`);
     }
   }

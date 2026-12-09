@@ -151,3 +151,45 @@ export async function completeRegistry(_prev: ActionState, formData: FormData): 
   }
   redirect("/pending");
 }
+
+/**
+ * 비밀번호 찾기 — 재설정 메일 보내기
+ * 가입 여부를 알려 주지 않도록 결과는 항상 같은 문구
+ */
+export async function requestPasswordReset(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
+  const email = str(formData, "email");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "가입할 때 쓴 이메일을 확인해 주세요." };
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  });
+  if (error && /rate limit|seconds/i.test(error.message)) {
+    return { ok: false, message: "메일을 너무 자주 요청했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  if (error && /smtp|sending|not authorized/i.test(error.message)) {
+    return { ok: false, message: "지금은 메일을 보낼 수 없습니다. 교회 사무실에 문의해 주세요." };
+  }
+  return { ok: true, message: "가입된 이메일이면 비밀번호 재설정 메일을 보냈습니다. 메일함(스팸함 포함)을 확인해 주세요." };
+}
+
+/** 메일의 링크로 들어온 뒤 새 비밀번호 저장 */
+export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("passwordConfirm") ?? "");
+  if (password.length < 8) return { ok: false, message: "비밀번호는 8자 이상이어야 합니다." };
+  if (password !== confirm) return { ok: false, message: "비밀번호 확인이 일치하지 않습니다." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "재설정 링크가 만료되었습니다. 비밀번호 찾기를 다시 해 주세요." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const same = /different from the old|same/i.test(error.message);
+    return { ok: false, message: same ? "이전과 다른 비밀번호를 입력해 주세요." : `저장하지 못했습니다: ${error.message}` };
+  }
+  return { ok: true, message: "비밀번호를 바꿨습니다. 이제 새 비밀번호로 로그인할 수 있습니다." };
+}
