@@ -35,7 +35,7 @@ export async function savePlan(_prev: ActionState, formData: FormData): Promise<
 }
 
 /**
- * 한 달치 엑셀(날짜 | 요일 | 본문 범위 | 본문 제목 | 본문 내용 | 본문 해설) 일괄 입력
+ * 한 달치 본문 해설 엑셀(날짜 | 요일 | 본문 범위 | 본문 해설) — 해설만 반영
  * 빈 칸은 '그대로 둠' — 지우려면 날짜 화면에서 직접 지움
  */
 export async function importReadingsExcel(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -55,66 +55,45 @@ export async function importReadingsExcel(_prev: ActionState, formData: FormData
   const ws = wb.worksheets[0];
   if (!ws) return { ok: false, message: "시트가 비어 있습니다." };
 
-  // 제목 줄 찾기
-  const col = { date: 0, ref: 0, title: 0, text: 0, comment: 0 };
+  // 제목 줄 찾기 — 이 양식은 '본문 해설'만 반영 (날짜·본문 범위는 참고용)
+  const col = { date: 0, comment: 0 };
   let headerRow = 0;
   for (let r = 1; r <= Math.min(10, ws.rowCount) && !headerRow; r++) {
     ws.getRow(r).eachCell((cell, c) => {
       const t = cell.text.replace(/\s/g, "");
       if (t === "날짜") col.date = c;
-      else if (t.includes("본문범위")) col.ref = c;
-      else if (t.includes("본문제목")) col.title = c;
-      else if (t.includes("본문내용")) col.text = c;
       else if (t.includes("해설")) col.comment = c;
     });
-    if (col.date && (col.ref || col.text || col.comment)) headerRow = r;
+    if (col.date && col.comment) headerRow = r;
   }
-  if (!headerRow) return { ok: false, message: "'날짜', '본문 범위', '본문 내용', '본문 해설' 제목 줄을 찾지 못했습니다. 양식을 다시 받아 주세요." };
+  if (!headerRow) return { ok: false, message: "'날짜', '본문 해설' 제목 줄을 찾지 못했습니다. 양식을 다시 받아 주세요." };
 
-  const readings: Record<string, string>[] = [];
   const comments: { reading_date: string; body: string; author_id: string; updated_at: string }[] = [];
   const skipped: number[] = [];
   const now = new Date().toISOString();
-  const cellText = (row: ExcelJS.Row, c: number) => (c ? row.getCell(c).text.replace(/\r\n/g, "\n").trim() : "");
 
   for (let r = headerRow + 1; r <= ws.rowCount; r++) {
     const row = ws.getRow(r);
-    const ref = cellText(row, col.ref);
-    const title = cellText(row, col.title);
-    const text = cellText(row, col.text);
-    const comment = cellText(row, col.comment);
+    const comment = row.getCell(col.comment).text.replace(/\r\n/g, "\n").trim();
     const dateCell = row.getCell(col.date);
-    if (!dateCell.text.trim() && !ref && !title && !text && !comment) continue;
+    if (!comment) continue; // 빈 칸은 그대로 둠
     const raw = dateCell.value;
     const date = normalizeDate(raw instanceof Date || typeof raw === "number" ? raw : dateCell.text);
     if (!date || !isValidDate(date)) {
       skipped.push(r);
       continue;
     }
-    const rec: Record<string, string> = { reading_date: date, updated_at: now };
-    if (ref) rec.reference = normalizeReference(ref).slice(0, 100);
-    if (title) rec.title = title.slice(0, 200);
-    if (text) rec.scripture = text.slice(0, 20000);
-    if (Object.keys(rec).length > 2) readings.push(rec);
-    if (comment) comments.push({ reading_date: date, body: comment.slice(0, 20000), author_id: user.id, updated_at: now });
+    comments.push({ reading_date: date, body: comment.slice(0, 20000), author_id: user.id, updated_at: now });
   }
 
-  if (!readings.length && !comments.length) {
-    return { ok: false, message: `반영할 내용이 없습니다.${skipped.length ? ` 날짜를 읽지 못한 줄: ${skipped.join(", ")}번` : ""}` };
+  if (!comments.length) {
+    return { ok: false, message: `반영할 해설이 없습니다.${skipped.length ? ` 날짜를 읽지 못한 줄: ${skipped.join(", ")}번` : ""}` };
   }
-
-  // 본문: 한 줄마다 있는 칸만 바꿈 (빈 칸은 그대로)
-  for (const rec of readings) {
-    const { error } = await supabase.from("daily_readings").upsert(rec, { onConflict: "reading_date" });
-    if (error) return { ok: false, message: `${rec.reading_date} 저장 중 오류: ${error.message}` };
-  }
-  if (comments.length) {
-    const { error } = await supabase.from("commentaries").upsert(comments, { onConflict: "reading_date" });
-    if (error) return { ok: false, message: `해설 저장 중 오류: ${error.message}` };
-  }
+  const { error } = await supabase.from("commentaries").upsert(comments, { onConflict: "reading_date" });
+  if (error) return { ok: false, message: `해설 저장 중 오류: ${error.message}` };
 
   revalidatePath("/admin/readings");
-  const parts = [`본문 ${readings.length}일`, `해설 ${comments.length}일을 반영했습니다`];
+  const parts = [`해설 ${comments.length}일을 반영했습니다`];
   if (skipped.length) parts.push(`날짜를 읽지 못해 건너뛴 줄: ${skipped.join(", ")}번`);
   return { ok: skipped.length === 0, message: `${parts.join(", ")}.` };
 }
