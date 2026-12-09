@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { passwordResetEnabled } from "@/data/church";
 import { login } from "@/lib/actions/auth";
 import { Button, Field, Input, Notice } from "@/components/ui";
 
@@ -16,11 +17,13 @@ export default function LoginForm({ next }: { next: string }) {
       <Field label="비밀번호">
         <Input name="password" type="password" autoComplete="current-password" required />
       </Field>
-      <p className="-mt-2 text-right text-sm">
-        <Link href="/forgot-password" className="text-gray-500 hover:text-brand-700 hover:underline">
-          비밀번호를 잊으셨나요?
-        </Link>
-      </p>
+      {passwordResetEnabled && (
+        <p className="-mt-2 text-right text-sm">
+          <Link href="/forgot-password" className="text-gray-500 hover:text-brand-700 hover:underline">
+            비밀번호를 잊으셨나요?
+          </Link>
+        </p>
+      )}
       <Notice state={state} />
       <Button type="submit" disabled={pending} className="w-full py-3">
         {pending ? "로그인 중…" : "로그인"}

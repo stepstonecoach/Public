@@ -14,7 +14,7 @@
 - 그레이스 달력(calendar_events: 아무 날짜의 행사·모임 + 시간·장소·매주 반복 추가, sunday_duties): 누구나 조회(첫 화면 달력 + 아래 '앞으로 2주 일정'), 관리자만 수정 (/admin/calendar, '달력 일괄 업데이트': 기간의 매일을 엑셀로 내려받아 행사·모임과 주일 담당자를 한꺼번에 올림)
 - 설교·기도회 영상(videos): 유튜브 RSS에서 30분마다 자동 수집 (Supabase pg_cron → /api/videos/sync → ingest_videos, 토큰은 private.settings). 누구나 조회, 관리자만 수정
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
-- 비밀번호 찾기: /forgot-password → 재설정 메일(Supabase SMTP: Gmail 앱 비밀번호, 템플릿은 token_hash 링크 → /auth/callback?type=recovery&next=/reset-password) → /reset-password
+- 비밀번호 찾기: /forgot-password → 재설정 메일(Supabase SMTP: Gmail 앱 비밀번호, 템플릿은 token_hash 링크 → /auth/callback?type=recovery&next=/reset-password) → /reset-password. SMTP 설정 전까지 church.ts passwordResetEnabled=false 로 링크 숨김
 - 소셜 로그인(카카오·네이버·구글): Supabase에서 켠 공급자만 버튼 표시(lib/social.ts). 처음 들어온 소셜 회원은 privacy_agreed_at 이 비어 있어 /signup 에서 교적카드(completeRegistry)부터 작성
 - 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 그레이스 사진첩(photo_albums, 저장소 albums 공개 / albums-private 승인 성도만): 소식 탭, 최신순 12개씩, 새가족 사진(members_only)은 승인 성도만. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
