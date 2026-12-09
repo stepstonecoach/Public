@@ -7,6 +7,7 @@ import { isValidDate } from "@/lib/meditations";
 import type { ActionState } from "@/lib/types";
 import { parseRegistry } from "@/lib/registry";
 import { cleanCellName } from "@/lib/cells";
+import { normalizeReference } from "@/lib/readingOcr";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const orNull = (s: string) => (s === "" ? null : s);
@@ -77,7 +78,7 @@ export async function saveReading(_prev: ActionState, formData: FormData): Promi
 
   const { error } = await supabase.from("daily_readings").upsert({
     reading_date: date,
-    reference: str(formData, "reference"),
+    reference: normalizeReference(str(formData, "reference")),
     title: orNull(str(formData, "title")),
     scripture: orNull(String(formData.get("scripture") ?? "").replace(/\r\n/g, "\n").trim()),
     updated_at: new Date().toISOString(),
@@ -105,7 +106,7 @@ export async function importReadings(_prev: ActionState, formData: FormData): Pr
       if (!t) return;
       const m = t.match(/^(\d{4}-\d{2}-\d{2})\s*[\t,|]?\s*(.+)$/);
       if (!m || !isValidDate(m[1])) return bad.push(i + 1);
-      rows.push({ reading_date: m[1], reference: m[2].trim(), updated_at: now });
+      rows.push({ reading_date: m[1], reference: normalizeReference(m[2]), updated_at: now });
     });
 
   if (rows.length === 0) return { ok: false, message: "등록할 줄이 없습니다. 형식: 2026-12-07 시편 23:1-6" };
