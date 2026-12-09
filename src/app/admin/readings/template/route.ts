@@ -52,7 +52,12 @@ export async function GET(request: NextRequest) {
   // 칸마다 테두리 (행·열 구분)
   const line = { style: "thin" as const, color: { argb: "FF9CA3AF" } };
   ws.eachRow({ includeEmpty: false }, (row) => {
-    for (let c = 1; c <= 4; c++) row.getCell(c).border = { top: line, left: line, bottom: line, right: line };
+    for (let c = 1; c <= 4; c++) {
+      const cell = row.getCell(c);
+      cell.border = { top: line, left: line, bottom: line, right: line };
+      // 모든 칸 위쪽 맞춤 (해설 칸은 줄 바꿈 유지)
+      cell.alignment = { ...(cell.alignment ?? {}), vertical: "top", ...(c === 4 ? { wrapText: true } : {}) };
+    }
   });
 
   const guide = wb.addWorksheet("작성 안내");
