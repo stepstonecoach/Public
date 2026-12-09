@@ -49,6 +49,12 @@ export async function GET(request: NextRequest) {
   header.font = { bold: true, color: { argb: "FFFFFFFF" } };
   header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF237AA3" } };
 
+  // 칸마다 테두리 (행·열 구분)
+  const line = { style: "thin" as const, color: { argb: "FF9CA3AF" } };
+  ws.eachRow({ includeEmpty: false }, (row) => {
+    for (let c = 1; c <= 4; c++) row.getCell(c).border = { top: line, left: line, bottom: line, right: line };
+  });
+
   const guide = wb.addWorksheet("작성 안내");
   guide.getColumn(1).width = 100;
   [
