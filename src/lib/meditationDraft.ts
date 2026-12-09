@@ -40,7 +40,8 @@ export function loadDraft(id?: string): MeditationDraft | null {
 
 export function saveDraft(draft: MeditationDraft) {
   try {
-    const empty = !draft.content.trim() && !draft.prayer.trim() && !draft.passage.trim();
+    // 본문 범위만 자동으로 채워진 상태는 저장하지 않음 (쓴 글이 있을 때만)
+    const empty = !draft.content.trim() && !draft.prayer.trim();
     if (empty) window.localStorage.removeItem(keyFor(draft.id));
     else window.localStorage.setItem(keyFor(draft.id), JSON.stringify(draft));
   } catch {

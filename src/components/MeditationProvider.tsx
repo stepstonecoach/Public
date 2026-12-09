@@ -13,6 +13,8 @@ type OpenNewOptions = {
   onHideToday?: () => void;
   /** 창이 닫힐 때 (저장 후 닫힘 포함) */
   onClosed?: () => void;
+  /** 로그인하고 돌아왔을 때: 날짜와 상관없이 쓰던 글 이어서 */
+  resume?: boolean;
 };
 
 type Ctx = {
@@ -45,15 +47,20 @@ export default function MeditationProvider({ children }: { children: ReactNode }
   const openNew = useCallback((opts: OpenNewOptions = {}) => {
     setHideToday(() => opts.onHideToday ?? null);
     onClosedRef.current = opts.onClosed ?? null;
+    // 열려는 날짜(없으면 오늘)와 같은 날의 임시 저장 글만 이어서 씀 — 다른 날 것이면 새로 시작
     const saved = loadDraft();
+    const date = opts.resume && saved?.date ? saved.date : opts.date || todayKST();
+    const same = saved && !saved.id && saved.date === date;
     setInitial(
-      saved ?? {
-        date: opts.date ?? todayKST(),
-        passage: opts.passage ?? "",
-        content: "",
-        prayer: "",
-        isPublic: false,
-      },
+      same
+        ? { ...saved, passage: saved.passage || opts.passage || "" }
+        : {
+            date,
+            passage: opts.passage ?? "",
+            content: "",
+            prayer: "",
+            isPublic: false,
+          },
     );
     setOpen(true);
   }, []);
@@ -78,7 +85,7 @@ export default function MeditationProvider({ children }: { children: ReactNode }
     if (url.searchParams.get(REOPEN_PARAM) === "1") {
       url.searchParams.delete(REOPEN_PARAM);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      openNew();
+      openNew({ resume: true });
     }
   }, [openNew]);
 
