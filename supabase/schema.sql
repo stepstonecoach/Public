@@ -842,6 +842,21 @@ create policy "member-photos: 본인·관리자 삭제" on storage.objects
 -- where email = '담임목사님이메일@example.com';
 -- =====================================================================
 
+-- ---------- 4-9. 개역개정 본문 (대한성서공회 사용 허락, 관리자가 파일로 등록) ----------
+-- 사이트에는 날짜별 묵상 범위만(daily_readings.scripture) 보이고, 성경 전체는 관리자만 읽음
+create table if not exists public.bible_verses (
+  book      text not null,          -- 약어 (창, 출 … 계)
+  chapter   smallint not null,
+  verse     smallint not null,
+  verse_to  smallint,               -- 두 절이 합쳐진 경우("18-19")의 끝 절
+  text      text not null,
+  primary key (book, chapter, verse)
+);
+alter table public.bible_verses enable row level security;
+drop policy if exists "bible: 관리자만" on public.bible_verses;
+create policy "bible: 관리자만" on public.bible_verses
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ---------- 보안 정리 (Supabase Security Advisor) ------------------
 -- 트리거 전용 함수·쓰지 않는 함수는 API로 직접 부르지 못하게 (트리거는 그대로 동작)
 revoke execute on function public.handle_new_user() from public, anon, authenticated;

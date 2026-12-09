@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { daysInMonth, kstIso, shiftMonth, todayKST } from "@/lib/meditations";
 import ImportForm from "./ImportForm";
+import BibleFill from "./BibleFill";
+import { bibleStatus } from "@/lib/actions/bible";
 
 type Row = { reading_date: string; reference: string; scripture: string | null };
 
@@ -77,6 +79,7 @@ export default async function ReadingsPage({ searchParams }: { searchParams: Pro
         </table>
       </div>
 
+      <BibleFill status={await bibleStatus()} month={month} />
       <ImportForm month={month} />
     </Container>
   );
