@@ -171,7 +171,7 @@ export const navItems: NavItem[] = [
       { href: "/news?tab=bulletin", label: "주보" },
       { href: "/news?tab=album", label: "그레이스 사진첩" },
       { href: "/news/grace-s", label: "GRACE + S" },
-      { href: "/guide#offering", label: "온라인 헌금" },
+      { href: "/news/offering", label: "온라인 헌금" },
       { href: "/news/missions", label: "협력선교사" },
     ],
   },

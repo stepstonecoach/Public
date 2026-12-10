@@ -5,7 +5,6 @@ import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import WorshipTable from "@/components/WorshipTable";
 import { church } from "@/data/church";
-import CopyButton from "@/components/CopyButton";
 import { facilities, facilityRules, guideIntro, onlineEtiquette, worshipEtiquette, worshipIntro } from "@/data/guide";
 import { getSession } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -60,25 +59,6 @@ export default async function GuidePage() {
           <Rules title="예배 에티켓" items={worshipEtiquette.map((text) => ({ text }))} />
           <Rules title="온라인 예배 에티켓" items={onlineEtiquette.map((text) => ({ text }))} />
         </div>
-
-        {/* 온라인 헌금 */}
-        <section id="offering" className="scroll-mt-24 rounded-2xl border border-accent-300 bg-accent-100/40 p-5 lg:ml-[16rem]">
-          <h3 className="font-bold text-gray-900">온라인 헌금 안내</h3>
-          <p className="mt-1.5 text-sm leading-6 text-gray-700">{church.offering.intro}</p>
-          <p className="mt-3 text-sm leading-6 text-gray-700">
-            · {church.offering.note}
-            <br />
-            <span className="text-gray-500">{church.offering.example}</span>
-          </p>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-brand-900">
-            <span className="font-bold">온라인 헌금 계좌 :</span>
-            <span className="text-lg font-semibold">
-              {church.offering.bank} {church.offering.account}
-            </span>
-            <span className="text-sm text-gray-600">(예금주: {church.offering.holder})</span>
-            <CopyButton text={`${church.offering.bank} ${church.offering.account}`} label="계좌복사" />
-          </p>
-        </section>
 
         {/* 교회 시설 안내 */}
         <Section title={["그레이스교회", "교회 시설 안내"]}>
