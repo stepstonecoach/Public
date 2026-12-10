@@ -92,12 +92,12 @@ export default async function GuidePage() {
             ))}
           </ul>
           {/* 넓은 화면: 표 */}
-          <div className="hidden overflow-hidden rounded-xl border border-gray-100 md:block">
-            <table className="w-full text-left">
+          <div className={`hidden overflow-hidden rounded-xl border border-gray-100 md:block ${secrets ? "" : "mx-auto w-fit"}`}>
+            <table className={`text-left ${secrets ? "w-full" : "w-auto"}`}>
               <thead className="bg-brand-700 text-white">
                 <tr>
                   {(secrets ? ["이름", "위치", "용도", "비밀번호"] : ["이름", "위치", "용도"]).map((h) => (
-                    <th key={h} className="px-4 py-3 font-semibold">
+                    <th key={h} className={`py-3 font-semibold ${secrets ? "px-4" : "px-8"}`}>
                       {h}
                     </th>
                   ))}
@@ -106,9 +106,9 @@ export default async function GuidePage() {
               <tbody className="divide-y divide-gray-100">
                 {facilities.map((f) => (
                   <tr key={f.name} className="hover:bg-brand-50">
-                    <td className="px-4 py-3 font-medium text-gray-900">{f.name}</td>
-                    <td className="px-4 py-3 text-gray-700">{f.floor}</td>
-                    <td className="px-4 py-3 text-gray-700">{f.use}</td>
+                    <td className={`py-3 font-medium text-gray-900 ${secrets ? "px-4" : "px-8"}`}>{f.name}</td>
+                    <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.floor}</td>
+                    <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.use}</td>
                     {secrets && <td className="px-4 py-3 text-gray-700">{code(f.codeKey)}</td>}
                   </tr>
                 ))}

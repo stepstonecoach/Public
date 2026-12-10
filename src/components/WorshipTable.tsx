@@ -29,7 +29,6 @@ export default function WorshipTable() {
             <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
               {w.place}
               {w.broadcast && <span className="rounded bg-accent-100 px-1 text-accent-700">{w.broadcast}</span>}
-              {w.replay && <span className="rounded bg-brand-50 px-1 text-brand-700">다시보기</span>}
             </p>
           </li>
         ))}
@@ -39,7 +38,7 @@ export default function WorshipTable() {
         <table className="w-full text-left">
           <thead className="bg-brand-700 text-white">
             <tr>
-              {["예배", "요일", "시간", "송출 여부", "다시보기", "장소"].map((h) => (
+              {["예배", "요일", "시간", "송출 여부", "장소"].map((h) => (
                 <th key={h} className="px-4 py-3 font-semibold">
                   {h}
                 </th>
@@ -57,7 +56,6 @@ export default function WorshipTable() {
                 <td className="px-4 py-3.5 text-gray-700">{w.day}</td>
                 <td className="px-4 py-3.5 text-gray-700">{w.time}</td>
                 <td className="px-4 py-3.5 text-gray-700">{dash(w.broadcast)}</td>
-                <td className="px-4 py-3.5 text-gray-700">{dash(w.replay)}</td>
                 <td className="px-4 py-3.5 text-gray-700">{w.place}</td>
               </tr>
             ))}
