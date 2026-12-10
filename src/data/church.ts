@@ -115,7 +115,7 @@ export const church = {
     staff: [
       { name: "정재승", title: "담임목사", group: "담임교역자" },
       { name: "승현수", title: "강도사", group: "교역자" },
-      { name: "이승준", title: "목사", group: "협동목사" },
+      { name: "이승준", title: "협동목사", group: "협동목사" },
       { name: "장효현", title: "장로", group: "장로" },
     ] as readonly StaffMember[],
   },
