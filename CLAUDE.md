@@ -16,7 +16,7 @@
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
 - 비밀번호 찾기: /forgot-password → 재설정 메일(Supabase SMTP: Gmail 앱 비밀번호, 템플릿은 token_hash 링크 → /auth/callback?type=recovery&next=/reset-password) → /reset-password. SMTP 설정 전까지 church.ts passwordResetEnabled=false 로 링크 숨김
 - 소셜 로그인(카카오·네이버·구글): Supabase에서 켠 공급자만 버튼 표시(lib/social.ts). 처음 들어온 소셜 회원은 privacy_agreed_at 이 비어 있어 /signup 에서 교적카드(completeRegistry)부터 작성
-- 메인 메뉴 '교회 소식'(church.ts navItems children): 누르면 최신 주보(/news/bulletin/latest), 마우스를 올리면 공지사항·주보·사진첩·GRACE + S(/news/grace-s, 문구는 data/graceS.ts)·온라인 헌금(/guide#offering)·협력선교사(/news/missions: 소개는 data/missions.ts 누구나, 기도제목은 missions 테이블 승인 성도만)
+- 메인 메뉴 '교회 소식'(church.ts navItems children): 누르면 최신 주보(/news/bulletin/latest), 마우스를 올리면 공지사항·주보·사진첩·GRACE + S(/news/grace-s, 문구는 data/graceS.ts)·온라인 헌금(/guide#offering)·협력선교사(/news/missions: 소개 문구는 data/missions.ts, 누구나)
 - 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 그레이스 사진첩(photo_albums, 저장소 albums 공개 / albums-private 승인 성도만): 소식 탭, 최신순 12개씩, 새가족 사진(members_only)은 승인 성도만. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
 - 그레이스 가이드(/guide): 내용은 src/data/guide.ts(공개), 비밀번호·와이파이는 DB guide_secrets(승인 성도만 조회, 관리자 /admin/guide 에서 수정 — 관리자 메뉴에는 없고 /guide 에서 관리자에게만 보이는 '비밀번호·와이파이 수정' 링크로 이동). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
