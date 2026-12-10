@@ -13,8 +13,8 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader title="교회소개" description={`${church.fullName} · ${church.description}`} />
-      <Container className="mt-12 grid gap-12 lg:grid-cols-3">
-        <div className="space-y-14 lg:col-span-2">
+      <Container className="mt-12 grid max-w-4xl gap-12">
+        <div className="space-y-14">
           {/* 비전 소개 */}
           <section>
             <p className="text-sm font-semibold text-accent-700">{intro.verse.reference}</p>
