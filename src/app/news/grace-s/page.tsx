@@ -27,7 +27,7 @@ export default function GraceSPage() {
                 {g.meaning}
                 {g.focus && <span className="ml-1.5 text-sm font-semibold text-accent-300">{focusLabel}</span>}
               </p>
-              <p className={`text-sm font-semibold sm:text-right sm:text-lg ${g.focus ? "text-accent-300" : "text-brand-700"}`}>→ {g.ministry}</p>
+              <p className={`text-right text-sm font-semibold sm:text-lg ${g.focus ? "text-accent-300" : "text-brand-700"}`}>→ {g.ministry}</p>
             </li>
           ))}
           <li className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-2xl border border-gray-200 bg-white px-5 py-3 sm:grid-cols-[13rem_1fr_auto] sm:px-7">
@@ -35,7 +35,7 @@ export default function GraceSPage() {
               + {s.letter} <span className="font-normal opacity-60">—</span> {s.word}
             </p>
             <p className="text-gray-700 sm:text-lg">{s.meaning}</p>
-            <p className="text-sm text-gray-500 sm:text-right sm:text-base">→ {s.ministry}</p>
+            <p className="text-right text-sm text-gray-500 sm:text-base">→ {s.ministry}</p>
           </li>
         </ul>
       </Container>
