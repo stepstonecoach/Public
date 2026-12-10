@@ -158,7 +158,7 @@ export const navItems = [
   { href: "/about", label: "교회소개" },
   { href: "/sermons", label: "설교" },
   { href: "/meditation", label: "매일묵상" },
-  { href: "/news", label: "소식" },
+  { href: "/news", label: "교회 소식" },
   { href: "/guide", label: "그레이스 가이드" },
   { href: "/location", label: "오시는길" },
 ] as const;

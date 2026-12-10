@@ -7,7 +7,7 @@ import { formatShortDate } from "@/lib/format";
 import { ALBUM_PAGE_SIZE, getAlbums } from "@/lib/albums";
 import { BULLETIN_PAGE_SIZE, NEWS_PAGE_SIZE, bulletinFileUrl, getBulletins, getNotices } from "@/lib/news";
 
-export const metadata: Metadata = { title: "소식" };
+export const metadata: Metadata = { title: "교회 소식" };
 export const dynamic = "force-dynamic";
 
 type Search = { tab?: string; page?: string };
@@ -19,7 +19,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title="소식" description="교회 공지사항과 주보, 그레이스 사진첩을 전해 드립니다." />
+      <PageHeader title="교회 소식" description="교회 공지사항과 주보, 그레이스 사진첩을 전해 드립니다." />
       <Container className={`mt-8 ${tab === "notice" ? "max-w-3xl" : "max-w-5xl"}`}>
         <div className="flex gap-2 border-b border-gray-200">
           {[
