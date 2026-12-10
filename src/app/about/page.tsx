@@ -36,7 +36,7 @@ export default function AboutPage() {
             </div>
             {motto &&
               (mottoImages[motto.year] ? (
-                <figure className="mt-6 flex items-end gap-3">
+                <figure className="mt-8 flex items-end justify-center gap-3">
                   <figcaption className="mb-1 text-sm font-semibold text-accent-700">{motto.year} 표어</figcaption>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -48,7 +48,7 @@ export default function AboutPage() {
                   />
                 </figure>
               ) : (
-                <p className="mt-6 text-gray-700">
+                <p className="mt-6 text-center text-gray-700">
                   <span className="mr-2 text-sm font-semibold text-accent-700">{motto.year} 표어</span>
                   “{motto.text}”
                 </p>
@@ -57,8 +57,8 @@ export default function AboutPage() {
 
           {/* 연혁 */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900">걸어온 길</h2>
-            <ol className="mt-5 space-y-4 border-l-2 border-brand-100 pl-6">
+            <h2 className="text-center text-2xl font-bold text-gray-900">걸어온 길</h2>
+            <ol className="mx-auto mt-5 w-fit space-y-4 border-l-2 border-brand-100 pl-6">
               {intro.history.map((h) => (
                 <li key={h.date} className="relative">
                   <span className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full bg-brand-500 ring-4 ring-white" />
