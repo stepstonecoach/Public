@@ -25,7 +25,7 @@ export default async function HomePage() {
           <div className="sm:flex sm:items-center sm:justify-between sm:gap-8">
             {/* 교회 이름은 헤더에 있으므로 생략. 휴대폰은 오른쪽에 두고 글은 왼쪽 정렬, PC는 왼쪽 */}
             <div className="ml-auto w-fit text-left sm:ml-0">
-              <h1 className="text-[1.05rem] font-bold leading-[1.25] text-accent-300 sm:text-[1.6rem] sm:leading-tight">
+              <h1 className="text-[1.05rem] font-bold leading-[1.25] text-accent-300 sm:whitespace-nowrap sm:text-[1.6rem] sm:leading-tight">
                 <span className="sr-only">{church.fullName} — </span>
                 {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
                 {church.description.replace(/\s*(세상을)/, "\n$1").split("\n").map((line, i) => (
@@ -53,7 +53,7 @@ export default async function HomePage() {
             {motto &&
               (mottoImg ? (
                 // 표어 캘리그라피 — 휴대폰: 아래 가운데, PC: 오른쪽
-                <figure className="mt-2 flex shrink-0 items-end justify-center gap-3 sm:mt-0">
+                <figure className="mt-2 flex min-w-0 items-end justify-center gap-3 sm:mt-0">
                   <figcaption className="mb-1 text-xs font-semibold text-accent-300 sm:text-sm">{motto.year} 표어</figcaption>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -61,7 +61,7 @@ export default async function HomePage() {
                     width={mottoImg.width}
                     height={mottoImg.height}
                     alt={`${motto.year} 표어 ${motto.text}`}
-                    className="h-auto w-[15.6rem] drop-shadow sm:w-72 lg:w-[26rem]"
+                    className="h-auto w-[15.6rem] min-w-0 max-w-full drop-shadow sm:w-72 lg:w-[26rem]"
                   />
                 </figure>
               ) : (
