@@ -23,7 +23,7 @@ export default async function HomePage() {
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-4 sm:py-16">
           {/* 교회 이름은 헤더에 있으므로 생략. 순서: 비전 문구 → 표어 캘리그라피 → 예배 안내 → 버튼
-              휴대폰은 글 묶음을 오른쪽에 두고 글은 왼쪽 정렬, PC는 왼쪽 */}
+              휴대폰은 비전 문구만 오른쪽(글은 왼쪽 정렬), 예배 안내·버튼은 왼쪽. PC는 모두 왼쪽 */}
           <h1 className="ml-auto w-fit text-left text-[1.05rem] font-bold leading-[1.25] text-accent-300 sm:ml-0 sm:whitespace-nowrap sm:text-[1.6rem] sm:leading-tight">
             <span className="sr-only">{church.fullName} — </span>
             {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
@@ -55,7 +55,7 @@ export default async function HomePage() {
                 <span className="font-medium sm:text-lg">“{motto.text}”</span>
               </p>
             ))}
-          <div className="ml-auto mt-2 w-fit text-left sm:ml-0 sm:mt-4">
+          <div className="mt-2 text-left sm:mt-4">
             <div className="space-y-0.5 text-[0.8rem] leading-snug text-brand-50 sm:text-base">
               {church.heroInfo.map((line) => (
                 <p key={line}>{line}</p>
