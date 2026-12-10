@@ -23,8 +23,9 @@ export default async function HomePage() {
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-8 sm:py-16">
-          <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
-          <h1 className="mt-2 text-[1.4rem] font-bold leading-snug sm:mt-3 sm:text-5xl sm:leading-tight">
+          {/* 교회 이름은 헤더에 있으므로 생략. 비전 문구는 오른쪽에 두고 글은 왼쪽 정렬 */}
+          <h1 className="ml-auto w-fit text-left text-[1.4rem] font-bold leading-snug sm:text-5xl sm:leading-tight">
+            <span className="sr-only">{church.fullName} — </span>
             {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
             {church.description.replace(/\s*(세상을)/, "\n$1").split("\n").map((line, i) => (
               <span key={i}>
