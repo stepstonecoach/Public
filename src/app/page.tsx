@@ -5,7 +5,6 @@ import MeditationCard from "@/components/MeditationCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import NoticePopup from "@/components/NoticePopup";
-import InstallAppButton from "@/components/InstallAppButton";
 import { church, currentMotto, mottoImages } from "@/data/church";
 import { getVideos } from "@/lib/videos";
 
@@ -23,46 +22,54 @@ export default async function HomePage() {
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-4 sm:py-16">
-          {/* 교회 이름은 헤더에 있으므로 생략. 비전 문구(주황): 휴대폰은 오른쪽에 두고 글은 왼쪽 정렬, PC는 왼쪽 */}
-          <h1 className="ml-auto w-fit text-left text-[1.05rem] font-bold text-accent-300 sm:ml-0 leading-[1.25] sm:text-[1.6rem] sm:leading-tight">
-            <span className="sr-only">{church.fullName} — </span>
-            {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
-            {church.description.replace(/\s*(세상을)/, "\n$1").split("\n").map((line, i) => (
-              <span key={i}>
-                {i > 0 && <br className="sm:hidden" />}
-                {i > 0 && <span className="hidden sm:inline"> </span>}
-                {line}
-              </span>
-            ))}
-          </h1>
-          {motto &&
-            (mottoImg ? (
-              // 표어 캘리그라피 — 제목 아래 가운데
-              <figure className="-mt-1 flex items-end justify-center gap-3 sm:mt-6">
-                <figcaption className="mb-1 text-xs font-semibold text-accent-300 sm:text-sm">{motto.year} 표어</figcaption>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={mottoImg.light}
-                  width={mottoImg.width}
-                  height={mottoImg.height}
-                  alt={`${motto.year} 표어 ${motto.text}`}
-                  className="h-auto w-[15.6rem] drop-shadow sm:w-80 lg:w-[26rem]"
-                />
-              </figure>
-            ) : (
-              <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-3.5 py-1.5 text-brand-50 sm:mt-6 sm:px-4 sm:py-2">
-                <span className="text-sm font-semibold text-accent-300">{motto.year} 표어</span>
-                <span className="font-medium sm:text-lg">“{motto.text}”</span>
-              </p>
-            ))}
-          <div className="mt-2 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-            <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
-              예배 안내
-            </Link>
-            <Link href="/location" className="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10 sm:px-5 sm:py-3 sm:text-base">
-              오시는 길
-            </Link>
-            <InstallAppButton variant="hero" />
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-8">
+            {/* 교회 이름은 헤더에 있으므로 생략. 휴대폰은 오른쪽에 두고 글은 왼쪽 정렬, PC는 왼쪽 */}
+            <div className="ml-auto w-fit text-left sm:ml-0">
+              <h1 className="text-[1.05rem] font-bold leading-[1.25] text-accent-300 sm:text-[1.6rem] sm:leading-tight">
+                <span className="sr-only">{church.fullName} — </span>
+                {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
+                {church.description.replace(/\s*(세상을)/, "\n$1").split("\n").map((line, i) => (
+                  <span key={i}>
+                    {i > 0 && <br className="sm:hidden" />}
+                    {i > 0 && <span className="hidden sm:inline"> </span>}
+                    {line}
+                  </span>
+                ))}
+              </h1>
+              <div className="mt-1.5 space-y-0.5 text-[0.8rem] leading-snug text-brand-50 sm:mt-3 sm:text-base">
+                {church.heroInfo.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+                <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-3.5 py-1.5 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
+                  처음 오시는 분
+                </Link>
+                <Link href="/location" className="rounded-lg border border-white/40 px-3.5 py-1.5 text-sm font-semibold hover:bg-white/10 sm:px-5 sm:py-3 sm:text-base">
+                  오시는 길
+                </Link>
+              </div>
+            </div>
+            {motto &&
+              (mottoImg ? (
+                // 표어 캘리그라피 — 휴대폰: 아래 가운데, PC: 오른쪽
+                <figure className="mt-2 flex shrink-0 items-end justify-center gap-3 sm:mt-0">
+                  <figcaption className="mb-1 text-xs font-semibold text-accent-300 sm:text-sm">{motto.year} 표어</figcaption>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={mottoImg.light}
+                    width={mottoImg.width}
+                    height={mottoImg.height}
+                    alt={`${motto.year} 표어 ${motto.text}`}
+                    className="h-auto w-[15.6rem] drop-shadow sm:w-72 lg:w-[26rem]"
+                  />
+                </figure>
+              ) : (
+                <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-3.5 py-1.5 text-brand-50 sm:mt-0 sm:px-4 sm:py-2">
+                  <span className="text-sm font-semibold text-accent-300">{motto.year} 표어</span>
+                  <span className="font-medium sm:text-lg">“{motto.text}”</span>
+                </p>
+              ))}
           </div>
         </Container>
       </section>

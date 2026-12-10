@@ -55,6 +55,8 @@ export const church = {
   nameEn: "Grace Church",
   /** 교회를 한 줄로 설명하는 문장 */
   description: "하나님을 높이고 세상을 살리는 교회",
+  /** 홈 배너: 비전 문구 아래 안내 */
+  heroInfo: ["인천 주안에서 함께 예배드립니다.", "주일 1부 오전 9시, 3층 샬롬홀", "주일 2부 오전 11시, 2층 그레이스홀"],
   domain: "ingrace.kr",
   phone: "032-710-2738, 2739",
   fax: "070-7589-2738",
