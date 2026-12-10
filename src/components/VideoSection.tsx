@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { thumbnailUrl, watchUrl, type Video } from "@/lib/videoTitle";
 
 const PAGE_SIZE = 5;
@@ -16,6 +16,19 @@ export default function VideoSection({ id, title, videos }: { id: string; title:
   const [current, setCurrent] = useState<Video | null>(videos[0] ?? null);
   const [page, setPage] = useState(1);
   const playerRef = useRef<HTMLDivElement>(null);
+  // 유튜브에서 '다른 사이트 재생'을 막아 둔 영상은 플레이어 대신 유튜브로 가는 화면을 보여 줌
+  const [blocked, setBlocked] = useState<Record<string, boolean>>({});
+  const currentId = current?.video_id;
+  useEffect(() => {
+    if (!currentId || currentId in blocked) return;
+    let alive = true;
+    fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl(currentId))}`)
+      .then((r) => alive && (r.status === 401 || r.status === 403) && setBlocked((b) => ({ ...b, [currentId]: true })))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [currentId, blocked]);
 
   const pages = Math.max(1, Math.ceil(videos.length / PAGE_SIZE));
   const list = videos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -45,6 +58,21 @@ export default function VideoSection({ id, title, videos }: { id: string; title:
         <>
           <div ref={playerRef} className="scroll-mt-20 overflow-hidden rounded-2xl bg-black shadow-sm">
             <div className="relative aspect-video">
+              {blocked[current.video_id] ? (
+                <a
+                  href={watchUrl(current.video_id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group absolute inset-0 flex flex-col items-center justify-center gap-3 text-white"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={thumbnailUrl(current.video_id)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
+                  <span className="relative rounded-xl bg-accent-500 px-5 py-2.5 font-bold text-brand-900 shadow group-hover:bg-accent-300">
+                    ▶ 유튜브에서 보기
+                  </span>
+                  <span className="relative px-4 text-center text-xs text-white/90 drop-shadow">이 영상은 유튜브에서만 재생됩니다.</span>
+                </a>
+              ) : (
               <iframe
                 key={current.video_id}
                 src={`https://www.youtube-nocookie.com/embed/${current.video_id}?rel=0&playsinline=1`}
@@ -54,6 +82,7 @@ export default function VideoSection({ id, title, videos }: { id: string; title:
                 allowFullScreen
                 className="absolute inset-0 h-full w-full"
               />
+              )}
             </div>
           </div>
           <div className="mt-3">
