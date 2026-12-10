@@ -46,7 +46,7 @@ export default async function HomePage() {
                   width={mottoImg.width}
                   height={mottoImg.height}
                   alt={`${motto.year} 표어 ${motto.text}`}
-                  className="h-auto w-52 drop-shadow sm:w-80 lg:w-[26rem]"
+                  className="h-auto w-[15.6rem] drop-shadow sm:w-80 lg:w-[26rem]"
                 />
               </figure>
             ) : (
