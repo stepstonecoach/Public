@@ -15,10 +15,15 @@ type AuthInfo = { loggedIn: boolean; isAdmin: boolean; isLeader: boolean };
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // 휴대폰 메뉴: 하위 메뉴 펼침 (교회 소식 등)
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [auth, setAuth] = useState<AuthInfo>({ loggedIn: false, isAdmin: false, isLeader: false });
 
   // 페이지 이동 시 모바일 메뉴 닫기
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setExpanded(null);
+  }, [pathname]);
 
   // 로그인 상태 / 관리자 여부
   useEffect(() => {
@@ -141,15 +146,38 @@ export default function Header() {
           <ul className="py-1">
             {navItems.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={`block rounded-md px-3 py-1.5 text-base ${
-                    itemActive(item) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-                {item.children && (
+                <div className="flex items-center gap-1">
+                  <Link
+                    href={item.href}
+                    className={`block flex-1 rounded-md px-3 py-1.5 text-base ${
+                      itemActive(item) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                  {item.children && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((v) => (v === item.href ? null : item.href))}
+                      aria-expanded={expanded === item.href}
+                      aria-label={`${item.label} 하위 메뉴 ${expanded === item.href ? "닫기" : "펼치기"}`}
+                      className="rounded-md p-2 text-gray-500 hover:bg-gray-50"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className={`transition-transform ${expanded === item.href ? "rotate-180" : ""}`}
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+                {item.children && expanded === item.href && (
                   <ul className="mb-1 ml-3 grid grid-cols-2 gap-x-2 border-l border-gray-100 pl-2">
                     {item.children.map((c) => (
                       <li key={c.href}>
