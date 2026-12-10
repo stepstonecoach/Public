@@ -125,7 +125,7 @@ export const church = {
     { name: "주일 2부 예배", day: "주일", time: "오전 11:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
     { name: "주일학교 예배", day: "주일", time: "오전 11:00", place: "비젼홀 (3층)" },
     { name: "수요성경공부", day: "수요일", time: "저녁 8:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
-    { name: "저녁기도회", day: "화·목·금", time: "저녁 8:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드" },
+    { name: "저녁기도회", day: "화·목·금", time: "저녁 8:00", place: "그레이스홀 (2층)", broadcast: "YouTube 송출", replay: "설교 업로드", note: "(2027년부터 새벽기도로 전환됩니다)" },
     { name: "중보기도회 (인천)", day: "수요일", time: "오전 10:30", place: "샬롬홀 (3층)" },
     { name: "중보기도회 (서울)", day: "목요일", time: "오전 11:00", place: "더함교회 (압구정)" },
   ] as readonly WorshipService[],

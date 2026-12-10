@@ -20,6 +20,7 @@ export default function WorshipTable() {
               <span className="font-semibold text-brand-800">
                 {w.name}
                 {upcoming(w.startsOn)}
+                {w.note && <span className="block text-xs font-normal text-gray-500">{w.note}</span>}
               </span>
               <span className="text-sm text-gray-700">
                 {w.day} {w.time}
@@ -51,6 +52,7 @@ export default function WorshipTable() {
                 <td className="px-4 py-3.5 font-medium text-gray-900">
                   {w.name}
                   {upcoming(w.startsOn)}
+                  {w.note && <span className="block text-xs font-normal text-gray-500">{w.note}</span>}
                 </td>
                 <td className="px-4 py-3.5 text-gray-700">{w.day}</td>
                 <td className="px-4 py-3.5 text-gray-700">{w.time}</td>
