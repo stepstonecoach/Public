@@ -37,6 +37,7 @@ export default function AboutPage() {
             {motto &&
               (mottoImages[motto.year] ? (
                 <figure className="mt-6 flex items-end gap-3">
+                  <figcaption className="mb-1 text-sm font-semibold text-accent-700">{motto.year} 표어</figcaption>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={mottoImages[motto.year].dark}
@@ -45,7 +46,6 @@ export default function AboutPage() {
                     alt={`${motto.year} 표어 ${motto.text}`}
                     className="h-auto w-56 sm:w-72"
                   />
-                  <figcaption className="mb-1 text-sm font-semibold text-accent-700">{motto.year} 표어</figcaption>
                 </figure>
               ) : (
                 <p className="mt-6 text-gray-700">
