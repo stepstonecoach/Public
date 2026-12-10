@@ -1,9 +1,10 @@
-/** GRACE + S — 교회 소식 > GRACE + S 페이지 내용 (문구는 여기서 고치면 됨) */
+/** GRACE MINISTRY + S — 교회 소식 > GRACE + S 페이지 내용 (2026.12.6 주일설교) */
 export const graceS = [
-  { letter: "G", title: "예배", desc: "하나님을 높이는 예배가 교회의 중심이 되어 모든 삶을 예배로 드립니다." },
-  { letter: "R", title: "교제", desc: "셀처치 안에서 서로 돌보고 사랑하며 그리스도 안의 한 가족을 이룹니다." },
-  { letter: "A", title: "봉사", desc: "받은 은사로 교회와 이웃을 섬기며 그리스도의 몸을 세웁니다." },
-  { letter: "C", title: "전도와 선교", desc: "복음을 전하고 협력선교사와 함께 세상을 살리는 일에 동참합니다." },
-  { letter: "E", title: "교육", desc: "말씀으로 다음 세대와 성도를 가르치고 제자로 세웁니다." },
-  { letter: "S", title: "행정", desc: "모든 사역이 질서 있고 투명하게 이루어지도록 뒷받침합니다." },
+  { letter: "G", word: "Glorify", meaning: "하나님을 높이다", ministry: "예배사역" },
+  { letter: "R", word: "Relate", meaning: "그리스도 안에서 하나 되다", ministry: "소그룹사역" },
+  { letter: "A", word: "Act", meaning: "사랑으로 섬기다", ministry: "섬김·구제사역" },
+  { letter: "C", word: "Connect", meaning: "복음으로 생명을 살리다", ministry: "전도·선교사역" },
+  { letter: "E", word: "Equip", meaning: "제자를 세우다", ministry: "양육·교육사역" },
 ] as const;
+
+export const graceSupport = { letter: "S", word: "Support", meaning: "사역을 가능하게 하다", ministry: "행정·재정·시설·미디어 등" };
