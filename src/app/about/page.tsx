@@ -15,10 +15,11 @@ export default function AboutPage() {
       <PageHeader title="교회소개" description={`${church.fullName} · ${church.description}`} />
       <Container className="mt-12 grid gap-12 lg:grid-cols-3">
         <div className="space-y-14 lg:col-span-2">
-          {/* 말씀 */}
+          {/* 비전 소개 */}
           <section>
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">비전 소개</h2>
             <p className="text-sm font-semibold text-accent-700">{intro.verse.reference}</p>
-            <h2 className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">{intro.verse.title}</h2>
+            <h3 className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">{intro.verse.title}</h3>
             <div className="mt-5 space-y-3 border-l-4 border-brand-400 pl-5 leading-8 text-gray-700">
               {intro.verse.lines.map((l) => (
                 <p key={l}>{l}</p>
@@ -26,7 +27,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          {/* 소개 + 3대 이념 */}
+          {/* 소개 */}
           <section>
             <h2 className="text-2xl font-bold text-gray-900">그레이스교회는</h2>
             <div className="mt-4 space-y-4 leading-8 text-gray-700">
