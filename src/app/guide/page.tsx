@@ -80,14 +80,15 @@ export default async function GuidePage() {
           {/* 휴대폰: 카드 */}
           <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 md:hidden">
             {facilities.map((f) => (
-              <li key={f.name} className="px-3.5 py-2">
-                <p className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-brand-800">
-                    {f.name} <span className="text-xs font-normal text-gray-500">{f.floor}</span>
-                  </span>
-                  {secrets && f.codeKey && <span className="text-sm text-gray-800">{code(f.codeKey)}</span>}
-                </p>
-                <p className="text-xs text-gray-500">{f.use}</p>
+              // 한 줄: 왼쪽 이름·층, 오른쪽 용도 (승인 성도는 비밀번호도)
+              <li key={f.name} className="flex items-center justify-between gap-3 px-3.5 py-1.5">
+                <span className="shrink-0 font-semibold text-brand-800">
+                  {f.name} <span className="text-xs font-normal text-gray-500">{f.floor}</span>
+                </span>
+                <span className="min-w-0 text-right text-xs leading-snug text-gray-500">
+                  {f.use}
+                  {secrets && f.codeKey && <span className="block text-sm text-gray-800">{code(f.codeKey)}</span>}
+                </span>
               </li>
             ))}
           </ul>
