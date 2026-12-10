@@ -24,7 +24,16 @@ export default async function HomePage() {
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-8 sm:py-16">
           <p className="text-sm font-medium tracking-wide text-accent-300">{church.fullName}</p>
-          <h1 className="mt-2 text-[1.75rem] font-bold leading-tight sm:mt-3 sm:text-5xl">{church.description}</h1>
+          <h1 className="mt-2 text-[1.4rem] font-bold leading-snug sm:mt-3 sm:text-5xl sm:leading-tight">
+            {/* 휴대폰: "하나님을 높이고 / 세상을 살리는 교회" 두 줄 */}
+            {church.description.replace(/\s*(세상을)/, "\n$1").split("\n").map((line, i) => (
+              <span key={i}>
+                {i > 0 && <br className="sm:hidden" />}
+                {i > 0 && <span className="hidden sm:inline"> </span>}
+                {line}
+              </span>
+            ))}
+          </h1>
           {motto &&
             (mottoImg ? (
               // 표어 캘리그라피 — 제목 아래 가운데
