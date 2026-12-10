@@ -68,9 +68,9 @@ export default async function GuidePage() {
             <p className="font-bold text-gray-900">교회 내 와이파이</p>
             <dl className="mt-2 grid grid-cols-[3rem_1fr] gap-y-1 text-gray-700">
               <dt className="font-semibold">ID</dt>
-              <dd>{secrets.wifi_id || "-"}</dd>
+              <dd className="font-bold text-accent-700">{secrets.wifi_id || "-"}</dd>
               <dt className="font-semibold">PW</dt>
-              <dd>{secrets.wifi_pw || "-"}</dd>
+              <dd className="font-bold text-accent-700">{secrets.wifi_pw || "-"}</dd>
             </dl>
           </div>
           )}
@@ -87,7 +87,7 @@ export default async function GuidePage() {
                 </span>
                 <span className="min-w-0 text-right text-xs leading-snug text-gray-500">
                   {f.use}
-                  {secrets && f.codeKey && <span className="block text-sm text-gray-800">{code(f.codeKey)}</span>}
+                  {secrets && f.codeKey && <span className="block text-sm font-bold text-accent-700">{code(f.codeKey)}</span>}
                 </span>
               </li>
             ))}
@@ -110,7 +110,7 @@ export default async function GuidePage() {
                     <td className={`py-3 font-medium text-gray-900 ${secrets ? "px-4" : "px-8"}`}>{f.name}</td>
                     <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.floor}</td>
                     <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.use}</td>
-                    {secrets && <td className="px-4 py-3 text-gray-700">{code(f.codeKey)}</td>}
+                    {secrets && <td className="px-4 py-3 font-bold text-accent-700">{code(f.codeKey)}</td>}
                   </tr>
                 ))}
               </tbody>
