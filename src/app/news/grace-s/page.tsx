@@ -35,7 +35,7 @@ export default function GraceSPage() {
               + {s.letter} <span className="font-normal opacity-60">—</span> {s.word}
             </p>
             <p className="text-gray-700 sm:text-lg">{s.meaning}</p>
-            <p className="text-right text-sm text-gray-500 sm:text-base">→ {s.ministry}</p>
+            <p className="text-right text-sm font-semibold text-brand-700 sm:text-lg">→ {s.ministry}</p>
           </li>
         </ul>
       </Container>
