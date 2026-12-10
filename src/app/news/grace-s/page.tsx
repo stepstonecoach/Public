@@ -10,13 +10,13 @@ export default function GraceSPage() {
   const s = graceSupport;
   return (
     <>
-      <PageHeader title="GRACE MINISTRY + S" description="하나님을 높이고 세상을 살리는 교회" />
-      <Container className="mt-8 max-w-4xl sm:mt-12">
-        <ul className="space-y-2.5">
+      <PageHeader compact title="GRACE MINISTRY + S" description="하나님을 높이고 세상을 살리는 교회" />
+      <Container className="mt-5 max-w-4xl sm:mt-8">
+        <ul className="space-y-2">
           {graceS.map((g) => (
             <li
               key={g.letter}
-              className={`grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-2xl px-5 py-4 sm:grid-cols-[13rem_1fr_auto] sm:px-7 ${
+              className={`grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-2xl px-5 py-3 sm:grid-cols-[13rem_1fr_auto] sm:px-7 ${
                 g.focus ? "bg-brand-800 text-white" : "border border-gray-200 bg-white"
               }`}
             >
@@ -30,7 +30,7 @@ export default function GraceSPage() {
               <p className={`text-sm font-semibold sm:text-right sm:text-lg ${g.focus ? "text-accent-300" : "text-brand-700"}`}>→ {g.ministry}</p>
             </li>
           ))}
-          <li className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-2xl border border-gray-200 bg-white px-5 py-4 sm:grid-cols-[13rem_1fr_auto] sm:px-7">
+          <li className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 rounded-2xl border border-gray-200 bg-white px-5 py-3 sm:grid-cols-[13rem_1fr_auto] sm:px-7">
             <p className="row-span-2 text-xl font-bold text-accent-700 sm:row-span-1 sm:text-2xl">
               + {s.letter} <span className="font-normal opacity-60">—</span> {s.word}
             </p>
