@@ -6,7 +6,7 @@
 - 배포: GitHub `main` push → Vercel 자동 배포
 
 ## 권한 모델
-- 비로그인: 홈, 교회소개, 오시는길, 설교, 그레이스 가이드(예배 안내·온라인 헌금 포함, /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
+- 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 그레이스 가이드(예배 안내·온라인 헌금 포함, /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report 주간 셀보고서 작성 (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)

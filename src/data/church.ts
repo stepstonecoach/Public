@@ -65,6 +65,12 @@ export const church = {
   address: "인천광역시 미추홀구 주승로96번길 7",
   addressDetail: "주안한신휴상가 2층, 3층",
   addressJibun: "주안동 1609",
+  /** 오시는 길·처음 오시는 분에 보이는 주소 한 줄과 방문 문의 전화 */
+  addressFull: "인천광역시 미추홀구 주승로96번길 7, 주안한신휴상가 2·3층",
+  visitPhone: "032-710-2738",
+  /** 처음 오시는 분 안내 */
+  welcome:
+    "주일 오전 11시, 어른들은 2층 그레이스홀에서, 어린이들은 3층 주일학교 예배실에서 예배드립니다. 아기와 함께 오신 분은 2층 자모실을 이용하실 수 있습니다. 처음 오시면 2층 안내데스크에 편하게 말씀해 주세요.",
   youtubeUrl: "https://www.youtube.com/channel/UCgIzsXTpKWrWXA-N1adJe4Q",
   /** 유튜브 채널 ID (공개 정보) — 환경변수 YOUTUBE_CHANNEL_ID 가 없으면 이 값을 사용 */
   youtubeChannelId: "UCgIzsXTpKWrWXA-N1adJe4Q",

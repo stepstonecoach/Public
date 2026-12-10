@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import { church } from "@/data/church";
+import VisitActions from "@/components/VisitActions";
 
 export const metadata: Metadata = { title: "오시는길" };
 
@@ -12,7 +13,7 @@ export default function LocationPage() {
 
   return (
     <>
-      <PageHeader title="오시는길" description={`${church.address} ${church.addressDetail}`} />
+      <PageHeader title="오시는길" description={church.addressFull} />
       <Container className="mt-12 grid gap-10 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-gray-100 bg-gray-100">
@@ -24,25 +25,22 @@ export default function LocationPage() {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <MapLink href={`https://map.naver.com/p/search/${q}`} label="네이버 지도" />
-            <MapLink href={`https://map.kakao.com/?q=${q}`} label="카카오맵" />
+          <div className="mt-4">
+            <VisitActions />
           </div>
         </div>
 
         <div className="space-y-8 lg:col-span-2">
           <InfoBlock title="주소">
-            <p>{church.address}</p>
-            <p className="text-gray-500">
-              {church.addressDetail} (우){church.postalCode}
+            <p>{church.addressFull}</p>
+            <p className="text-sm text-gray-500">
+              (우){church.postalCode} · 지번 {church.addressJibun}
             </p>
-            <p className="text-gray-500">지번 | {church.addressJibun}</p>
-            <p className="mt-2">전화 {church.phone}</p>
-            <p>팩스 {church.fax}</p>
+          </InfoBlock>
+          <InfoBlock title="방문 문의">
             <p>
-              메일{" "}
-              <a href={`mailto:${church.email}`} className="text-brand-700 hover:underline">
-                {church.email}
+              <a href={`tel:${church.visitPhone.replace(/-/g, "")}`} className="hover:underline">
+                {church.visitPhone}
               </a>
             </p>
           </InfoBlock>
@@ -88,18 +86,5 @@ function InfoBlock({ title, children }: { title: string; children: ReactNode }) 
       <h2 className="mb-2 text-sm font-bold tracking-wide text-brand-700">{title}</h2>
       <div className="space-y-1 text-gray-700">{children}</div>
     </section>
-  );
-}
-
-function MapLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-brand-300 hover:text-brand-700"
-    >
-      {label}에서 보기
-    </a>
   );
 }

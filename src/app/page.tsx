@@ -42,7 +42,7 @@ export default async function HomePage() {
                 ))}
               </div>
               <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
-                <Link href="/guide#worship" className="rounded-lg bg-accent-500 px-3.5 py-1.5 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
+                <Link href="/welcome" className="rounded-lg bg-accent-500 px-3.5 py-1.5 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
                   처음 오시는 분
                 </Link>
                 <Link href="/location" className="rounded-lg border border-white/40 px-3.5 py-1.5 text-sm font-semibold hover:bg-white/10 sm:px-5 sm:py-3 sm:text-base">
