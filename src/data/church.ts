@@ -110,7 +110,6 @@ export const church = {
       /** 인사말 — 비워 두면 표시하지 않음 */
       message: "",
     },
-    vision: ["바른신학", "바른교회", "바른생활"],
     staff: [
       { name: "정재승", title: "담임목사", group: "담임교역자" },
       { name: "승현수", title: "강도사", group: "교역자" },

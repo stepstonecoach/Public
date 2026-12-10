@@ -34,13 +34,6 @@ export default function AboutPage() {
                 <p key={p}>{p}</p>
               ))}
             </div>
-            <ul className="mt-6 grid grid-cols-3 gap-3">
-              {intro.vision.map((v) => (
-                <li key={v} className="rounded-xl bg-brand-50 px-3 py-4 text-center font-bold text-brand-800">
-                  {v}
-                </li>
-              ))}
-            </ul>
             {motto &&
               (mottoImages[motto.year] ? (
                 <figure className="mt-6 flex items-end gap-3">
