@@ -17,9 +17,8 @@ export default function AboutPage() {
         <div className="space-y-14 lg:col-span-2">
           {/* 비전 소개 */}
           <section>
-            <h2 className="mb-4 text-2xl font-bold text-gray-900">비전 소개</h2>
             <p className="text-sm font-semibold text-accent-700">{intro.verse.reference}</p>
-            <h3 className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">{intro.verse.title}</h3>
+            <h2 className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">{intro.verse.title}</h2>
             <div className="mt-5 space-y-3 border-l-4 border-brand-400 pl-5 leading-8 text-gray-700">
               {intro.verse.lines.map((l) => (
                 <p key={l}>{l}</p>
