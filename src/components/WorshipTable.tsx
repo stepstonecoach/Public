@@ -34,12 +34,12 @@ export default function WorshipTable() {
         ))}
       </ul>
 
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 md:block">
-        <table className="w-full text-left">
+      <div className="mx-auto hidden w-fit overflow-hidden rounded-xl border border-gray-100 md:block">
+        <table className="w-auto text-left">
           <thead className="bg-brand-700 text-white">
             <tr>
               {["예배", "요일", "시간", "송출 여부", "장소"].map((h) => (
-                <th key={h} className="px-4 py-3 font-semibold">
+                <th key={h} className="px-6 py-3 font-semibold">
                   {h}
                 </th>
               ))}
@@ -48,15 +48,15 @@ export default function WorshipTable() {
           <tbody className="divide-y divide-gray-100">
             {church.worship.map((w) => (
               <tr key={w.name} className="hover:bg-brand-50">
-                <td className="px-4 py-3.5 font-medium text-gray-900">
+                <td className="px-6 py-3.5 font-medium text-gray-900">
                   {w.name}
                   {upcoming(w.startsOn)}
                   {w.note && <span className="block text-xs font-normal text-gray-500">{w.note}</span>}
                 </td>
-                <td className="px-4 py-3.5 text-gray-700">{w.day}</td>
-                <td className="px-4 py-3.5 text-gray-700">{w.time}</td>
-                <td className="px-4 py-3.5 text-gray-700">{dash(w.broadcast)}</td>
-                <td className="px-4 py-3.5 text-gray-700">{w.place}</td>
+                <td className="px-6 py-3.5 text-gray-700">{w.day}</td>
+                <td className="px-6 py-3.5 text-gray-700">{w.time}</td>
+                <td className="px-6 py-3.5 text-gray-700">{dash(w.broadcast)}</td>
+                <td className="px-6 py-3.5 text-gray-700">{w.place}</td>
               </tr>
             ))}
           </tbody>
