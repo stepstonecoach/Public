@@ -68,8 +68,8 @@ export default async function HomePage() {
       </section>
 
       {/* 오늘의 묵상 */}
-      <Container className="mt-8 sm:mt-16">
-        <div className="mb-4 flex items-end justify-between sm:mb-6">
+      <Container className="mt-5 sm:mt-16">
+        <div className="mb-3 flex items-end justify-between sm:mb-6">
           <h2 className="text-2xl font-bold text-gray-900">오늘의 묵상</h2>
           <Link href="/word" className="text-sm font-medium text-brand-600 hover:text-brand-800">전체 보기 →</Link>
         </div>
@@ -77,10 +77,10 @@ export default async function HomePage() {
       </Container>
 
       {/* 최근 설교 · 기도회 */}
-      <Container className="mt-16">
+      <Container className="mt-10 sm:mt-16">
         <SectionTitle title="최근 설교" href="/sermons" />
         {sermon || prayer ? (
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
             {sermon && <SermonCard video={sermon} label="주일 설교" href="/sermons#sermon" />}
             {prayer && <SermonCard video={prayer} label="기도회" href="/sermons#prayer" />}
           </div>
@@ -90,8 +90,8 @@ export default async function HomePage() {
       </Container>
 
       {/* 그레이스 달력 */}
-      <Container className="mt-16">
-        <h2 className="mb-6 text-2xl font-bold text-gray-900">그레이스 달력</h2>
+      <Container className="mt-10 sm:mt-16">
+        <h2 className="mb-3 text-2xl font-bold text-gray-900 sm:mb-6">그레이스 달력</h2>
         <GraceCalendar />
       </Container>
     </>
@@ -100,7 +100,7 @@ export default async function HomePage() {
 
 function SectionTitle({ title, href }: { title: string; href: string }) {
   return (
-    <div className="mb-6 flex items-end justify-between">
+    <div className="mb-3 flex items-end justify-between sm:mb-6">
       <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
       <Link href={href} className="text-sm font-medium text-brand-600 hover:text-brand-800">
         전체 보기 →

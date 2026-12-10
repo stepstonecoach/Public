@@ -4,7 +4,7 @@ import InstallAppButton from "./InstallAppButton";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 bg-brand-900 text-brand-100">
+    <footer className="mt-12 sm:mt-20 bg-brand-900 text-brand-100">
       <Container className="grid gap-6 py-10 text-sm sm:grid-cols-2">
         <div>
           <p className="text-base font-semibold text-white">{church.fullName}</p>
