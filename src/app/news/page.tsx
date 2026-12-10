@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import NewsPager from "@/components/NewsPager";
 import PageHeader from "@/components/PageHeader";
+import NewsTabs from "@/components/NewsTabs";
 import { formatShortDate } from "@/lib/format";
 import { ALBUM_PAGE_SIZE, getAlbums } from "@/lib/albums";
 import { BULLETIN_PAGE_SIZE, NEWS_PAGE_SIZE, bulletinFileUrl, getBulletins, getNotices } from "@/lib/news";
@@ -21,21 +22,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader title="교회 소식" description="교회 공지사항과 주보, 그레이스 사진첩을 전해 드립니다." />
       <Container className={`mt-8 ${tab === "notice" ? "max-w-3xl" : "max-w-5xl"}`}>
-        <div className="flex gap-2 border-b border-gray-200">
-          {[
-            ["notice", "공지사항"],
-            ["bulletin", "주보"],
-            ["album", "그레이스 사진첩"],
-          ].map(([v, label]) => (
-            <Link
-              key={v}
-              href={`/news?tab=${v}`}
-              className={`-mb-px border-b-2 px-4 py-2.5 font-semibold ${tab === v ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500 hover:text-gray-800"}`}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
+        <NewsTabs active={tab} />
         {tab === "notice" ? <NoticeList page={page} /> : tab === "bulletin" ? <BulletinList page={page} /> : <AlbumList page={page} />}
       </Container>
     </>
