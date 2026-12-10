@@ -43,6 +43,7 @@ export default function Header() {
   }, [pathname]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const itemActive = (item: (typeof navItems)[number]) => isActive(item.base ?? item.href);
   const linkCls = (href: string) =>
     `whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3 ${
       isActive(href) ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50 hover:text-brand-700"
@@ -82,11 +83,31 @@ export default function Header() {
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="주 메뉴">
-          {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className={linkCls(item.href)}>
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item.children ? (
+              // 마우스를 올리면 하위 메뉴, 누르면 대표 페이지
+              <div key={item.href} className="group relative">
+                <Link href={item.href} className={linkCls(item.base ?? item.href)} aria-haspopup="true">
+                  {item.label}
+                </Link>
+                <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <ul className="min-w-40 overflow-hidden rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg">
+                    {item.children.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} className="block whitespace-nowrap px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <Link key={item.href} href={item.href} className={linkCls(item.href)}>
+                {item.label}
+              </Link>
+            ),
+          )}
           <span className="mx-2 h-5 w-px bg-gray-200" />
           {auth.loggedIn && (
             <span className="mr-1 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold leading-4 text-white" title="로그인 상태">
@@ -123,11 +144,22 @@ export default function Header() {
                 <Link
                   href={item.href}
                   className={`block rounded-md px-3 py-1.5 text-base ${
-                    isActive(item.href) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
+                    itemActive(item) ? "bg-brand-50 font-semibold text-brand-700" : "text-gray-700"
                   }`}
                 >
                   {item.label}
                 </Link>
+                {item.children && (
+                  <ul className="mb-1 ml-3 grid grid-cols-2 gap-x-2 border-l border-gray-100 pl-2">
+                    {item.children.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-1 text-sm text-gray-600 hover:text-brand-700">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

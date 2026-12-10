@@ -154,11 +154,25 @@ export const socialProviders = [
   { id: "google", label: "구글", settingsKey: "google" },
 ] as const;
 
-export const navItems = [
+export type NavItem = { href: string; label: string; base?: string; children?: { href: string; label: string }[] };
+
+export const navItems: NavItem[] = [
   { href: "/about", label: "교회소개" },
   { href: "/sermons", label: "설교" },
   { href: "/meditation", label: "매일묵상" },
-  { href: "/news", label: "교회 소식" },
+  {
+    href: "/news/bulletin/latest", // 누르면 최신 주보
+    label: "교회 소식",
+    base: "/news",
+    children: [
+      { href: "/news?tab=notice", label: "공지사항" },
+      { href: "/news?tab=bulletin", label: "주보" },
+      { href: "/news?tab=album", label: "그레이스 사진첩" },
+      { href: "/news/grace-s", label: "GRACE + S" },
+      { href: "/guide#offering", label: "온라인 헌금" },
+      { href: "/news/missions", label: "협력선교사" },
+    ],
+  },
   { href: "/guide", label: "그레이스 가이드" },
   { href: "/location", label: "오시는길" },
-] as const;
+];

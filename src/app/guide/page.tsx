@@ -61,7 +61,7 @@ export default async function GuidePage() {
         </div>
 
         {/* 온라인 헌금 */}
-        <section className="rounded-2xl border border-accent-300 bg-accent-100/40 p-5 lg:ml-[16rem]">
+        <section id="offering" className="scroll-mt-24 rounded-2xl border border-accent-300 bg-accent-100/40 p-5 lg:ml-[16rem]">
           <h3 className="font-bold text-gray-900">온라인 헌금 안내</h3>
           <p className="mt-1.5 text-sm text-gray-600">교회에 직접 출석하시기 어렵거나 타지에 계신 성도님들은 아래 계좌로 헌금하실 수 있습니다.</p>
           <p className="mt-3 text-lg font-semibold text-brand-900">
