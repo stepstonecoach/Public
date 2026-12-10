@@ -71,7 +71,7 @@ export default function AboutPage() {
         </div>
 
         {/* 섬기는 사람들 */}
-        <aside className="h-fit space-y-6 rounded-2xl bg-brand-50 p-6">
+        <aside className="h-fit w-full space-y-6 rounded-2xl bg-brand-50 p-6 lg:mx-auto lg:w-1/2">
           <div>
             <p className="text-sm font-medium text-accent-700">{intro.pastor.title}</p>
             <p className="mt-1 text-xl font-bold text-brand-900">{intro.pastor.name}</p>
