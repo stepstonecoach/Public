@@ -62,15 +62,18 @@ export default async function GuidePage() {
 
         {/* 교회 시설 안내 */}
         <Section title={["그레이스교회", "교회 시설 안내"]}>
+          {/* 와이파이·비밀번호는 승인 성도에게만 (로그아웃 상태에서는 항목 자체를 숨김) */}
+          {secrets && (
           <div className="rounded-2xl bg-brand-50 px-4 py-3">
             <p className="font-bold text-gray-900">교회 내 와이파이</p>
             <dl className="mt-2 grid grid-cols-[3rem_1fr] gap-y-1 text-gray-700">
               <dt className="font-semibold">ID</dt>
-              <dd>{secrets ? secrets.wifi_id || "-" : locked}</dd>
+              <dd>{secrets.wifi_id || "-"}</dd>
               <dt className="font-semibold">PW</dt>
-              <dd>{secrets ? secrets.wifi_pw || "-" : locked}</dd>
+              <dd>{secrets.wifi_pw || "-"}</dd>
             </dl>
           </div>
+          )}
         </Section>
 
         <div className="-mt-5">
@@ -82,7 +85,7 @@ export default async function GuidePage() {
                   <span className="font-semibold text-brand-800">
                     {f.name} <span className="text-xs font-normal text-gray-500">{f.floor}</span>
                   </span>
-                  {f.codeKey && <span className="text-sm text-gray-800">{code(f.codeKey)}</span>}
+                  {secrets && f.codeKey && <span className="text-sm text-gray-800">{code(f.codeKey)}</span>}
                 </p>
                 <p className="text-xs text-gray-500">{f.use}</p>
               </li>
@@ -93,7 +96,7 @@ export default async function GuidePage() {
             <table className="w-full text-left">
               <thead className="bg-brand-700 text-white">
                 <tr>
-                  {["이름", "위치", "용도", "비밀번호"].map((h) => (
+                  {(secrets ? ["이름", "위치", "용도", "비밀번호"] : ["이름", "위치", "용도"]).map((h) => (
                     <th key={h} className="px-4 py-3 font-semibold">
                       {h}
                     </th>
@@ -106,7 +109,7 @@ export default async function GuidePage() {
                     <td className="px-4 py-3 font-medium text-gray-900">{f.name}</td>
                     <td className="px-4 py-3 text-gray-700">{f.floor}</td>
                     <td className="px-4 py-3 text-gray-700">{f.use}</td>
-                    <td className="px-4 py-3 text-gray-700">{code(f.codeKey)}</td>
+                    {secrets && <td className="px-4 py-3 text-gray-700">{code(f.codeKey)}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -118,15 +121,6 @@ export default async function GuidePage() {
               <Link href="/admin/guide" className="font-semibold text-brand-700 hover:underline">
                 비밀번호·와이파이 수정 →
               </Link>
-            </p>
-          )}
-          {!secrets && (
-            <p className="mt-3 text-sm text-gray-500">
-              비밀번호와 와이파이 정보는 승인된 성도가{" "}
-              <Link href="/login?next=/guide" className="font-semibold text-brand-700 hover:underline">
-                로그인
-              </Link>
-              하면 보입니다.
             </p>
           )}
         </div>
