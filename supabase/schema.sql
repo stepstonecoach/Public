@@ -784,6 +784,10 @@ create policy "albums: 관리자 업로드" on storage.objects
 drop policy if exists "albums: 관리자 삭제" on storage.objects;
 create policy "albums: 관리자 삭제" on storage.objects
   for delete to authenticated using (bucket_id in ('albums', 'albums-private') and public.is_admin());
+-- 저장소에서 파일을 지우려면(remove) 조회 권한도 있어야 함 → 관리자 조회 허용
+drop policy if exists "news-files: 관리자 조회" on storage.objects;
+create policy "news-files: 관리자 조회" on storage.objects
+  for select to authenticated using (bucket_id in ('bulletins', 'albums', 'albums-private') and public.is_admin());
 drop policy if exists "albums-private: 승인 성도 조회" on storage.objects;
 create policy "albums-private: 승인 성도 조회" on storage.objects
   for select to authenticated using (bucket_id = 'albums-private' and public.is_approved());
