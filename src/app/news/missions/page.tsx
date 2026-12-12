@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import { missionIntro, missionaries } from "@/data/missions";
@@ -27,13 +28,19 @@ export default function MissionsPage() {
           <h2 className="text-xl font-bold text-gray-900">협력선교사</h2>
           <ul className="mt-4 grid gap-4 md:grid-cols-3">
             {missionaries.map((m) => (
-              <li key={m.region} className="rounded-2xl border border-gray-200 bg-white px-5 py-5">
+              <li key={m.region} className="flex flex-col rounded-2xl border border-gray-200 bg-white px-5 py-5">
                 <p className="font-bold text-brand-900">
                   {m.region}
                   <span className="mx-2 text-gray-300">|</span>
                   <span className="text-gray-800">{m.names}</span>
                 </p>
                 <p className="mt-2 text-sm leading-6 text-gray-600">{m.text}</p>
+                <Link
+                  href={`/news/missions/${m.code}`}
+                  className="mt-auto self-end pt-4 text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  기도편지 보러가기 →
+                </Link>
               </li>
             ))}
           </ul>

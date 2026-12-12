@@ -8,12 +8,16 @@
    jpg·jpeg·png·pdf 파일을 이름순으로 찾음  (예: 12월 13일 주보001.jpg, 002.jpg …)
 3) 홈페이지에 그 주일 주보가 이미 있으면 아무것도 하지 않음 (관리자가 먼저 올린 경우 포함)
 4) 'NAS 주보 계정'으로 로그인 → 파일 올리기 → 주보 등록
+5) (설정에 LETTERS_BASE 가 있으면) 선교편지 폴더도 확인
+   {LETTERS_BASE}/{선교지 이름}/편지파일  — 아직 안 올린 편지만 올림 (선교지 이름 = 관리자 '선교기도제목' 이름)
 
 설정은 같은 폴더의 bulletin_upload.conf 에 적음 (비밀번호가 들어 있으니 이 파일은 공유하지 말 것)
 표준 라이브러리만 사용 — 시놀로지 DSM 7 기본 python3 로 실행됨
 """
 import datetime as dt
+import hashlib
 import json
+import re
 import os
 import sys
 import time
@@ -39,7 +43,7 @@ def load_conf():
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 conf[k.strip()] = v.strip()
-    for k in ("SUPABASE_URL", "ANON_KEY", "EMAIL", "PASSWORD", "BASE"):
+    for k in ("SUPABASE_URL", "ANON_KEY", "EMAIL", "PASSWORD", "BASE"):  # LETTERS_BASE 는 선택
         if not conf.get(k):
             sys.exit(f"설정 파일에 {k} 가 없습니다: {CONF}")
     conf["SUPABASE_URL"] = conf["SUPABASE_URL"].rstrip("/")
@@ -83,8 +87,7 @@ def request(method, url, headers, body=None):
         raise RuntimeError(f"{method} {url.split('?')[0]} → {e.code}: {text[:300]}")
 
 
-def main():
-    conf = load_conf()
+def upload_bulletin(conf, login):
     sunday = next_sunday()
     if len(sys.argv) > 1:  # 시험용: python3 upload_bulletin.py 2026-12-13
         sunday = dt.date.fromisoformat(sys.argv[1])
@@ -113,14 +116,7 @@ def main():
         return 0
     log(f"찾은 파일 {len(files)}개: {', '.join(files)}")
 
-    # 로그인
-    _, auth = request(
-        "POST",
-        f"{api}/auth/v1/token?grant_type=password",
-        {**anon, "Content-Type": "application/json"},
-        json.dumps({"email": conf["EMAIL"], "password": conf["PASSWORD"]}).encode(),
-    )
-    bearer = {**anon, "Authorization": f"Bearer {auth['access_token']}"}
+    bearer = login()
 
     # 올리기 (저장소 경로는 영문으로: 2026-12-13/nas-<시각>-01.jpg)
     stamp = int(time.time())
@@ -156,6 +152,111 @@ def main():
     )
     log("주보를 홈페이지에 등록했습니다." if result == "created" else f"결과: {result}")
     return 0
+
+
+
+LETTER_EXTS = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+LETTER_MAX = 20 * 1024 * 1024
+LETTER_PER_RUN = 30  # 처음 실행할 때 한꺼번에 너무 많이 올리지 않도록
+
+
+def letter_date(name, full):
+    """파일 이름의 날짜(2026-12-05, 20261205, 2026.12, 2026년 12월 …) → 없으면 파일 수정일"""
+    m = re.search(r"(20\d{2})\s*[-._년]?\s*(\d{1,2})\s*[-._월]?\s*(\d{1,2})?", name)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3) or 1)
+        try:
+            return dt.date(y, mo, d).isoformat()
+        except ValueError:
+            pass
+    return dt.date.fromtimestamp(os.path.getmtime(full)).isoformat()
+
+
+def upload_letters(conf, login):
+    base = conf.get("LETTERS_BASE", "")
+    if not base:
+        return 0
+    if not os.path.isdir(base):
+        log(f"[기도편지] 선교편지 폴더가 없습니다: {base}")
+        return 0
+    api = conf["SUPABASE_URL"]
+    bearer = login()
+    _, keys = request("POST", f"{api}/rest/v1/rpc/nas_letter_keys", {**bearer, "Content-Type": "application/json"}, b"{}")
+    done = set(keys or [])
+    count = 0
+    for mission in sorted(os.listdir(base)):
+        folder = os.path.join(base, mission)
+        if mission.startswith(".") or mission.startswith("#") or not os.path.isdir(folder):
+            continue
+        tag = hashlib.md5(mission.encode("utf-8")).hexdigest()[:8]
+        for name in sorted(os.listdir(folder)):
+            ext = os.path.splitext(name)[1].lower()
+            key = f"{mission}/{name}"
+            if name.startswith(".") or ext not in LETTER_EXTS or key in done:
+                continue
+            if count >= LETTER_PER_RUN:
+                log(f"[기도편지] 이번에는 {LETTER_PER_RUN}개까지만 올렸습니다. 나머지는 다음 실행 때 올립니다.")
+                return 0
+            full = os.path.join(folder, name)
+            if os.path.getsize(full) > LETTER_MAX:
+                log(f"[기도편지] 건너뜀(20MB 넘음): {key}")
+                continue
+            ext2 = ".jpg" if ext == ".jpeg" else ext
+            path = f"nas/{tag}/{int(time.time())}-{count:02d}{ext2}"
+            with open(full, "rb") as fh:
+                request(
+                    "POST",
+                    f"{api}/storage/v1/object/mission-letters/{urllib.parse.quote(path)}",
+                    {**bearer, "Content-Type": LETTER_EXTS[ext]},
+                    fh.read(),
+                )
+            _, result = request(
+                "POST",
+                f"{api}/rest/v1/rpc/nas_register_mission_letter",
+                {**bearer, "Content-Type": "application/json"},
+                json.dumps({
+                    "p_mission": mission,
+                    "p_key": key,
+                    "p_title": os.path.splitext(name)[0],
+                    "p_date": letter_date(name, full),
+                    "p_path": path,
+                    "p_name": name,
+                }).encode(),
+            )
+            if result == "no-mission":
+                log(f"[기도편지] '{mission}' 이름의 선교지가 홈페이지에 없습니다. 폴더 이름을 관리자 '선교기도제목'의 이름과 같게 해 주세요.")
+                break
+            log(f"[기도편지] 올림: {key} ({result})")
+            count += 1
+    if count == 0:
+        log("[기도편지] 새 편지가 없습니다.")
+    return 0
+
+
+def main():
+    conf = load_conf()
+    api = conf["SUPABASE_URL"]
+    token = {}
+
+    def login():
+        if "h" not in token:
+            _, auth = request(
+                "POST",
+                f"{api}/auth/v1/token?grant_type=password",
+                {"apikey": conf["ANON_KEY"], "Content-Type": "application/json"},
+                json.dumps({"email": conf["EMAIL"], "password": conf["PASSWORD"]}).encode(),
+            )
+            token["h"] = {"apikey": conf["ANON_KEY"], "Authorization": f"Bearer {auth['access_token']}"}
+        return token["h"]
+
+    code = 0
+    for job in (upload_bulletin, upload_letters):
+        try:
+            code |= job(conf, login) or 0
+        except Exception as e:  # 한쪽이 실패해도 다른 쪽은 진행
+            log(f"실패({job.__name__}): {e}")
+            code = 1
+    return code
 
 
 if __name__ == "__main__":

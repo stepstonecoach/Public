@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addMission, saveMissionPrayer } from "@/lib/actions/admin";
 import { Button, Notice, inputClass } from "@/components/ui";
@@ -29,6 +30,12 @@ export function MissionPrayerForm({ mission: m }: { mission: Mission }) {
         <Button type="submit" disabled={pending}>
           {pending ? "저장 중…" : "기도제목 저장"}
         </Button>
+        <Link
+          href={`/admin/missions/${m.id}/letters`}
+          className="rounded-lg border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+        >
+          기도편지 업로드
+        </Link>
         <Notice state={state} />
       </div>
     </form>

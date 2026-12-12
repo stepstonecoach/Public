@@ -871,6 +871,92 @@ revoke execute on function public.nas_register_bulletin(date, jsonb) from public
 grant execute on function public.nas_register_bulletin(date, jsonb) to authenticated;
 
 
+-- ---------- 4-11. 선교 기도편지 (승인 성도만) --------------------------------
+-- 협력선교사 소개(data/missions.ts, 공개)와 선교지(missions)는 code 로 연결 (예: 'F', 'TU', 'C')
+-- 실제 선교지 이름은 공개 저장소에 적지 않음 — code 만 코드에 둠
+alter table public.missions add column if not exists code text;
+create unique index if not exists missions_code_idx on public.missions (code) where code is not null;
+
+create table if not exists public.mission_letters (
+  id           uuid primary key default gen_random_uuid(),
+  mission_id   uuid not null references public.missions on delete cascade,
+  letter_date  date not null,
+  title        text not null default '' check (char_length(title) <= 200),
+  files        jsonb not null default '[]'::jsonb,       -- [{path, name, type}] (mission-letters 저장소)
+  source_key   text unique,                              -- NAS 에서 온 편지: '선교지/파일이름' (중복 방지)
+  created_at   timestamptz not null default now()
+);
+create index if not exists mission_letters_idx on public.mission_letters (mission_id, letter_date desc);
+
+alter table public.mission_letters enable row level security;
+drop policy if exists "letters: 승인 성도 조회" on public.mission_letters;
+create policy "letters: 승인 성도 조회" on public.mission_letters
+  for select to authenticated using (public.is_approved());
+drop policy if exists "letters: 관리자 관리" on public.mission_letters;
+create policy "letters: 관리자 관리" on public.mission_letters
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 저장소: 비공개, 승인 성도는 서명된 주소로 열람
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('mission-letters', 'mission-letters', false, 20971520, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "letters: 승인 성도 파일 조회" on storage.objects;
+create policy "letters: 승인 성도 파일 조회" on storage.objects
+  for select to authenticated using (bucket_id = 'mission-letters' and public.is_approved());
+drop policy if exists "letters: 관리자·NAS 업로드" on storage.objects;
+create policy "letters: 관리자·NAS 업로드" on storage.objects
+  for insert to authenticated with check (bucket_id = 'mission-letters' and (public.is_admin() or public.is_bulletin_uploader()));
+drop policy if exists "letters: 관리자 삭제" on storage.objects;
+create policy "letters: 관리자 삭제" on storage.objects
+  for delete to authenticated using (bucket_id = 'mission-letters' and public.is_admin());
+
+-- NAS: 이미 올린 편지 목록 (중복 업로드 방지)
+create or replace function public.nas_letter_keys()
+returns setof text language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_bulletin_uploader() then
+    raise exception '권한이 없습니다.';
+  end if;
+  return query select source_key from public.mission_letters where source_key is not null;
+end;
+$$;
+revoke execute on function public.nas_letter_keys() from public, anon;
+grant execute on function public.nas_letter_keys() to authenticated;
+
+-- NAS: 편지 등록 (폴더 이름 = 선교지 이름)
+create or replace function public.nas_register_mission_letter(p_mission text, p_key text, p_title text, p_date date, p_path text, p_name text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  mid uuid;
+begin
+  if not public.is_bulletin_uploader() then
+    raise exception '권한이 없습니다.';
+  end if;
+  select id into mid from public.missions where lower(btrim(name)) = lower(btrim(p_mission));
+  if mid is null then
+    return 'no-mission';
+  end if;
+  if exists (select 1 from public.mission_letters where source_key = p_key) then
+    return 'exists';
+  end if;
+  if coalesce(p_path, '') !~ '^nas/[A-Za-z0-9._/-]+$' or p_path like '%..%' then
+    raise exception '파일 경로가 올바르지 않습니다.';
+  end if;
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'mission-letters' and o.name = p_path) then
+    raise exception '올라가지 않은 파일입니다.';
+  end if;
+  insert into public.mission_letters (mission_id, letter_date, title, files, source_key)
+  values (mid, coalesce(p_date, current_date), left(coalesce(p_title, ''), 200),
+          jsonb_build_array(jsonb_build_object('path', p_path, 'name', left(coalesce(p_name, ''), 120),
+            'type', case when p_path ~* '\.pdf$' then 'application/pdf' when p_path ~* '\.png$' then 'image/png' else 'image/jpeg' end)),
+          left(p_key, 300));
+  return 'created';
+end;
+$$;
+revoke execute on function public.nas_register_mission_letter(text, text, text, date, text, text) from public, anon;
+grant execute on function public.nas_register_mission_letter(text, text, text, date, text, text) to authenticated;
+
+
 -- ---------- 4-7. 그레이스 가이드 비밀 값 (승인 성도만 열람) -------------
 -- 와이파이·출입문·화장실 비밀번호 등. 저장소가 공개이므로 값은 여기에 적지 않고
 -- 관리자 > 그레이스 가이드 화면에서 입력합니다.
