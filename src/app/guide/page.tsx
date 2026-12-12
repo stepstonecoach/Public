@@ -33,6 +33,8 @@ export default async function GuidePage() {
       한 성도만
     </span>
   );
+  // 시설 비밀번호는 누구에게도 표시하지 않음 (와이파이만 승인 성도에게)
+  const showCodes = false;
   const code = (key?: string) => (!key ? "-" : secrets ? secrets[key] || "-" : locked);
 
   return (
@@ -87,18 +89,18 @@ export default async function GuidePage() {
                 </span>
                 <span className="min-w-0 text-right text-xs leading-snug text-gray-500">
                   {f.use}
-                  {secrets && f.codeKey && <span className="block text-sm font-bold text-accent-700">{code(f.codeKey)}</span>}
+                  {showCodes && f.codeKey && <span className="block text-sm font-bold text-accent-700">{code(f.codeKey)}</span>}
                 </span>
               </li>
             ))}
           </ul>
           {/* 넓은 화면: 표 */}
-          <div className={`hidden overflow-hidden rounded-xl border border-gray-100 md:block ${secrets ? "" : "mx-auto w-fit"}`}>
-            <table className={`text-left ${secrets ? "w-full" : "w-auto"}`}>
+          <div className={`hidden overflow-hidden rounded-xl border border-gray-100 md:block ${showCodes ? "" : "mx-auto w-fit"}`}>
+            <table className={`text-left ${showCodes ? "w-full" : "w-auto"}`}>
               <thead className="bg-brand-700 text-white">
                 <tr>
-                  {(secrets ? ["이름", "위치", "용도", "비밀번호"] : ["이름", "위치", "용도"]).map((h) => (
-                    <th key={h} className={`py-3 font-semibold ${secrets ? "px-4" : "px-8"}`}>
+                  {(showCodes ? ["이름", "위치", "용도", "비밀번호"] : ["이름", "위치", "용도"]).map((h) => (
+                    <th key={h} className={`py-3 font-semibold ${showCodes ? "px-4" : "px-8"}`}>
                       {h}
                     </th>
                   ))}
@@ -107,10 +109,10 @@ export default async function GuidePage() {
               <tbody className="divide-y divide-gray-100">
                 {facilities.map((f) => (
                   <tr key={f.name} className="hover:bg-brand-50">
-                    <td className={`py-3 font-medium text-gray-900 ${secrets ? "px-4" : "px-8"}`}>{f.name}</td>
-                    <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.floor}</td>
-                    <td className={`py-3 text-gray-700 ${secrets ? "px-4" : "px-8"}`}>{f.use}</td>
-                    {secrets && <td className="px-4 py-3 font-bold text-accent-700">{code(f.codeKey)}</td>}
+                    <td className={`py-3 font-medium text-gray-900 ${showCodes ? "px-4" : "px-8"}`}>{f.name}</td>
+                    <td className={`py-3 text-gray-700 ${showCodes ? "px-4" : "px-8"}`}>{f.floor}</td>
+                    <td className={`py-3 text-gray-700 ${showCodes ? "px-4" : "px-8"}`}>{f.use}</td>
+                    {showCodes && <td className="px-4 py-3 font-bold text-accent-700">{code(f.codeKey)}</td>}
                   </tr>
                 ))}
               </tbody>
