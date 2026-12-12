@@ -119,3 +119,68 @@ export async function deleteBulletin(fd: FormData) {
   refresh();
   redirect("/admin/news?tab=bulletin&saved=deleted");
 }
+
+/* ---------- 그레이스 사진첩 ---------- */
+
+const albumBucket = (membersOnly: boolean) => (membersOnly ? "albums-private" : "albums");
+const okPath = (p: unknown): p is string => typeof p === "string" && /^[\w./-]+$/.test(p) && !p.includes("..");
+
+/** 사진은 브라우저에서 저장소(albums / albums-private)에 먼저 올리고, 여기서는 목록만 저장 */
+export async function saveAlbum(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "id");
+  const date = str(fd, "album_date");
+  const title = str(fd, "title").replace(/\s+/g, " ").slice(0, 200);
+  if (!isValidDate(date)) return { ok: false, message: "날짜를 골라 주세요." };
+  if (!title) return { ok: false, message: "제목을 입력해 주세요." };
+
+  let photos: { path: string }[] = [];
+  try {
+    photos = (JSON.parse(str(fd, "photos") || "[]") as { path: string }[])
+      .filter((p) => okPath(p?.path))
+      .map((p) => ({ path: p.path }))
+      .slice(0, 300);
+  } catch {
+    return { ok: false, message: "사진 목록을 읽지 못했습니다." };
+  }
+  if (!photos.length) return { ok: false, message: "사진을 한 장 이상 올려 주세요." };
+
+  // 공개 범위(새가족 사진 여부)는 처음 만들 때만 정함 — 사진이 들어 있는 저장소가 다르기 때문
+  let membersOnly = fd.get("members_only") === "on";
+  if (isUuid(id)) {
+    const { data } = await supabase.from("photo_albums").select("members_only").eq("id", id).maybeSingle();
+    if (!data) return { ok: false, message: "사진첩을 찾지 못했습니다." };
+    membersOnly = !!data.members_only;
+  }
+
+  const row = { album_date: date, title, photos };
+  const { error } = isUuid(id)
+    ? await supabase.from("photo_albums").update(row).eq("id", id)
+    : await supabase.from("photo_albums").insert({ ...row, members_only: membersOnly });
+  if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+
+  const removed = str(fd, "removed")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter((p) => okPath(p) && !photos.some((x) => x.path === p));
+  if (removed.length) await supabase.storage.from(albumBucket(membersOnly)).remove(removed);
+
+  refresh();
+  redirect("/admin/news?tab=album&saved=album");
+}
+
+export async function deleteAlbum(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "id");
+  if (isUuid(id)) {
+    const { data } = await supabase.from("photo_albums").select("members_only, photos, thumb_path").eq("id", id).maybeSingle();
+    if (data) {
+      const paths = ((data.photos ?? []) as { path: string }[]).map((p) => p.path);
+      if (data.thumb_path) paths.push(data.thumb_path as string);
+      for (let i = 0; i < paths.length; i += 100) await supabase.storage.from(albumBucket(!!data.members_only)).remove(paths.slice(i, i + 100));
+      await supabase.from("photo_albums").delete().eq("id", id);
+    }
+  }
+  refresh();
+  redirect("/admin/news?tab=album&saved=deleted");
+}

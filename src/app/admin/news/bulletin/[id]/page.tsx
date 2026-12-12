@@ -26,7 +26,7 @@ export default async function AdminBulletinPage({ params }: { params: Promise<{ 
   return (
     <Container className="mt-8 max-w-3xl">
       <Link href="/admin/news?tab=bulletin" className="text-sm text-gray-500 hover:text-brand-700">
-        ← 소식 관리
+        ← 교회 소식 관리
       </Link>
       <div className="mt-3 mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">{bulletin ? "주보 수정" : "새 주보"}</h1>

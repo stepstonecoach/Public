@@ -20,7 +20,7 @@ export default async function AdminNoticePage({ params }: { params: Promise<{ id
   return (
     <Container className="mt-8 max-w-3xl">
       <Link href="/admin/news" className="text-sm text-gray-500 hover:text-brand-700">
-        ← 소식 관리
+        ← 교회 소식 관리
       </Link>
       <div className="mt-3 mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">{notice ? "공지 수정" : "새 공지"}</h1>
