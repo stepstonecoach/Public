@@ -178,6 +178,7 @@ begin
       new.privacy_agreed_at := old.privacy_agreed_at;
     end if;
     new.is_cell_leader := old.is_cell_leader;
+    new.bulletin_uploader := old.bulletin_uploader; -- 컬럼은 4-10에서 추가
   end if;
   new.updated_at := now();
   return new;
@@ -791,6 +792,83 @@ create policy "news-files: 관리자 조회" on storage.objects
 drop policy if exists "albums-private: 승인 성도 조회" on storage.objects;
 create policy "albums-private: 승인 성도 조회" on storage.objects
   for select to authenticated using (bucket_id = 'albums-private' and public.is_approved());
+
+
+-- ---------- 4-10. NAS 주보 자동 올리기 ---------------------------------------
+-- 시놀로지 NAS 작업 스케줄러가 토요일에 'NAS 주보 계정'으로 로그인해 주보 이미지를 올림.
+-- 이 계정은 profiles.bulletin_uploader = true (관리자만 지정), 승인 성도가 아니므로 다른 기능은 못 씀.
+alter table public.profiles add column if not exists bulletin_uploader boolean not null default false;
+
+create or replace function public.protect_profile_columns()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.status := old.status;
+    new.role   := old.role;
+    new.memo   := old.memo;
+    new.email  := old.email;
+    new.registration_stage := old.registration_stage;
+    -- 소속 셀은 교적카드를 처음 작성할 때(소셜 가입 후) 한 번만 본인이 고를 수 있음
+    if old.privacy_agreed_at is not null then
+      new.cell := old.cell;
+      new.privacy_agreed_at := old.privacy_agreed_at;
+    end if;
+    new.is_cell_leader := old.is_cell_leader;
+    new.bulletin_uploader := old.bulletin_uploader;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+revoke execute on function public.protect_profile_columns() from public, anon, authenticated;
+
+create or replace function public.is_bulletin_uploader()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and bulletin_uploader);
+$$;
+
+drop policy if exists "bulletins: NAS 업로드" on storage.objects;
+create policy "bulletins: NAS 업로드" on storage.objects
+  for insert to authenticated with check (bucket_id = 'bulletins' and public.is_bulletin_uploader());
+
+-- 주보 등록: 그 주일 주보가 이미 있으면(관리자가 먼저 올렸으면) 건드리지 않음
+create or replace function public.nas_register_bulletin(p_date date, p_files jsonb)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  f jsonb;
+  clean jsonb := '[]'::jsonb;
+begin
+  if not public.is_bulletin_uploader() then
+    raise exception '권한이 없습니다.';
+  end if;
+  if p_date is null or extract(isodow from p_date) <> 7 then
+    raise exception '주일 날짜가 아닙니다.';
+  end if;
+  if exists (select 1 from public.bulletins where bulletin_date = p_date) then
+    return 'exists';
+  end if;
+  if jsonb_typeof(p_files) <> 'array' or jsonb_array_length(p_files) = 0 or jsonb_array_length(p_files) > 20 then
+    raise exception '파일 목록이 올바르지 않습니다.';
+  end if;
+  for f in select * from jsonb_array_elements(p_files) loop
+    if coalesce(f->>'path', '') !~ ('^' || to_char(p_date, 'YYYY-MM-DD') || '/nas-[A-Za-z0-9._-]+$') then
+      raise exception '파일 경로가 올바르지 않습니다: %', f->>'path';
+    end if;
+    if not exists (select 1 from storage.objects o where o.bucket_id = 'bulletins' and o.name = f->>'path') then
+      raise exception '올라가지 않은 파일입니다: %', f->>'path';
+    end if;
+    clean := clean || jsonb_build_object(
+      'path', f->>'path',
+      'name', left(coalesce(f->>'name', ''), 120),
+      'type', case when f->>'path' ~* '\.pdf$' then 'application/pdf' when f->>'path' ~* '\.png$' then 'image/png' else 'image/jpeg' end
+    );
+  end loop;
+  insert into public.bulletins (bulletin_date, title, files) values (p_date, '', clean);
+  return 'created';
+end;
+$$;
+revoke execute on function public.nas_register_bulletin(date, jsonb) from public, anon;
+grant execute on function public.nas_register_bulletin(date, jsonb) to authenticated;
 
 
 -- ---------- 4-7. 그레이스 가이드 비밀 값 (승인 성도만 열람) -------------

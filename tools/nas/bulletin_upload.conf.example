@@ -1,0 +1,9 @@
+# 이 파일을 bulletin_upload.conf 로 복사해 값을 채우세요. (비밀번호가 들어가므로 공유 금지)
+SUPABASE_URL=https://bkflevfcyghazdqjivbp.supabase.co
+# Supabase → Project Settings → API 의 anon public 키 (홈페이지에 공개되는 키)
+ANON_KEY=
+# 관리자가 만든 'NAS 주보 계정' 이메일과 비밀번호
+EMAIL=
+PASSWORD=
+# 시놀로지에서 '2. 주일예배' 폴더의 전체 경로
+BASE=/volume1/02_예배/2. 주일예배

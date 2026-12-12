@@ -12,3 +12,4 @@ next-env.d.ts
 .vercel
 .DS_Store
 Thumbs.db
+tools/nas/bulletin_upload.conf
