@@ -3,7 +3,7 @@
 ## 스택
 - Next.js 16 (App Router, `src/proxy.ts` 사용 — middleware.ts 만들지 말 것) + TypeScript + Tailwind CSS v4
 - Supabase (Auth + Postgres, RLS로 권한 제어) — `@supabase/ssr`
-- 배포: GitHub `main` push → Vercel 자동 배포
+- 배포: GitHub `main` push → Vercel 자동 배포. 서버 함수 지역은 서울(vercel.json regions icn1) — Supabase DB(ap-northeast-2, 서울)와 같은 곳에 둬야 빠름
 
 ## 권한 모델
 - 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 그레이스 가이드(예배 안내 포함, /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
