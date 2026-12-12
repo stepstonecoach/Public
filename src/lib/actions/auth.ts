@@ -105,7 +105,8 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
 
 export async function logout() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // 이 기기만 로그아웃 (기본값 global 은 다른 휴대폰·PC의 로그인까지 모두 끊음)
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }
 
