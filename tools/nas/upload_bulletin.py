@@ -52,6 +52,26 @@ def next_sunday(today=None):
     return today + dt.timedelta(days=(6 - today.weekday()) % 7)
 
 
+def find_folder(base, sunday):
+    """{BASE}/0. 2027년_예배_주일예배/주일예배(2027-0103)/주보
+    이름이 조금 달라도(띄어쓰기·앞 번호 등) 연도와 '2027-0103'이 들어간 폴더를 찾아감"""
+    y, md = str(sunday.year), f"{sunday:%m%d}"
+    exact = os.path.join(base, f"0. {y}년_예배_주일예배", f"주일예배({y}-{md})", "주보")
+    if os.path.isdir(exact):
+        return exact
+    try:
+        years = [d for d in os.listdir(base) if f"{y}년" in d and os.path.isdir(os.path.join(base, d))]
+        for yd in years:
+            for wd in os.listdir(os.path.join(base, yd)):
+                if f"{y}-{md}" in wd.replace(" ", ""):
+                    cand = os.path.join(base, yd, wd, "주보")
+                    if os.path.isdir(cand):
+                        return cand
+    except OSError:
+        pass
+    return exact
+
+
 def request(method, url, headers, body=None):
     req = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
@@ -69,12 +89,7 @@ def main():
     if len(sys.argv) > 1:  # 시험용: python3 upload_bulletin.py 2026-12-13
         sunday = dt.date.fromisoformat(sys.argv[1])
     date = sunday.isoformat()
-    folder = os.path.join(
-        conf["BASE"],
-        f"0. {sunday.year}년_예배_주일예배",
-        f"주일예배({sunday.year}-{sunday:%m%d})",
-        "주보",
-    )
+    folder = find_folder(conf["BASE"], sunday)
     log(f"주일 {date} 주보 폴더: {folder}")
 
     api = conf["SUPABASE_URL"]
