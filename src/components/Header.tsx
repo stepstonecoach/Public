@@ -184,7 +184,7 @@ export default function Header() {
                   )}
                 </div>
                 {item.children && expanded === item.href && (
-                  <ul className="mb-1 ml-3 grid grid-cols-2 gap-x-2 border-l border-gray-100 pl-2">
+                  <ul className={`mb-1 ml-3 grid gap-x-2 border-l border-gray-100 pl-2 ${item.children.some((c) => c.label.length > 12) ? "grid-cols-1" : "grid-cols-2"}`}>
                     {item.children.map((c) => (
                       <li key={c.href}>
                         <Link href={c.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-1 text-sm text-gray-600 hover:text-brand-700">

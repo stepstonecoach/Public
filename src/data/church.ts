@@ -1,3 +1,4 @@
+import { graceSections } from "./graceS";
 /**
  * 교회 기본 정보 — 기존 홈페이지(ingrace.church, 2026-12-07 기준)에서 옮겨 옴.
  * "TODO" 로 표시된 값은 실제 정보로 바꿔주세요.
@@ -174,7 +175,11 @@ export const navItems: NavItem[] = [
       { href: "/news/missions", label: "협력선교사" },
     ],
   },
-  { href: "/news/grace-s", label: "GRACE+S" },
+  {
+    href: "/news/grace-s",
+    label: "GRACE+S",
+    children: graceSections.flatMap((sec) => sec.items.map((m) => ({ href: `/news/grace-s#${m.id}`, label: m.menu }))),
+  },
   { href: "/location", label: "오시는길" },
   { href: "/news/offering", label: "온라인헌금" },
 ];
