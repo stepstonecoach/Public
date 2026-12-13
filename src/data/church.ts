@@ -134,7 +134,7 @@ export const church = {
   directions: {
     subway: [] as readonly string[],
     bus: [] as readonly string[],
-    parking: "",
+    parking: "교회 주차장이 있지만 자리가 넉넉하지 않습니다. 차로 오실 때 교회 앞에서 비상깜빡이를 켜 주시면 주차팀이 안내해 드립니다.",
   },
 } as const;
 
