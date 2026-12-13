@@ -20,19 +20,35 @@ export default async function MissionLettersPage({ params }: { params: Promise<{
 
   const { supabase, user, profile } = await getSession();
   const approved = profile?.status === "approved";
+  const isAdmin = approved && profile?.role === "admin";
   let letters: Awaited<ReturnType<typeof getLettersWithUrls>> = [];
+  let missionId: string | null = null;
   if (approved) {
     const { data: mission } = await supabase.from("missions").select("id").eq("code", code).maybeSingle();
-    if (mission) letters = await getLettersWithUrls(supabase, mission.id as string);
+    if (mission) {
+      missionId = mission.id as string;
+      letters = await getLettersWithUrls(supabase, missionId);
+    }
   }
 
   return (
     <>
       <PageHeader compact title="기도편지" description={`${m.region} | ${m.names}`} />
       <Container className="mt-6 max-w-3xl sm:mt-8">
-        <Link href="/news/missions" className="text-sm text-gray-500 hover:text-brand-700">
-          ← 협력선교사
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/news/missions" className="text-sm text-gray-500 hover:text-brand-700">
+            ← 협력선교사
+          </Link>
+          {/* 관리자: NAS 없이 바로 올리기 */}
+          {isAdmin && missionId && (
+            <Link
+              href={`/admin/missions/${missionId}/letters`}
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-brand-700"
+            >
+              + 기도편지 올리기
+            </Link>
+          )}
+        </div>
 
         {!approved ? (
           <div className="mt-4 rounded-2xl bg-gray-50 px-5 py-8 text-center text-gray-600">
