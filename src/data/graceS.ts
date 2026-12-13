@@ -3,14 +3,14 @@
 export const focusLabel = "(2027년 중점 사역)";
 
 export const graceS: { letter: string; word: string; meaning: string; ministry: string; focus?: boolean }[] = [
-  { letter: "G", word: "Glorify", meaning: "하나님을 높이다", ministry: "예배사역", focus: true },
-  { letter: "R", word: "Relate", meaning: "그리스도 안에서 하나 되다", ministry: "소그룹사역" },
-  { letter: "A", word: "Act", meaning: "사랑으로 섬기다", ministry: "섬김·구제사역" },
-  { letter: "C", word: "Connect", meaning: "복음으로 생명을 살리다", ministry: "전도·선교사역" },
-  { letter: "E", word: "Equip", meaning: "제자를 세우다", ministry: "양육·교육사역", focus: true },
+  { letter: "G", word: "Glorify", meaning: "하나님을 높이다", ministry: "예배", focus: true },
+  { letter: "R", word: "Relate", meaning: "그리스도 안에서 하나 되다", ministry: "소그룹" },
+  { letter: "A", word: "Act", meaning: "사랑으로 섬기다", ministry: "섬김·구제" },
+  { letter: "C", word: "Connect", meaning: "복음으로 생명을 살리다", ministry: "전도·선교" },
+  { letter: "E", word: "Equip", meaning: "제자를 세우다", ministry: "양육·교육", focus: true },
 ];
 
-export const graceSupport = { letter: "S", word: "Support", meaning: "사역을 가능하게 하다", ministry: "행정·재정·시설·미디어 등" };
+export const graceSupport = { letter: "S", word: "Support", meaning: "사역을 가능하게 하다", ministry: "행정·재정" };
 
 /** GRACE + S 사역 소개 (메뉴 GRACE+S 하위 6개 → /news/grace-s#id). 사진은 public/grace-s/ */
 export type GraceMinistry = {
