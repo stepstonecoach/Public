@@ -62,9 +62,9 @@ export default function GraceSPage() {
               </p>
             </div>
             <ul className="mt-8 grid gap-12 md:grid-cols-3 md:gap-8">
-              {sec.items.map((m) => (
+              {sec.items.map((m, i) => (
                 // 메뉴에서 들어오면 단락 제목까지 보이도록 여백(scroll-mt)
-                <li key={m.id} id={m.id} className="group scroll-mt-20 md:scroll-mt-44">
+                <li key={m.id} id={m.id} className={`group md:scroll-mt-44 ${i === 0 ? "scroll-mt-44" : "scroll-mt-20"}`}>
                   <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-gray-100 ring-brand-500 ring-offset-4 group-target:ring-2">
                     <Image src={m.photo} alt={`${m.word} ${m.area} 사역`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
                   </div>
