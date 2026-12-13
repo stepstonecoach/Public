@@ -171,7 +171,6 @@ export const navItems: NavItem[] = [
       { href: "/news?tab=notice", label: "공지사항" },
       { href: "/news?tab=bulletin", label: "주보" },
       { href: "/news?tab=album", label: "그레이스 사진첩" },
-      { href: "/news/missions", label: "협력선교사" },
     ],
   },
   {
@@ -179,5 +178,6 @@ export const navItems: NavItem[] = [
     label: "GRACE+S",
     children: graceSections.flatMap((sec) => sec.items.map((m) => ({ href: `/news/grace-s#${m.id}`, label: m.menu }))),
   },
+  { href: "/news/missions", label: "협력선교사" },
   { href: "/location", label: "오시는길" },
 ];

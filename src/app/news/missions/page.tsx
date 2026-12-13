@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
-import NewsTabs from "@/components/NewsTabs";
 import { missionIntro, missionaries } from "@/data/missions";
 
 export const metadata: Metadata = { title: "협력선교사" };
@@ -13,7 +12,6 @@ export default function MissionsPage() {
     <>
       <PageHeader title="협력선교사" description="그레이스교회가 함께 기도하며 동역하는 선교와 사역입니다." />
       <Container className="mt-8 max-w-4xl space-y-12 sm:mt-12">
-        <NewsTabs active="missions" />
         {/* 그레이스 선교 사역 */}
         <section className="rounded-2xl bg-brand-50/60 px-5 py-6 sm:px-8">
           <h2 className="text-xl font-bold text-gray-900">{missionIntro.title}</h2>
