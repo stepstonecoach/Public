@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import { missionaries } from "@/data/missions";
@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 /** 협력선교사 기도편지 — 승인된 성도만 (편지·파일 모두 RLS 로 보호) */
 export default async function MissionLettersPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
+  if (code === "TU") redirect("/news/missions/GE"); // 예전 주소
   const m = missionaries.find((x) => x.code === code);
   if (!m) notFound();
 
