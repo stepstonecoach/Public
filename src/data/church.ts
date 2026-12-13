@@ -180,5 +180,4 @@ export const navItems: NavItem[] = [
     children: graceSections.flatMap((sec) => sec.items.map((m) => ({ href: `/news/grace-s#${m.id}`, label: m.menu }))),
   },
   { href: "/location", label: "오시는길" },
-  { href: "/news/offering", label: "온라인헌금" },
 ];

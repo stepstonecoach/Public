@@ -6,7 +6,7 @@
 - 배포: GitHub `main` push → Vercel 자동 배포. 서버 함수 지역은 서울(vercel.json regions icn1) — Supabase DB(ap-northeast-2, 서울)와 같은 곳에 둬야 빠름
 
 ## 권한 모델
-- 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 예배 안내(/guide — 예전 '그레이스 가이드', 메뉴는 교회소개 다음, 예배 시간표·예배 에티켓만. /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
+- 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 예배 안내(/guide — 예전 '그레이스 가이드', 메뉴는 교회소개 다음, 예배 시간표·예배 에티켓·온라인 헌금. /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report '주간 셀, 부서 보고서' 작성(셀·부서 목록은 cells 테이블, 쉼 주간 소식 rest_note, 태신자 이름·관계·주소·연락처는 prospects jsonb) (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
@@ -17,7 +17,7 @@
 - 공개 묵상은 `shared_meditations()` 함수로만 작성자 이름과 함께 조회 (/meditation/shared, 승인 성도만)
 - 비밀번호 찾기: /forgot-password → 재설정 메일(Supabase SMTP: Gmail 앱 비밀번호, 템플릿은 token_hash 링크 → /auth/callback?type=recovery&next=/reset-password) → /reset-password. SMTP 설정 전까지 church.ts passwordResetEnabled=false 로 링크 숨김
 - 소셜 로그인(카카오·네이버·구글): Supabase에서 켠 공급자만 버튼 표시(lib/social.ts). 처음 들어온 소셜 회원은 privacy_agreed_at 이 비어 있어 /signup 에서 교적카드(completeRegistry)부터 작성
-- 메인 메뉴(church.ts navItems): 교회소개·예배 안내·설교·매일묵상·교회소식·GRACE+S(/news/grace-s, data/graceS.ts — 하위 메뉴 6개 G·R·A·C·E·+S 는 같은 페이지 사역 소개 #glorify 등으로 이동, 사진은 public/grace-s/)·오시는길·온라인헌금(/news/offering, 계좌복사). '교회소식'은 누르면 최신 주보(/news/bulletin/latest), 하위 메뉴 공지사항·주보·사진첩·협력선교사(/news/missions: 소개 문구는 data/missions.ts, 누구나)
+- 메인 메뉴(church.ts navItems): 교회소개·예배 안내·설교·매일묵상·교회소식·GRACE+S(/news/grace-s, data/graceS.ts — 하위 메뉴 6개 G·R·A·C·E·+S 는 같은 페이지 사역 소개 #glorify 등으로 이동, 사진은 public/grace-s/)·오시는길. 온라인헌금은 예배 안내 하단(/guide#offering, 계좌복사, /news/offering 은 그리로 이동). '교회소식'은 누르면 최신 주보(/news/bulletin/latest), 하위 메뉴 공지사항·주보·사진첩·협력선교사(/news/missions: 소개 문구는 data/missions.ts, 누구나)
 - 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news '교회 소식' 관리: 공지사항·주보·그레이스 사진첩 탭). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 그레이스 사진첩(photo_albums, 저장소 albums 공개 / albums-private 승인 성도만): 소식 탭, 최신순 12개씩, 새가족 사진(members_only)은 승인 성도만. 관리자가 사진첩을 새로 만들 때 사진은 브라우저에서 긴 변 1920px JPEG로 줄여 저장소에 바로 올림(AlbumForm), 공개 범위는 처음에만 정함. NAS 주보 자동 올리기: 시놀로지 작업 스케줄러가 토요일에 tools/nas/upload_bulletin.py 실행 → 'NAS 주보 계정'(profiles.bulletin_uploader, 저장소 bulletins 올리기만 허용)으로 로그인해 올리고 nas_register_bulletin() 으로 등록(그 주일 주보가 이미 있으면 건너뜀). 설정 파일 bulletin_upload.conf 는 커밋 금지. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
 - 예배 안내(/guide): 문구는 src/data/guide.ts(공개). 시설 안내·와이파이는 2026-12 화면에서 삭제(guide_secrets·/admin/guide 는 남아 있으나 링크 없음). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
