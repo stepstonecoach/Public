@@ -48,7 +48,13 @@ export default function Header() {
   }, [pathname]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const itemActive = (item: (typeof navItems)[number]) => isActive(item.base ?? item.href);
+  // '교회소식'(/news)은 GRACE+S·온라인헌금처럼 따로 메뉴가 있는 /news 하위 페이지에서는 표시하지 않음
+  const itemActive = (item: (typeof navItems)[number]) =>
+    item.base ? isActive(item.base) && !navItems.some((o) => o !== item && !o.base && isActive(o.href)) : isActive(item.href);
+  const activeCls = (active: boolean) =>
+    `whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3 ${
+      active ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50 hover:text-brand-700"
+    }`;
   const linkCls = (href: string) =>
     `whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3 ${
       isActive(href) ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-50 hover:text-brand-700"
@@ -92,7 +98,7 @@ export default function Header() {
             item.children ? (
               // 마우스를 올리면 하위 메뉴, 누르면 대표 페이지
               <div key={item.href} className="group relative">
-                <Link href={item.href} className={linkCls(item.base ?? item.href)} aria-haspopup="true">
+                <Link href={item.href} className={activeCls(itemActive(item))} aria-haspopup="true">
                   {item.label}
                 </Link>
                 <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
@@ -108,7 +114,7 @@ export default function Header() {
                 </div>
               </div>
             ) : (
-              <Link key={item.href} href={item.href} className={linkCls(item.href)}>
+              <Link key={item.href} href={item.href} className={activeCls(itemActive(item))}>
                 {item.label}
               </Link>
             ),
