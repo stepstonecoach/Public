@@ -160,6 +160,7 @@ export type NavItem = { href: string; label: string; base?: string; children?: {
 
 export const navItems: NavItem[] = [
   { href: "/about", label: "교회소개" },
+  { href: "/guide", label: "예배 안내" },
   { href: "/sermons", label: "설교" },
   { href: "/meditation", label: "매일묵상" },
   {
@@ -175,6 +176,5 @@ export const navItems: NavItem[] = [
       { href: "/news/missions", label: "협력선교사" },
     ],
   },
-  { href: "/guide", label: "그레이스 가이드" },
   { href: "/location", label: "오시는길" },
 ];

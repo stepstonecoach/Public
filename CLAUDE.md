@@ -6,7 +6,7 @@
 - 배포: GitHub `main` push → Vercel 자동 배포. 서버 함수 지역은 서울(vercel.json regions icn1) — Supabase DB(ap-northeast-2, 서울)와 같은 곳에 둬야 빠름
 
 ## 권한 모델
-- 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 그레이스 가이드(예배 안내 포함, /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
+- 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 예배 안내(/guide — 예전 '그레이스 가이드', 메뉴는 교회소개 다음, 예배 시간표·예배 에티켓만. /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report '주간 셀, 부서 보고서' 작성(셀·부서 목록은 cells 테이블, 쉼 주간 소식 rest_note, 태신자 이름·관계·주소·연락처는 prospects jsonb) (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
@@ -20,7 +20,7 @@
 - 메인 메뉴 '교회 소식'(church.ts navItems children): 누르면 최신 주보(/news/bulletin/latest), 마우스를 올리면 공지사항·주보·사진첩·GRACE + S(/news/grace-s, 문구는 data/graceS.ts)·온라인 헌금(/news/offering, 계좌복사 버튼)·협력선교사(/news/missions: 소개 문구는 data/missions.ts, 누구나)
 - 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news '교회 소식' 관리: 공지사항·주보·그레이스 사진첩 탭). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 그레이스 사진첩(photo_albums, 저장소 albums 공개 / albums-private 승인 성도만): 소식 탭, 최신순 12개씩, 새가족 사진(members_only)은 승인 성도만. 관리자가 사진첩을 새로 만들 때 사진은 브라우저에서 긴 변 1920px JPEG로 줄여 저장소에 바로 올림(AlbumForm), 공개 범위는 처음에만 정함. NAS 주보 자동 올리기: 시놀로지 작업 스케줄러가 토요일에 tools/nas/upload_bulletin.py 실행 → 'NAS 주보 계정'(profiles.bulletin_uploader, 저장소 bulletins 올리기만 허용)으로 로그인해 올리고 nas_register_bulletin() 으로 등록(그 주일 주보가 이미 있으면 건너뜀). 설정 파일 bulletin_upload.conf 는 커밋 금지. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
-- 그레이스 가이드(/guide): 내용은 src/data/guide.ts(공개), 와이파이는 DB guide_secrets(승인 성도만 조회 — 시설 비밀번호는 누구에게도 표시하지 않음 guide/page.tsx showCodes=false, 관리자 /admin/guide 에서 수정 — 관리자 메뉴에는 없고 /guide 에서 관리자에게만 보이는 '비밀번호·와이파이 수정' 링크로 이동). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
+- 예배 안내(/guide): 문구는 src/data/guide.ts(공개). 시설 안내·와이파이는 2026-12 화면에서 삭제(guide_secrets·/admin/guide 는 남아 있으나 링크 없음). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
 - 성도 묵상(meditations): 작성 창에서 '성도들과 나누기'가 기본으로 켜져 있음(끌 수 있음, DB 기본값은 비공개). is_public=true 인 글만 승인된 성도가 열람. 관리자도 남의 비공개 묵상은 볼 수 없게 유지
