@@ -3,11 +3,26 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import { missionIntro, missionaries } from "@/data/missions";
+import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "협력선교사" };
+export const dynamic = "force-dynamic";
 
-/** 협력선교사 — 소개(누구나, data/missions.ts) */
-export default function MissionsPage() {
+/** 협력선교사 — 소개(누구나, data/missions.ts). 가정 사진은 승인 성도만(비공개 저장소 mission-photos, missions.photo_path) */
+export default async function MissionsPage() {
+  const { supabase, profile } = await getSession();
+  const photos = new Map<string, string>(); // code → 서명 주소
+  if (profile?.status === "approved") {
+    const { data } = await supabase.from("missions").select("code, photo_path").not("photo_path", "is", null);
+    const rows = (data ?? []) as { code: string | null; photo_path: string }[];
+    if (rows.length) {
+      const { data: urls } = await supabase.storage.from("mission-photos").createSignedUrls(rows.map((r) => r.photo_path), 3600);
+      rows.forEach((r, i) => {
+        const u = urls?.[i]?.signedUrl;
+        if (r.code && u) photos.set(r.code, u);
+      });
+    }
+  }
   return (
     <>
       <PageHeader title="협력선교사" description="그레이스교회가 함께 기도하며 동역하는 선교와 사역입니다." />
@@ -28,7 +43,12 @@ export default function MissionsPage() {
           <h2 className="text-xl font-bold text-gray-900">협력선교사</h2>
           <ul className="mt-4 grid gap-4 md:grid-cols-3">
             {missionaries.map((m) => (
-              <li key={m.region} className="flex flex-col rounded-2xl border border-gray-200 bg-white px-5 py-5">
+              <li key={m.region} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                {photos.get(m.code) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photos.get(m.code)} alt={`${m.names} 선교사 가정`} className="aspect-[4/3] w-full object-cover" />
+                )}
+                <div className="flex flex-1 flex-col px-5 py-5">
                 <p className="font-bold text-brand-900">
                   {m.region}
                   <span className="mx-2 text-gray-300">|</span>
@@ -41,6 +61,7 @@ export default function MissionsPage() {
                 >
                   기도편지 보러가기 →
                 </Link>
+                </div>
               </li>
             ))}
           </ul>

@@ -248,6 +248,20 @@ export async function saveMissionPrayer(_prev: ActionState, formData: FormData):
   return { ok: true, message: changed ? "기도제목을 업데이트했습니다. 셀보고서에 바로 보입니다." : "저장했습니다." };
 }
 
+/** 협력선교사 가정 사진 바꾸기 (파일은 브라우저에서 mission-photos 에 올린 뒤 경로만 저장, 예전 파일은 지움) */
+export async function setMissionPhoto(id: string, path: string | null): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  if (!id || (path !== null && !/^[0-9a-f-]{36}\/[\w.-]+$/.test(path))) return { ok: false, message: "잘못된 요청입니다." };
+  const { data: before } = await supabase.from("missions").select("photo_path").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("missions").update({ photo_path: path }).eq("id", id);
+  if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+  const old = (before as { photo_path: string | null } | null)?.photo_path;
+  if (old && old !== path) await supabase.storage.from("mission-photos").remove([old]);
+  refreshMissions();
+  revalidatePath("/news/missions");
+  return { ok: true, message: path ? "사진을 바꿨습니다." : "사진을 지웠습니다." };
+}
+
 export async function addMission(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const name = cleanCellName(str(formData, "name"));

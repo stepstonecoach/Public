@@ -1037,3 +1037,18 @@ revoke execute on function public.protect_profile_columns() from public, anon, a
 revoke execute on function public.reading_reference(date) from public, anon, authenticated;
 -- 함수 검색 경로 고정
 alter function public.touch_updated_at() set search_path = '';
+
+-- 4-12 협력선교사 가정 사진 (비공개 저장소 mission-photos, 승인 성도만 서명 주소로 열람, 관리자만 올리기)
+alter table public.missions add column if not exists photo_path text;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('mission-photos', 'mission-photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "mission-photos: 승인 성도 조회" on storage.objects;
+create policy "mission-photos: 승인 성도 조회" on storage.objects
+  for select to authenticated using (bucket_id = 'mission-photos' and public.is_approved());
+drop policy if exists "mission-photos: 관리자 올리기" on storage.objects;
+create policy "mission-photos: 관리자 올리기" on storage.objects
+  for insert to authenticated with check (bucket_id = 'mission-photos' and public.is_admin());
+drop policy if exists "mission-photos: 관리자 삭제" on storage.objects;
+create policy "mission-photos: 관리자 삭제" on storage.objects
+  for delete to authenticated using (bucket_id = 'mission-photos' and public.is_admin());

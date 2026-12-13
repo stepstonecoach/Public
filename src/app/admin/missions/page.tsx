@@ -5,10 +5,18 @@ import { requireAdmin } from "@/lib/auth";
 import { getAllCells, getMissions } from "@/lib/cells";
 import { formatDateTime } from "@/lib/format";
 import { AddMissionForm, MissionPrayerForm } from "./forms";
+import MissionPhotoForm from "./MissionPhotoForm";
 
 export default async function AdminMissionsPage() {
-  await requireAdmin();
+  const { supabase } = await requireAdmin();
   const [missions, cells] = await Promise.all([getMissions(), getAllCells()]);
+  // 선교사 가정 사진 미리보기 (비공개 저장소 → 서명 주소)
+  const photoPaths = missions.map((m) => m.photo_path).filter((p): p is string => !!p);
+  const photoUrls = new Map<string, string>();
+  if (photoPaths.length) {
+    const { data } = await supabase.storage.from("mission-photos").createSignedUrls(photoPaths, 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) photoUrls.set(d.path, d.signedUrl);
+  }
 
   return (
     <Container className="mt-8 max-w-3xl">
@@ -33,6 +41,7 @@ export default async function AdminMissionsPage() {
                 <p className="text-xs text-gray-400">{m.prayer_updated_at ? `기도제목 업데이트 ${formatDateTime(m.prayer_updated_at)}` : "기도제목 미입력"}</p>
               </div>
               <MissionPrayerForm mission={m} />
+              <MissionPhotoForm missionId={m.id} name={m.name} url={m.photo_path ? (photoUrls.get(m.photo_path) ?? null) : null} />
               <details className="mt-3 text-right">
                 <summary className="inline-block cursor-pointer list-none text-xs text-gray-400 hover:text-red-600">선교지 삭제</summary>
                 <form action={deleteMission} className="mt-2 inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm">
