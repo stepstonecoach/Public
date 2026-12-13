@@ -7,7 +7,7 @@ import { formatShortDate } from "@/lib/format";
 import { kstIso } from "@/lib/meditations";
 import type { CellReport } from "@/lib/types";
 
-export const metadata: Metadata = { title: "주간 셀보고서" };
+export const metadata: Metadata = { title: "주간 셀, 부서 보고서" };
 export const dynamic = "force-dynamic";
 
 const SAVED: Record<string, string> = {
@@ -31,7 +31,7 @@ export default async function CellReportListPage({ searchParams }: { searchParam
     <Container className="mt-8 max-w-3xl">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">주간 셀보고서</h1>
+          <h1 className="text-2xl font-bold text-gray-900">주간 셀, 부서 보고서</h1>
           <p className="mt-1 text-sm text-gray-500">셀 모임 소식과 기도제목을 교역자에게 전합니다. 제출한 보고서는 본인과 관리자만 볼 수 있습니다.</p>
         </div>
         <Link href="/cell-report/new" className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">

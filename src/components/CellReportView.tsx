@@ -22,6 +22,12 @@ export default function CellReportView({ report: r }: { report: CellReport }) {
         </p>
       </header>
 
+      {r.meeting_type === "skip" && r.rest_note && (
+        <Block title="쉼 주간 소식">
+          <p className="whitespace-pre-line text-gray-800">{r.rest_note}</p>
+        </Block>
+      )}
+
       {r.meeting_type !== "skip" && (
         <Block title="함께한 인원">
           <p className="text-gray-800">
@@ -37,18 +43,23 @@ export default function CellReportView({ report: r }: { report: CellReport }) {
 
       <Block title="말씀과 기도">
         <Item label="함께 나눈 말씀과 삶" value={r.word_life} />
-        <Item label="셀 공동 기도제목" value={r.cell_prayer} />
+        <Item label="셀, 부서 공동 기도제목" value={r.cell_prayer} />
         <Item label="교회를 위한 기도제목" value={r.church_prayer} />
-        <Item label={r.mission ? `협력선교지(${r.mission})를 위해 함께 기도한 내용` : "협력선교지를 위한 기도"} value={r.mission_prayer} />
+        <Item label={r.mission ? `협력선교지(${r.mission})를 위한 기도제목` : "협력선교지를 위한 기도제목"} value={r.mission_prayer} />
         {r.prospects.length > 0 && (
           <div className="mt-4">
-            <p className="text-sm font-semibold text-gray-600">셀원이 품고 있는 태신자</p>
+            <p className="text-sm font-semibold text-gray-600">셀원 (학생)이 품고 있는 태신자</p>
             <ul className="mt-2 space-y-2">
               {r.prospects.map((p, i) => (
                 <li key={i} className="rounded-lg bg-gray-50 px-3 py-2 text-sm">
                   <p className="font-medium text-gray-800">
-                    {p.name || "(이름 없음)"} <span className="font-normal text-gray-500">— 기도하는 셀원 {p.member || "-"}</span>
+                    {p.name || "(이름 없음)"}
+                    {p.relation && <span className="font-normal text-gray-600"> ({p.relation})</span>}
+                    <span className="font-normal text-gray-500"> — 기도하는 셀원 {p.member || "-"}</span>
                   </p>
+                  {(p.address || p.phone) && (
+                    <p className="mt-0.5 text-gray-600">{[p.address, p.phone].filter(Boolean).join(" · ")}</p>
+                  )}
                   {p.note && <p className="mt-1 whitespace-pre-line text-gray-700">{p.note}</p>}
                 </li>
               ))}

@@ -348,7 +348,8 @@ drop policy if exists "cells: 관리자 관리" on public.cells;
 create policy "cells: 관리자 관리" on public.cells
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
-insert into public.cells (name, sort_order) values ('실로암', 1) on conflict (name) do nothing;
+-- 셀·부서 목록은 관리자 '소속기관 관리'에서 관리 (2026-12: 실로암 → 실로암(남)·실로암(여), 주일학교 추가)
+insert into public.cells (name, sort_order) values ('실로암(남)', 5), ('실로암(여)', 6), ('주일학교', 8) on conflict (name) do nothing;
 
 -- 협력선교지: 셀마다 하나씩 연결, 기도제목은 관리자가 수시로 고침 (셀보고서에 보임)
 create table if not exists public.missions (
@@ -479,6 +480,10 @@ create table if not exists public.cell_reports (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
+
+-- 이번 주 쉼일 때 '쉼 주간 소식'
+alter table public.cell_reports
+  add column if not exists rest_note text check (rest_note is null or char_length(rest_note) <= 1000);
 
 -- 보고서를 낸 때의 협력선교지 이름 (나중에 셀 연결이 바뀌어도 그대로)
 alter table public.cell_reports

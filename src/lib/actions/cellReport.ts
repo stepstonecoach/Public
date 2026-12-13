@@ -25,9 +25,9 @@ export async function saveCellReport(_prev: ActionState, formData: FormData): Pr
 
   const cell = str(formData, "cell");
   const cells = await getReportCellNames();
-  if (!cell) return { ok: false, message: "셀 이름을 골라 주세요." };
+  if (!cell) return { ok: false, message: "셀이나 부서를 골라 주세요." };
   // 수정할 때는 지금 숨김 처리된 셀이라도 원래 값은 허용
-  if (!cells.includes(cell) && !id) return { ok: false, message: "목록에 있는 셀을 골라 주세요." };
+  if (!cells.includes(cell) && !id) return { ok: false, message: "목록에 있는 셀이나 부서를 골라 주세요." };
 
   const meetingDate = str(formData, "meeting_date");
   if (!isValidDate(meetingDate)) return { ok: false, message: "모임 날짜를 확인해 주세요." };
@@ -67,7 +67,8 @@ export async function saveCellReport(_prev: ActionState, formData: FormData): Pr
     cell_prayer: text(formData, "cell_prayer", 3000),
     church_prayer: text(formData, "church_prayer", 3000),
     mission,
-    mission_prayer: mission ? text(formData, "mission_prayer", 3000) : null,
+    mission_prayer: text(formData, "mission_prayer", 3000),
+    rest_note: skipped ? text(formData, "rest_note", 1000) : null,
     prospects: parseProspects(str(formData, "prospects")),
     care_request: ["none", "call", "visit"].includes(careRequest) ? careRequest : "none",
     care_note: text(formData, "care_note", 3000),

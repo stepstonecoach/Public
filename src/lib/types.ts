@@ -88,7 +88,7 @@ export type ActionState = { ok: boolean; message: string } | null;
 export type MeetingType = "offline" | "online" | "skip";
 export type CareRequest = "none" | "call" | "visit";
 export type CellAttendee = { name: string; attended: boolean };
-export type CellProspect = { member: string; name: string; note: string };
+export type CellProspect = { member: string; name: string; relation?: string; address?: string; phone?: string; note: string };
 
 export type CellReport = {
   id: string;
@@ -112,6 +112,7 @@ export type CellReport = {
   prospects: CellProspect[];
   care_request: CareRequest;
   care_note: string | null;
+  rest_note?: string | null;
   created_at: string;
   updated_at: string;
 };

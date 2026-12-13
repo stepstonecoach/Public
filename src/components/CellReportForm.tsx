@@ -16,7 +16,9 @@ type Props = {
   report?: CellReport | null;
 };
 
-/** 주간 셀보고서 작성·수정 양식 */
+const EMPTY_PROSPECT: CellProspect = { member: "", name: "", relation: "", address: "", phone: "", note: "" };
+
+/** 주간 셀, 부서 보고서 작성·수정 양식 */
 export default function CellReportForm({ cells, defaultCell, reporterName, today, missionByCell, report }: Props) {
   const [state, action, pending] = useActionState(saveCellReport, null);
   const [cell, setCell] = useState(report?.cell ?? defaultCell);
@@ -31,7 +33,7 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
   const [youth, setYouth] = useState(report?.youth_count ?? 0);
   const [newcomer, setNewcomer] = useState(report?.newcomer_count ?? 0);
   const [prospects, setProspects] = useState<CellProspect[]>(
-    report?.prospects?.length ? report.prospects : [{ member: "", name: "", note: "" }],
+    report?.prospects?.length ? report.prospects : [{ ...EMPTY_PROSPECT }],
   );
   const [care, setCare] = useState<CareRequest>(report?.care_request ?? "none");
 
@@ -68,9 +70,9 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
       {/* 모임 소식 */}
       <Card icon="calendar" title="모임 소식">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Label text="셀 이름" required>
+          <Label text="셀, 부서 이름" required>
             <select name="cell" value={cell} onChange={(e) => setCell(e.target.value)} required className={inputClass}>
-              <option value="">셀을 골라 주세요</option>
+              <option value="">셀이나 부서를 선택해 주세요</option>
               {cellOptions.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -105,6 +107,20 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
             <input type="date" name="meeting_date" required defaultValue={report?.meeting_date ?? today} max={today} className={inputClass} />
           </Label>
         </div>
+
+        {skipped && (
+          <div className="mt-5">
+            <Label text="쉼 주간 소식" optional>
+              <input
+                name="rest_note"
+                maxLength={1000}
+                defaultValue={report?.rest_note ?? ""}
+                placeholder="예) 명절이라 쉬었습니다. 다음 주에 다시 모입니다."
+                className={inputClass}
+              />
+            </Label>
+          </div>
+        )}
 
         {!skipped && (
           <div className="mt-5">
@@ -186,60 +202,95 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
           <textarea name="word_life" rows={3} maxLength={5000} defaultValue={report?.word_life ?? ""} required={!skipped} className={inputClass} />
         </Label>
         <div className="mt-5 space-y-5">
-          <Label text="셀 공동 기도제목" optional>
-            <textarea name="cell_prayer" rows={2} maxLength={3000} defaultValue={report?.cell_prayer ?? ""} className={inputClass} />
+          <Label text="셀, 부서 공동 기도제목" optional>
+            <textarea name="cell_prayer" rows={2} maxLength={3000} defaultValue={report?.cell_prayer ?? ""} placeholder="함께 기도할 제목을 적어 주세요." className={inputClass} />
           </Label>
           <Label text="교회를 위한 기도제목" optional>
-            <textarea name="church_prayer" rows={2} maxLength={3000} defaultValue={report?.church_prayer ?? ""} className={inputClass} />
+            <textarea
+              name="church_prayer"
+              rows={2}
+              maxLength={3000}
+              defaultValue={report?.church_prayer ?? ""}
+              placeholder="그레이스교회를 위해 함께 드리고 싶은 기도를 적어 주세요."
+              className={inputClass}
+            />
           </Label>
-          {mission && (
-            <div className="rounded-xl border border-leaf-100 bg-leaf-100/40 p-4">
-              <p className="text-sm font-semibold text-gray-800">
-                협력선교지 · <span className="text-leaf-700">{mission.name}</span>
-              </p>
-              {mission.prayer ? (
-                <>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-gray-700">{mission.prayer}</p>
-                  {mission.prayer_updated_at && (
-                    <p className="mt-1 text-xs text-gray-400">
-                      교회 업데이트{" "}
-                      {new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }).format(
-                        new Date(mission.prayer_updated_at),
-                      )}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="mt-2 text-sm text-gray-500">교회에서 올린 기도제목이 아직 없습니다.</p>
-              )}
-              <div className="mt-3">
-                <Label text={`${mission.name}을(를) 위해 함께 기도한 내용`} optional small>
-                  <textarea name="mission_prayer" rows={2} maxLength={3000} defaultValue={report?.mission_prayer ?? ""} className={inputClass} />
-                </Label>
-              </div>
-            </div>
-          )}
+          {/* 협력선교지를 위한 기도제목 — 셀에 연결된 선교지가 있으면 교회가 올린 기도제목도 함께 보여 줌 */}
+          <div className={mission ? "rounded-xl border border-leaf-100 bg-leaf-100/40 p-4" : ""}>
+            <Label text="협력선교지를 위한 기도제목" optional hint={mission ? `협력선교지 · ${mission.name}` : undefined}>
+              <textarea
+                name="mission_prayer"
+                rows={2}
+                maxLength={3000}
+                defaultValue={report?.mission_prayer ?? ""}
+                placeholder={mission ? `${mission.name}의 선교사 가정과 현지 교회를 위한 기도를 적어 주세요.` : "협력선교지와 선교사 가정을 위한 기도를 적어 주세요."}
+                className={inputClass}
+              />
+            </Label>
+            {mission?.prayer && (
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer text-leaf-700">교회가 올린 {mission.name} 기도제목 보기</summary>
+                <p className="mt-2 whitespace-pre-line leading-7 text-gray-700">{mission.prayer}</p>
+              </details>
+            )}
+          </div>
         </div>
 
         <div className="mt-6">
           <p className="text-sm font-semibold text-gray-800">
-            셀원이 품고 있는 태신자 <span className="font-normal text-gray-400">선택</span>
+            셀원 (학생)이 품고 있는 태신자 <span className="font-normal text-gray-400">선택</span>
           </p>
           <p className="mt-1 text-sm text-gray-500">복음을 전하고 싶어 기도하는 분이 있다면 적어 주세요. 여러 분이면 한 분씩 추가해 주세요.</p>
           <div className="mt-3 space-y-3">
             {prospects.map((p, i) => (
               <fieldset key={i} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <legend className="px-1 text-sm font-semibold text-gray-800">태신자 {i + 1}</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Label text="기도하는 셀원 이름" small>
-                    <input value={p.member} onChange={(e) => setProspect(i, { member: e.target.value })} maxLength={30} className={inputClass} />
-                  </Label>
-                  <Label text="태신자 이름 또는 별칭" small>
-                    <input value={p.name} onChange={(e) => setProspect(i, { name: e.target.value })} maxLength={30} className={inputClass} />
-                  </Label>
+                <Label text="기도하는 셀원 (학생) 이름" small>
+                  <input value={p.member} onChange={(e) => setProspect(i, { member: e.target.value })} maxLength={30} className={inputClass} />
+                </Label>
+                <p className="mt-3 mb-1 text-sm font-semibold text-gray-800">태신자 이름, 관계</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    value={p.name}
+                    onChange={(e) => setProspect(i, { name: e.target.value })}
+                    maxLength={30}
+                    placeholder="태신자 이름"
+                    aria-label="태신자 이름"
+                    className={inputClass}
+                  />
+                  <input
+                    value={p.relation ?? ""}
+                    onChange={(e) => setProspect(i, { relation: e.target.value })}
+                    maxLength={30}
+                    placeholder="관계"
+                    aria-label="관계"
+                    className={inputClass}
+                  />
+                </div>
+                <p className="mt-3 mb-1 text-sm font-semibold text-gray-800">
+                  태신자 주소, 연락처 <span className="text-xs font-normal text-gray-400">선택</span>
+                </p>
+                <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+                  <input
+                    value={p.address ?? ""}
+                    onChange={(e) => setProspect(i, { address: e.target.value })}
+                    maxLength={200}
+                    placeholder="주소"
+                    aria-label="태신자 주소"
+                    className={inputClass}
+                  />
+                  <input
+                    type="tel"
+                    value={p.phone ?? ""}
+                    onChange={(e) => setProspect(i, { phone: e.target.value })}
+                    maxLength={30}
+                    placeholder="연락처"
+                    aria-label="태신자 연락처"
+                    className={inputClass}
+                  />
                 </div>
                 <div className="mt-3">
-                  <Label text="기도제목이나 최근 만남 소식" small optional>
+                  <Label text="기도제목이나 최근 만남 소식" small>
                     <textarea
                       value={p.note}
                       onChange={(e) => setProspect(i, { note: e.target.value })}
@@ -254,7 +305,7 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
                   <button
                     type="button"
                     onClick={() =>
-                      setProspects((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== i) : [{ member: "", name: "", note: "" }]))
+                      setProspects((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== i) : [{ ...EMPTY_PROSPECT }]))
                     }
                     className="text-sm text-gray-600 underline hover:text-red-600"
                   >
@@ -267,7 +318,7 @@ export default function CellReportForm({ cells, defaultCell, reporterName, today
           {prospects.length < MAX_PROSPECTS && (
             <button
               type="button"
-              onClick={() => setProspects((prev) => [...prev, { member: "", name: "", note: "" }])}
+              onClick={() => setProspects((prev) => [...prev, { ...EMPTY_PROSPECT }])}
               className="mt-3 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >
               + 태신자 추가

@@ -9,7 +9,7 @@
 - 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 그레이스 가이드(예배 안내 포함, /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
-- 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report 주간 셀보고서 작성 (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
+- 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report '주간 셀, 부서 보고서' 작성(셀·부서 목록은 cells 테이블, 쉼 주간 소식 rest_note, 태신자 이름·관계·주소·연락처는 prospects jsonb) (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
 - 협력선교지(missions, cells.mission_id): 셀마다 선교지 연결, 기도제목은 관리자가 /admin/missions 에서 업데이트 → 셀보고서에 표시. 보고서에는 낸 때의 선교지 이름(cell_reports.mission)을 기록
 - 선교 기도편지(mission_letters, 비공개 저장소 mission-letters): 승인 성도만 /news/missions/[code] 에서 열람(서명 주소). 협력선교사 소개(data/missions.ts code)와 missions.code 로 연결 — 실제 선교지 이름은 코드에 적지 않음. 관리자는 선교기도제목 › '기도편지 업로드'(/admin/missions/[id]/letters). NAS 자동: 같은 스크립트가 LETTERS_BASE/{선교지 이름}/파일 중 안 올린 것만 nas_register_mission_letter() 로 등록(source_key 중복 방지)
 - 그레이스 달력(calendar_events: 아무 날짜의 행사·모임 + 시간·장소·매주 반복 추가, sunday_duties): 누구나 조회(첫 화면 달력 + 아래 '앞으로 2주 일정'), 관리자만 수정 (/admin/calendar, '달력 일괄 업데이트': 기간의 매일을 엑셀로 내려받아 행사·모임과 주일 담당자를 한꺼번에 올림)

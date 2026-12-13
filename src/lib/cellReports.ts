@@ -43,9 +43,12 @@ export function parseProspects(raw: string): CellProspect[] {
       .map((p) => ({
         member: clip(p?.member, 30),
         name: clip(p?.name, 30),
+        relation: clip(p?.relation, 30),
+        address: clip(p?.address, 200),
+        phone: clip(p?.phone, 30),
         note: String(p?.note ?? "").trim().slice(0, 1000),
       }))
-      .filter((p) => p.member || p.name || p.note)
+      .filter((p) => p.member || p.name || p.relation || p.address || p.phone || p.note)
       .slice(0, MAX_PROSPECTS);
   } catch {
     return [];

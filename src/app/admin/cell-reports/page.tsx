@@ -58,7 +58,7 @@ export default async function AdminCellReportsPage({ searchParams }: { searchPar
     <Container className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">주간 셀보고서</h1>
+          <h1 className="text-2xl font-bold text-gray-900">주간 셀, 부서 보고서</h1>
           <p className="mt-1 text-sm text-gray-500">
             셀리더가 제출한 보고서입니다. 셀리더 지정은 성도 관리 › 성도 정보에서 합니다.
           </p>
