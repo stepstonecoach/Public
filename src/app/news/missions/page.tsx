@@ -46,7 +46,7 @@ export default async function MissionsPage() {
               <li key={m.region} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
                 {photos.get(m.code) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photos.get(m.code)} alt={`${m.names} 선교사 가정`} className="aspect-[4/3] w-full object-cover" />
+                  <img src={photos.get(m.code)} alt={`${m.names} 선교사 가정`} className="aspect-square w-full object-cover" />
                 )}
                 <div className="flex flex-1 flex-col px-5 py-5">
                 <p className="font-bold text-brand-900">
