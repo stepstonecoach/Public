@@ -48,10 +48,13 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
     }
   }, [open, initial]);
 
-  // 입력할 때마다 임시 저장
+  // 입력할 때마다 임시 저장 — 이 창에서 실제로 글을 고쳤을 때만
+  // (다른 탭에 열려 있던 창이 본문 범위만 채우면서 이미 저장한 글을 임시 저장으로 되살리지 않도록)
   useEffect(() => {
-    if (open) saveDraft(draft);
-  }, [open, draft]);
+    if (!open) return;
+    if (draft.content === initial.content && draft.prayer === initial.prayer && draft.isPublic === initial.isPublic) return;
+    saveDraft(draft);
+  }, [open, draft, initial]);
 
   // 날짜가 정해지면 그날의 본문 불러오기
   useEffect(() => {

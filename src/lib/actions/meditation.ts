@@ -75,8 +75,23 @@ export async function saveMeditation(input: MeditationInput): Promise<Meditation
     is_public: Boolean(input.isPublic),
   };
 
-  const { data, error } = input.id
-    ? await supabase.from("meditations").update(row).eq("id", input.id).eq("user_id", user.id).select("id").maybeSingle()
+  // 같은 날 같은 내용이 이미 저장돼 있으면 새로 만들지 않고 그 글을 고침
+  // (다른 탭·기기에 남아 있던 임시 저장 글을 다시 저장해 두 번 올라가는 것을 막음)
+  let targetId = input.id;
+  if (!targetId) {
+    const { data: same } = await supabase
+      .from("meditations")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("meditation_date", date)
+      .eq("content", content)
+      .limit(1)
+      .maybeSingle();
+    if (same) targetId = (same as { id: string }).id;
+  }
+
+  const { data, error } = targetId
+    ? await supabase.from("meditations").update(row).eq("id", targetId).eq("user_id", user.id).select("id").maybeSingle()
     : await supabase.from("meditations").insert({ ...row, user_id: user.id }).select("id").single();
 
   if (error || !data) {
@@ -88,7 +103,7 @@ export async function saveMeditation(input: MeditationInput): Promise<Meditation
   return {
     ok: true,
     id: (data as { id: string }).id,
-    message: input.id ? "묵상을 수정했습니다." : "묵상을 저장했습니다. 은혜가 가득한 하루 되세요!",
+    message: input.id ? "묵상을 수정했습니다." : targetId ? "이미 저장된 묵상입니다. 같은 글을 한 번만 남겼습니다." : "묵상을 저장했습니다. 은혜가 가득한 하루 되세요!",
   };
 }
 
