@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 /** 협력선교사 기도편지 — 승인된 성도만 (편지·파일 모두 RLS 로 보호) */
 export default async function MissionLettersPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  if (code === "TU") redirect("/news/missions/GE"); // 예전 주소
+  const old: Record<string, string> = { TU: "GE", F: "FR", C: "KH" }; // 예전 주소
+  if (old[code]) redirect(`/news/missions/${old[code]}`);
   const m = missionaries.find((x) => x.code === code);
   if (!m) notFound();
 
