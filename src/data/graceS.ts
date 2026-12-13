@@ -44,7 +44,7 @@ export const graceSections: { no: string; title: string; items: GraceMinistry[] 
       { id: "equip", letter: "E", word: "Equip", area: "양육·교육", menu: "E-Equip 양육·교육", focus: true, photo: "/grace-s/e.jpg",
         title: "예수님의 제자를 세웁니다",
         text: "“엄마는 오늘 어떤 말씀 들었어?” 아이의 물음에 어른도 자신이 들은 말씀을 들려줍니다. 가정과 교회에서 온 세대가 함께 성경을 배우고 예수님을 따르는 법을 익힙니다." },
-      { id: "support", letter: "+S", word: "Support", area: "행정·재정·시설·미디어", menu: "+S-Support 행정·재정", photo: "/grace-s/s.jpg",
+      { id: "support", letter: "+S", word: "Support", area: "행정·재정", menu: "+S-Support 행정·재정", photo: "/grace-s/s.jpg",
         title: "모든 사역을 뒷받침합니다",
         text: "처음 오신 분이 예배실을 찾도록 안내문을 살피고, 맨 뒷자리에서도 말씀이 잘 들리는지 확인합니다. 공간을 돌보고 헌금을 투명하게 관리해 각 사역에 필요한 것을 제때 준비합니다." },
     ],
