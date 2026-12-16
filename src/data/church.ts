@@ -28,7 +28,7 @@ export const yearlyMottos: Record<number, string> = {
  * 비밀번호 찾기(재설정 메일) 사용 여부
  * Supabase 메일 서버(Gmail SMTP) 설정을 마친 뒤 true 로 바꾸면 로그인 화면에 링크가 보입니다.
  */
-export const passwordResetEnabled = false;
+export const passwordResetEnabled = true;
 
 /** 표어 캘리그라피 이미지 (public/motto, 투명 배경) — 없는 해는 글자로 표시 */
 export const mottoImages: Record<number, { light: string; dark: string; width: number; height: number }> = {
