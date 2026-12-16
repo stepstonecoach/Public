@@ -22,7 +22,7 @@ export default async function HomePage() {
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">
         <Container className="py-4 sm:py-16">
-          {/* 교회 이름은 헤더에 있으므로 생략. 순서: 비전 문구 → 표어 캘리그라피 → 예배 안내 → 버튼
+          {/* 교회 이름은 헤더에 있으므로 생략. 순서: 비전 문구 → 표어 캘리그라피 → 예배 안내 → '처음 오시는 분' 버튼(주소·주차 안내 포함)
               휴대폰은 비전 문구만 오른쪽(글은 왼쪽 정렬), 예배 안내·버튼은 왼쪽. PC는 모두 왼쪽 */}
           <h1 className="ml-auto w-fit text-left text-[1.05rem] font-bold leading-[1.25] text-accent-300 sm:ml-0 sm:whitespace-nowrap sm:text-[1.6rem] sm:leading-tight">
             <span className="sr-only">{church.fullName} — </span>
@@ -64,9 +64,6 @@ export default async function HomePage() {
             <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
               <Link href="/welcome" className="rounded-lg bg-accent-500 px-3.5 py-1.5 text-sm font-semibold text-brand-900 hover:bg-accent-300 sm:px-5 sm:py-3 sm:text-base">
                 처음 오시는 분
-              </Link>
-              <Link href="/location" className="rounded-lg border border-white/40 px-3.5 py-1.5 text-sm font-semibold hover:bg-white/10 sm:px-5 sm:py-3 sm:text-base">
-                오시는 길
               </Link>
             </div>
           </div>

@@ -32,6 +32,12 @@ export default function WelcomePage() {
                 </a>
               </dd>
             </div>
+            {church.directions.parking && (
+              <div className="flex gap-3">
+                <dt className="w-16 shrink-0 font-semibold text-brand-700">주차</dt>
+                <dd>{church.directions.parking}</dd>
+              </div>
+            )}
           </dl>
           <div className="mt-4">
             <VisitActions />
