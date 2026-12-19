@@ -47,8 +47,10 @@ export default function NextGenCard({ id }: { id: string }) {
   const [g, setG] = useState<NextGenWeek>(weeks[0]);
   const [page, setPage] = useState(1);
   const cardRef = useRef<HTMLDivElement>(null);
-  const pages = Math.max(1, Math.ceil(weeks.length / PAGE_SIZE));
-  const list = weeks.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // 목록에는 지금 보고 있는 카드를 빼고 나머지 주만 (1편뿐이면 목록 없음)
+  const others = weeks.filter((w) => w.sermonDate !== g.sermonDate);
+  const pages = Math.max(1, Math.ceil(others.length / PAGE_SIZE));
+  const list = others.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const [y, m, d] = g.sermonDate.split("-");
   const show = (w: NextGenWeek) => {
     setG(w);
@@ -99,10 +101,11 @@ export default function NextGenCard({ id }: { id: string }) {
         </div>
       </div>
 
-      {/* 지난 카드 목록 */}
+      {/* 다른 주 카드 목록 */}
+      {list.length > 0 && (
       <ul className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
         {list.map((w) => {
-          const active = w.sermonDate === g.sermonDate;
+          const active = false;
           return (
             <li key={w.sermonDate}>
               <button
@@ -135,6 +138,7 @@ export default function NextGenCard({ id }: { id: string }) {
           );
         })}
       </ul>
+      )}
 
       {pages > 1 && (
         <nav className="mt-3 flex items-center justify-center gap-0.5 text-sm" aria-label="다음세대와 함께 페이지">
