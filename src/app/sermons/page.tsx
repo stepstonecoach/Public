@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
+import NextGenCard from "@/components/NextGenCard";
 import VideoSection from "@/components/VideoSection";
 import { church } from "@/data/church";
 import { getVideos } from "@/lib/videos";
@@ -19,13 +20,20 @@ export default async function SermonsPage() {
           <a href="#sermon" className="rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700">
             주일 설교
           </a>
+          <a href="#nextgen" className="rounded-full bg-leaf-100 px-3 py-1.5 font-medium text-leaf-700">
+            다음세대와 함께
+          </a>
           <a href="#prayer" className="rounded-full bg-accent-100 px-3 py-1.5 font-medium text-accent-700">
             기도회
           </a>
         </nav>
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
           <VideoSection id="sermon" title="주일 설교" videos={sermons} />
-          <VideoSection id="prayer" title="기도회" videos={prayers} />
+          {/* 휴대폰: 주일 설교 → 다음세대와 함께 → 기도회 / PC: 오른쪽 칸 위에 카드, 아래 기도회 */}
+          <div className="space-y-12 lg:space-y-10">
+            <NextGenCard id="nextgen" />
+            <VideoSection id="prayer" title="기도회" videos={prayers} />
+          </div>
         </div>
         <p className="mt-10 text-center text-sm text-gray-500">
           모든 영상은{" "}
