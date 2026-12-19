@@ -55,10 +55,11 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
           ["notice", `공지사항 ${notices.length}`],
           ["bulletin", `주보 ${bulletins.length}`],
           ["album", `그레이스 사진첩 ${albumTotal}`],
+          ["prayers", "중보기도제목"],
         ].map(([v, label]) => (
           <Link
             key={v}
-            href={`/admin/news?tab=${v}`}
+            href={v === "prayers" ? "/admin/news/prayers" : `/admin/news?tab=${v}`}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === v ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500"}`}
           >
             {label}

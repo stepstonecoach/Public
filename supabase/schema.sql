@@ -1052,3 +1052,18 @@ create policy "mission-photos: 관리자 올리기" on storage.objects
 drop policy if exists "mission-photos: 관리자 삭제" on storage.objects;
 create policy "mission-photos: 관리자 삭제" on storage.objects
   for delete to authenticated using (bucket_id = 'mission-photos' and public.is_admin());
+
+-- 4-13 중보기도제목 (주별, 기도회 영상 끝 '금주의 기도제목'). 등록교인(승인 성도)만 조회, 관리자만 작성
+create table if not exists public.prayer_topics (
+  week_start date primary key,            -- 그 주 월요일
+  period text not null default '',        -- 화면 표기, 예: 2026.12.15-18.
+  items text[] not null default '{}',
+  video_id text,                          -- 참고한 기도회 영상
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.prayer_topics enable row level security;
+drop policy if exists "prayer_topics: 승인 성도 조회" on public.prayer_topics;
+create policy "prayer_topics: 승인 성도 조회" on public.prayer_topics for select to authenticated using (public.is_approved());
+drop policy if exists "prayer_topics: 관리자 관리" on public.prayer_topics;
+create policy "prayer_topics: 관리자 관리" on public.prayer_topics for all to authenticated using (public.is_admin()) with check (public.is_admin());

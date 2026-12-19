@@ -170,6 +170,7 @@ export const navItems: NavItem[] = [
     children: [
       { href: "/news?tab=notice", label: "공지사항" },
       { href: "/news?tab=bulletin", label: "주보" },
+      { href: "/news/prayers", label: "중보기도제목" },
       { href: "/news?tab=album", label: "그레이스 사진첩" },
     ],
   },

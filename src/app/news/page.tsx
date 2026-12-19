@@ -20,7 +20,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title="교회 소식" description="교회 공지사항과 주보, 그레이스 사진첩을 전해 드립니다." />
+      <PageHeader title="교회 소식" description="교회 공지사항과 주보, 중보기도제목, 그레이스 사진첩을 전해 드립니다." />
       <Container className={`mt-8 ${tab === "notice" ? "max-w-3xl" : "max-w-5xl"}`}>
         <NewsTabs active={tab} />
         {tab === "notice" ? <NoticeList page={page} /> : tab === "bulletin" ? <BulletinList page={page} /> : <AlbumList page={page} />}

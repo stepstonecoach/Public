@@ -3,6 +3,7 @@ import Link from "next/link";
 const TABS = [
   ["notice", "공지사항", "/news?tab=notice"],
   ["bulletin", "주보", "/news?tab=bulletin"],
+  ["prayers", "중보기도제목", "/news/prayers"],
   ["album", "그레이스 사진첩", "/news?tab=album"],
 ] as const;
 
