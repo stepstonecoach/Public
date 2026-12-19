@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth";
 export const metadata: Metadata = { title: "중보기도제목" };
 export const dynamic = "force-dynamic";
 
-const PER_PAGE = 8;
+const PER_PAGE = 3;
 type Row = { week_start: string; period: string; items: string[]; video_id: string | null };
 
 /** 중보기도제목 — 주별, 최신 먼저. 등록교인(승인 성도)만 (RLS 로도 막힘) */
@@ -54,11 +54,6 @@ export default async function PrayersPage({ searchParams }: { searchParams: Prom
                     <h2 className="font-bold text-brand-800">
                       금주의 기도제목 <span className="font-semibold text-gray-600">({r.period || r.week_start})</span>
                     </h2>
-                    {r.video_id && (
-                      <a href={`https://www.youtube.com/watch?v=${r.video_id}`} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-700 hover:underline">
-                        기도회 영상 ↗
-                      </a>
-                    )}
                   </div>
                   <ol className="mt-2 space-y-1.5 text-gray-800">
                     {r.items.map((t, n) => (
