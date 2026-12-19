@@ -56,6 +56,7 @@ export default function NextGenPage() {
                       ))}
                     </dl>
                   )}
+                  {d.highlights.length > 0 && (
                   <div>
                     <p className="font-semibold text-brand-700">함께하는 일</p>
                     <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -66,6 +67,7 @@ export default function NextGenPage() {
                       ))}
                     </ul>
                   </div>
+                  )}
                 </div>
               </div>
 

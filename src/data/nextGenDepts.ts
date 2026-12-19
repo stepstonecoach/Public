@@ -30,7 +30,7 @@ export const depts: Dept[] = [
       { label: "예배", value: "주일 오전 11:00" },
       { label: "장소", value: "3층 비젼홀" },
     ],
-    highlights: ["여름성경학교", "말씀암송대회", "유아세례 · 어린이 주일"],
+    highlights: [],
     photos: [
       { path: "2026-07-25/old-1051-03.jpg", caption: "여름성경학교 찬양" },
       { path: "2026-07-25/old-1051-18.jpg", caption: "말씀에 귀 기울이는 아이들" },
