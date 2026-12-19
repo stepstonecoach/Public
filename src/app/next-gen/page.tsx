@@ -39,12 +39,13 @@ export default function NextGenPage() {
                 <p className="text-sm font-semibold text-brand-700 sm:text-base">{d.lead}</p>
               </div>
 
-              <div className="mt-5 grid gap-6 md:grid-cols-[1fr_16rem]">
+              <div className={`mt-5 grid gap-6 ${d.info.length || d.highlights.length ? "md:grid-cols-[1fr_16rem]" : ""}`}>
                 <div className="space-y-3 leading-8 text-gray-800">
                   {d.paragraphs.map((p) => (
                     <p key={p}>{p}</p>
                   ))}
                 </div>
+                {(d.info.length > 0 || d.highlights.length > 0) && (
                 <div className="space-y-3 rounded-2xl bg-brand-50/70 p-4 text-sm">
                   {d.info.length > 0 && (
                     <dl className="space-y-1.5">
@@ -69,6 +70,7 @@ export default function NextGenPage() {
                   </div>
                   )}
                 </div>
+                )}
               </div>
 
               <ul className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">

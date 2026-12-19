@@ -48,7 +48,7 @@ export const depts: Dept[] = [
       "여름과 겨울 수련회, 아웃팅을 통해 예배의 감격을 함께 경험하고, 서로의 이야기를 들으며 믿음의 친구로 자라 갑니다.",
     ],
     info: [],
-    highlights: ["하계 수련회", "동계 수련회", "아웃팅"],
+    highlights: [],
     photos: [
       { path: "2026-08-05/old-1052-01.jpg", caption: "학생부 하계 수련회" },
       { path: "2026-08-05/old-1052-04.jpg", caption: "수련회 찬양 집회" },
