@@ -1,4 +1,13 @@
-import { nextGen, type NextGenLine } from "@/data/nextGen";
+"use client";
+
+import { useRef, useState } from "react";
+import { nextGenWeeks, type NextGenLine, type NextGenWeek } from "@/data/nextGen";
+
+const PAGE_SIZE = 5;
+const dateLabel = (d: string) => {
+  const [y, m, day] = d.split("-").map(Number);
+  return `${y}.${String(m).padStart(2, "0")}.${String(day).padStart(2, "0")}`;
+};
 
 /** 생활 속 네 순간 아이콘 (일어날 때·앉았을 때·길을 갈 때·누웠을 때 — 신 6:7) */
 function Icon({ name }: { name: NextGenLine["icon"] }) {
@@ -32,25 +41,34 @@ function Icon({ name }: { name: NextGenLine["icon"] }) {
   }
 }
 
-/** 설교 페이지 '다음세대와 함께' — 주일 설교를 가정에서 자녀와 나누는 카드 (문구: data/nextGen.ts) */
+/** 설교 페이지 '다음세대와 함께' — 위: 카드(기본은 최신 주) / 아래: 지난 카드 목록 5개씩 + 숫자 탭 (문구: data/nextGen.ts) */
 export default function NextGenCard({ id }: { id: string }) {
-  const g = nextGen;
+  const weeks = nextGenWeeks;
+  const [g, setG] = useState<NextGenWeek>(weeks[0]);
+  const [page, setPage] = useState(1);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const pages = Math.max(1, Math.ceil(weeks.length / PAGE_SIZE));
+  const list = weeks.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const [y, m, d] = g.sermonDate.split("-");
+  const show = (w: NextGenWeek) => {
+    setG(w);
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   return (
     <section id={id} className="scroll-mt-20" aria-labelledby={`${id}-title`}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 id={`${id}-title`} className="text-xl font-bold text-gray-900">
           다음세대와 함께
         </h2>
-        <span className="text-sm text-gray-500">
-          {y}. {Number(m)}. {Number(d)} 주일 설교
-        </span>
+        <span className="text-sm text-gray-500">{weeks.length}편</span>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <div ref={cardRef} className="scroll-mt-20 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         {/* 주제 · 요절 */}
         <div className="space-y-1.5 px-5 py-4 text-sm leading-6 sm:px-6">
-          <p className="text-xs font-semibold text-accent-700">「{g.sermonTitle}」 설교를 자녀와 함께 나눠요</p>
+          <p className="text-xs font-semibold text-accent-700">
+            {y}. {Number(m)}. {Number(d)} 주일 설교 「{g.sermonTitle}」를 자녀와 함께 나눠요
+          </p>
           <p>
             <span className="mr-1.5 font-bold text-brand-800">주제</span>
             <span className="text-gray-800">{g.theme}</span> <span className="text-gray-500">({g.themeRef})</span>
@@ -80,6 +98,65 @@ export default function NextGenCard({ id }: { id: string }) {
           </ul>
         </div>
       </div>
+
+      {/* 지난 카드 목록 */}
+      <ul className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        {list.map((w) => {
+          const active = w.sermonDate === g.sermonDate;
+          return (
+            <li key={w.sermonDate}>
+              <button
+                type="button"
+                onClick={() => show(w)}
+                aria-current={active ? "true" : undefined}
+                className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition ${active ? "bg-brand-50" : "hover:bg-gray-50"}`}
+              >
+                {w.videoId ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`https://i.ytimg.com/vi/${w.videoId}/mqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-24 shrink-0 rounded-md bg-gray-100 object-cover sm:w-28"
+                  />
+                ) : (
+                  <span className="flex aspect-video w-24 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600 sm:w-28">
+                    <Icon name="wake" />
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-gray-500">{dateLabel(w.sermonDate)} 주일</span>
+                  <span className={`line-clamp-1 font-semibold ${active ? "text-brand-800" : "text-gray-900"}`}>{w.sermonTitle}</span>
+                  <span className="line-clamp-1 text-xs text-gray-500">{w.theme}</span>
+                </span>
+                {active && <span className="shrink-0 text-xs font-semibold text-brand-700">보는 중</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {pages > 1 && (
+        <nav className="mt-3 flex items-center justify-center gap-0.5 text-sm" aria-label="다음세대와 함께 페이지">
+          <button type="button" onClick={() => setPage(page - 1)} disabled={page === 1} aria-label="이전 페이지" className="rounded-md px-1.5 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-30">
+            ‹
+          </button>
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => setPage(n)}
+              aria-current={n === page ? "page" : undefined}
+              className={`min-w-7 rounded-md px-1.5 py-1 font-medium ${n === page ? "bg-brand-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+            >
+              {n}
+            </button>
+          ))}
+          <button type="button" onClick={() => setPage(page + 1)} disabled={page === pages} aria-label="다음 페이지" className="rounded-md px-1.5 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-30">
+            ›
+          </button>
+        </nav>
+      )}
     </section>
   );
 }

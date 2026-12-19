@@ -1,12 +1,25 @@
 /**
  * 설교 페이지 '다음세대와 함께' 카드 (주일 설교를 가정에서 자녀와 나누도록 요약).
- * 매주 바꿀 때는 이 파일만 고치면 됨. 요절은 개역개정(대한성서공회 사용 허락) 한 절만 적음.
+ * 매주 새 카드를 배열 맨 앞에 추가(최신이 먼저). 요절은 개역개정(대한성서공회 사용 허락) 한 절만 적음.
+ * videoId: 그 주일 설교 유튜브 영상 id (목록 썸네일용, 없으면 생략)
  */
 export type NextGenLine = { when: string; guide: string; text: string; icon: "wake" | "meal" | "road" | "sleep" };
+export type NextGenWeek = {
+  sermonDate: string;
+  sermonTitle: string;
+  videoId?: string;
+  theme: string;
+  themeRef: string;
+  verse: string;
+  verseRef: string;
+  lines: NextGenLine[];
+};
 
-export const nextGen = {
+export const nextGenWeeks: NextGenWeek[] = [
+  {
   sermonDate: "2026-12-13",
   sermonTitle: "건강한 교회의 본질을 위하여",
+  videoId: "UMbimgQ6alE",
   theme: "어려움을 디딤돌 삼아, 뿌리부터 튼튼하게 세워 가는 건강한 교회",
   themeRef: "행 6:1-7",
   verse: "하나님의 말씀이 점점 왕성하여 예루살렘에 있는 제자의 수가 더 심히 많아지고 허다한 제사장의 무리도 이 도에 복종하니라",
@@ -36,5 +49,6 @@ export const nextGen = {
       guide: "잠자리에서 자녀를 안고 기도해 주세요.",
       text: "성령님, 우리 아이를 지혜로 채워 주셔서 교회를 세우는 일꾼이 되게 해 주세요.",
     },
-  ] as NextGenLine[],
-};
+  ],
+  },
+];
