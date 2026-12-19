@@ -1067,3 +1067,25 @@ drop policy if exists "prayer_topics: 승인 성도 조회" on public.prayer_top
 create policy "prayer_topics: 승인 성도 조회" on public.prayer_topics for select to authenticated using (public.is_approved());
 drop policy if exists "prayer_topics: 관리자 관리" on public.prayer_topics;
 create policy "prayer_topics: 관리자 관리" on public.prayer_topics for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 4-14 설교 페이지 '다음세대와 함께' 카드 (주일 설교를 가정에서 자녀와 나누는 요약). 누구나 조회, 관리자만 작성
+create table if not exists public.next_gen_cards (
+  sermon_date date primary key,
+  sermon_title text not null default '',
+  video_id text,
+  theme text not null default '',
+  theme_ref text not null default '',
+  verse text not null default '',
+  verse_ref text not null default '',
+  wake text not null default '',   -- 일어날 때
+  meal text not null default '',   -- 앉았을 때
+  road text not null default '',   -- 길을 갈 때
+  sleep text not null default '',  -- 누웠을 때
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.next_gen_cards enable row level security;
+drop policy if exists "next_gen_cards: 누구나 조회" on public.next_gen_cards;
+create policy "next_gen_cards: 누구나 조회" on public.next_gen_cards for select to anon, authenticated using (true);
+drop policy if exists "next_gen_cards: 관리자 관리" on public.next_gen_cards;
+create policy "next_gen_cards: 관리자 관리" on public.next_gen_cards for all to authenticated using (public.is_admin()) with check (public.is_admin());

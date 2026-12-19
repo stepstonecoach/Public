@@ -12,6 +12,7 @@ const tabs = [
   { href: "/admin/cell-reports", label: "셀보고서" },
   { href: "/admin/calendar", label: "그레이스 달력" },
   { href: "/admin/videos", label: "설교 영상" },
+  { href: "/admin/nextgen", label: "다음세대와 함께" },
   { href: "/admin/news", label: "교회 소식" },
   { href: "/admin/cells", label: "소속기관 관리" },
   { href: "/admin/missions", label: "선교기도제목" },

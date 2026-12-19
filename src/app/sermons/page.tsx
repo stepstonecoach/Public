@@ -5,12 +5,21 @@ import NextGenCard from "@/components/NextGenCard";
 import VideoSection from "@/components/VideoSection";
 import { church } from "@/data/church";
 import { getVideos } from "@/lib/videos";
+import { NEXTGEN_COLUMNS, type NextGenCardRow } from "@/data/nextGen";
+import { createPublicClient } from "@/lib/supabase/public";
+
+async function getNextGenCards(): Promise<NextGenCardRow[]> {
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data } = await supabase.from("next_gen_cards").select(NEXTGEN_COLUMNS).order("sermon_date", { ascending: false }).limit(200);
+  return (data ?? []) as NextGenCardRow[];
+}
 
 export const metadata: Metadata = { title: "설교" };
 export const revalidate = 600; // 새 영상은 자동 동기화 때 바로 반영, 그 밖에도 10분마다 새로 읽음
 
 export default async function SermonsPage() {
-  const [sermons, prayers] = await Promise.all([getVideos("sermon"), getVideos("prayer")]);
+  const [sermons, prayers, nextGen] = await Promise.all([getVideos("sermon"), getVideos("prayer"), getNextGenCards()]);
 
   return (
     <>
@@ -20,9 +29,9 @@ export default async function SermonsPage() {
           <a href="#sermon" className="rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700">
             주일 설교
           </a>
-          <a href="#nextgen" className="rounded-full bg-leaf-100 px-3 py-1.5 font-medium text-leaf-700">
+          {nextGen.length > 0 && <a href="#nextgen" className="rounded-full bg-leaf-100 px-3 py-1.5 font-medium text-leaf-700">
             다음세대와 함께
-          </a>
+          </a>}
           <a href="#prayer" className="rounded-full bg-accent-100 px-3 py-1.5 font-medium text-accent-700">
             기도회
           </a>
@@ -31,7 +40,7 @@ export default async function SermonsPage() {
           <VideoSection id="sermon" title="주일 설교" videos={sermons} />
           {/* 휴대폰: 주일 설교 → 다음세대와 함께 → 기도회 / PC: 오른쪽 칸 위에 카드, 아래 기도회 */}
           <div className="space-y-12 lg:space-y-10">
-            <NextGenCard id="nextgen" />
+            <NextGenCard id="nextgen" cards={nextGen} />
             <VideoSection id="prayer" title="기도회" videos={prayers} />
           </div>
         </div>
