@@ -22,6 +22,7 @@
 - 소식(notices, bulletins + 공개 저장소 bulletins): 누구나 조회, 관리자만 작성(/admin/news '교회 소식' 관리: 공지사항·주보·그레이스 사진첩 탭). 주보는 갤러리(thumb_path 미리보기)로 12개씩. 그레이스 사진첩(photo_albums, 저장소 albums 공개 / albums-private 승인 성도만): 소식 탭, 최신순 12개씩, 새가족 사진(members_only)은 승인 성도만. 관리자가 사진첩을 새로 만들 때 사진은 브라우저에서 긴 변 1920px JPEG로 줄여 저장소에 바로 올림(AlbumForm), 공개 범위는 처음에만 정함. NAS 주보 자동 올리기: 시놀로지 작업 스케줄러가 토요일에 tools/nas/upload_bulletin.py 실행 → 'NAS 주보 계정'(profiles.bulletin_uploader, 저장소 bulletins 올리기만 허용)으로 로그인해 올리고 nas_register_bulletin() 으로 등록(그 주일 주보가 이미 있으면 건너뜀). 설정 파일 bulletin_upload.conf 는 커밋 금지. 기존 홈페이지 주보는 /api/admin/bulletins/migrate 로 옮김(관리자 전용) 팝업 공지는 첫 화면 '오늘의 묵상' 팝업이 닫힌 뒤 표시
 - 중보기도제목(prayer_topics, 주별 week_start=월요일): 등록교인(승인 성도)만 /news/prayers 열람, 최신 먼저 3주씩(영상 링크 없음). 관리자는 /admin/news/prayers 에서 입력(한 줄에 하나). 내용은 매주 화요일 기도회 영상 끝 '금주의 기도제목'
 - 묵상 나눔 댓글(meditation_comments): 승인 성도가 공개 묵상에 작성, 본인·묵상 작성자·관리자 삭제. 이름은 shared_meditation_comments() 로만 조회
+- 백업: 저장소 파일은 tools/backup/backup_storage.py (관리자 계정으로 로그인, 비밀번호는 실행 때 입력·저장 안 함, 이미 받은 파일은 건너뜀). DB 는 supabase db dump/pg_dump 로 따로
 - 예배 안내(/guide): 문구는 src/data/guide.ts(공개). 시설 안내·와이파이는 2026-12 화면에서 삭제(guide_secrets·/admin/guide 는 남아 있으나 링크 없음). 저장소가 공개이므로 비밀 값을 코드·schema.sql 에 적지 않음
 - 서버 컴포넌트/액션에서는 반드시 `requireApproved()` / `requireAdmin()` 호출 (proxy만으로 보호하지 않음)
 - DB 권한은 `supabase/schema.sql` 의 RLS 정책이 최종 방어선. 테이블을 추가하면 RLS도 함께 작성
