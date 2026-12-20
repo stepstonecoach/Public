@@ -26,7 +26,7 @@ const GUIDE: Record<Exclude<Platform, "installed">, { title: string; steps: Reac
     title: "아이폰 (사파리)",
     steps: [
       <>
-        화면 아래 가운데 <ShareIcon /> <Key>공유</Key> 버튼을 누르세요.
+        화면 아래 <ShareIcon /> <Key>공유</Key> 버튼을 누르세요. 공유 버튼이 안 보이면 주소창 옆 <Key>⋯</Key>을 먼저 누르세요.
       </>,
       <>
         목록을 조금 내려 <Key>홈 화면에 추가</Key>를 누르세요.
