@@ -1,6 +1,13 @@
 import { linesOf, type NextGenCardRow, type NextGenLine } from "@/data/nextGen";
 
 
+/** 제목 끝 글자에 받침이 있으면 '을', 없으면 '를' */
+function eulReul(t: string) {
+  const c = t.trim().slice(-1).charCodeAt(0);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? "을" : "를";
+  return "을(를)";
+}
+
 /** 생활 속 네 순간 아이콘 (일어날 때·앉았을 때·길을 갈 때·누웠을 때 — 신 6:7) */
 function Icon({ name }: { name: NextGenLine["icon"] }) {
   const common = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -51,7 +58,7 @@ export default function NextGenCard({ id, cards }: { id: string; cards: NextGenC
         {/* 주제 · 요절 */}
         <div className="space-y-1.5 px-5 py-4 text-sm leading-6 sm:px-6">
           <p className="text-xs font-semibold text-accent-700">
-            {y}. {Number(m)}. {Number(d)} 주일 설교 「{g.sermon_title}」를 자녀와 함께 나눠요
+            {y}. {Number(m)}. {Number(d)} 주일 설교 「{g.sermon_title}」{eulReul(g.sermon_title)} 자녀와 함께 나눠요
           </p>
           <p>
             <span className="mr-1.5 font-bold text-brand-800">주제</span>
