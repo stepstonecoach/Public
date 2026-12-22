@@ -98,7 +98,7 @@ export const church = {
       ],
     },
     paragraphs: [
-      "그레이스교회는 캐나다 그레이스한인교회가 분립 개척한 네 번째 교회입니다. 수개월 기도 모임을 거쳐 서울 강남의 YBM the Biz 강의실에 모여 예배를 드렸습니다. 지금은 인천 주안에서 함께 예배드립니다.",
+      "그레이스교회는 캐나다 그레이스한인교회가 분립 개척한\n네번째 교회 입니다. 수개월 기도모임을 거쳐 서울 강남의\nYBM the Biz 강의실에서 모여 예배드림으로 시작되었고\n세 번의 이사 끝에 인천 주안에 정착하여 예배를 드리고 있습니다.",
     ],
     /** 교회 연혁 요약 (사진과 연도별 기록은 about.ts) */
     history: [
@@ -119,6 +119,7 @@ export const church = {
       { name: "승현수", title: "강도사", group: "교역자" },
       { name: "이승준", title: "협동목사", group: "협동목사" },
       { name: "장효현", title: "장로", group: "장로" },
+      { name: "조광환", title: "협동장로", group: "장로" },
     ] as readonly StaffMember[],
   },
 
