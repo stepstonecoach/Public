@@ -7,6 +7,7 @@
 
 ## 권한 모델
 - 비로그인: 홈, 교회소개, 오시는길(지도·주소 복사·전화 버튼: components/VisitActions), 처음 오시는 분(/welcome, 문구는 church.ts welcome), 설교, 예배 안내(/guide — 예전 '그레이스 가이드', 메뉴는 교회소개 다음, 예배 시간표·예배 에티켓·온라인 헌금. /worship 은 /guide#worship 로 이동), 오늘의 말씀(본문·해설 — 홈 첫 팝업, daily_readings·commentaries 누구나 조회), /word/[날짜] 말씀 전체 보기(홈 '전체 보기': 날짜 이동, PC 왼쪽 본문 / 오른쪽 은혜 나눔+해설, 나눔은 승인 성도만)
+- 교회소개(/about, 공개): 비전과 사명·이름과 로고·교단·교회의 한 주·GRACE+S·교회연혁·섬기는 사람들·주일예배 안내. 같은 화면에서 #gs-photos 사진 연혁(시기별 이동·사진 확대), #gs-history 연혁 요약으로 복귀. 요약·교역자·예배 정보는 data/church.ts, 상세 연혁과 사진 설명은 data/about.ts, 공개 사진·로고는 public/about/.
 - 승인된 성도(profiles.status = 'approved'): 매일묵상, 본인 묵상 기록
 - 관리자(profiles.role = 'admin'): /admin 전체
 - 셀리더(profiles.is_cell_leader, 관리자가 지정): /cell-report '주간 셀, 부서 보고서' 작성(셀·부서 목록은 cells 테이블, 쉼 주간 소식 rest_note, 태신자 이름·관계·주소·연락처는 prospects jsonb) (`requireCellLeader()`). 보고서는 작성자 본인과 관리자만 열람. 소속기관 중 '교역자'는 보고서 대상이 아님(lib/cells.ts NON_REPORT_CELLS)
