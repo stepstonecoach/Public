@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/Container";
-import { church, currentMotto, mottoImages } from "@/data/church";
+import { church } from "@/data/church";
 import { graceSections } from "@/data/graceS";
 import { eras, ministryText, week, type PhotoName } from "@/data/about";
 import { Gallery, Photo, SectionNav } from "./StoryControls";
@@ -23,8 +23,6 @@ const topics = [
 ];
 
 function Vision() {
-  const motto = currentMotto();
-  const ink = motto && mottoImages[motto.year];
   return (
     <section id="gs-vision" className="bg-brand-50/65">
       <Container className="py-10 lg:py-16">
@@ -35,14 +33,6 @@ function Vision() {
             <p lang="en" className="mt-3 font-serif text-[clamp(.95rem,4.3vw,1.24rem)] text-brand-800 italic">
               Where the river flows, everything will live.
             </p>
-            {motto && (
-              <div className="mt-5 flex items-center gap-4 text-sm font-semibold text-brand-900 lg:mt-7">
-                <span className="text-accent-700">{motto.year} 표어</span>
-                {ink
-                  ? <img src={ink.dark} width={ink.width} height={ink.height} alt={motto.text} className="h-auto w-32 lg:w-40" />
-                  : <span className="text-lg">{motto.text}</span>}
-              </div>
-            )}
           </div>
           <div className="space-y-3">
             <h3 className={styles.serif}>{intro.verse.title}</h3>

@@ -1,89 +1,83 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Container from "@/components/Container";
 import CopyButton from "@/components/CopyButton";
-import PageHeader from "@/components/PageHeader";
+import { icons } from "@/components/GuideIcons";
+import VisitorGuide from "@/components/VisitorGuide";
 import WorshipTable from "@/components/WorshipTable";
 import { church } from "@/data/church";
 import { onlineEtiquette, worshipEtiquette, worshipIntro } from "@/data/guide";
 
 export const metadata: Metadata = { title: "예배 안내" };
 
-/** 예배 안내 (메인 메뉴 '예배 안내' — 예전 '그레이스 가이드'. 시설 안내는 2026-12 삭제) */
 export default function GuidePage() {
-  const o = church.offering;
+  const { bank, account, holder } = church.offering;
   return (
-    <>
-      <PageHeader title="예배 안내" description="그레이스교회 예배 시간과 예배 에티켓, 온라인 헌금" />
-      <Container className="mt-6 max-w-5xl space-y-9 sm:mt-10 sm:space-y-12">
-        <Section id="worship" title={["그레이스교회", "예배 안내"]}>
-          <div className="space-y-1 leading-7 text-gray-700">
-            {worshipIntro.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
+    <VisitorGuide>
+      <section className="gw-wrap gw-intro" id="worship" aria-labelledby="gw-greeting">
+        <div className="gw-message">
+          <h2 id="gw-greeting">
+            예배는 하나님을 만나는
+            <br />
+            <em>기쁘고 복된 시간</em>입니다.
+          </h2>
+          <p>
+            {worshipIntro[0]} <span className="gw-response">{worshipIntro[1]}</span>
+          </p>
+          <p>{worshipIntro[2]}</p>
+        </div>
+        <WorshipTable />
+      </section>
+
+      <div className="gw-wrap gw-guide-extras">
+        <details id="gw-ready">
+          <summary>
+            {icons.book}예배를 준비하는 마음
+            <span className="gw-toggle" aria-hidden="true" />
+          </summary>
+          <div className="gw-extra">
+            <h3>교회에서 예배드릴 때</h3>
+            <ul>
+              {worshipEtiquette.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <h3>온라인으로 예배드릴 때</h3>
+            <ul>
+              {onlineEtiquette.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
           </div>
-        </Section>
-        <div className="-mt-5">
-          <WorshipTable />
-        </div>
+        </details>
 
-        <div className="grid gap-7 lg:ml-[16rem] lg:grid-cols-2">
-          <Rules title="예배 에티켓" items={worshipEtiquette.map((text) => ({ text }))} />
-          <Rules title="온라인 예배 에티켓" items={onlineEtiquette.map((text) => ({ text }))} />
-        </div>
-
-        {/* 온라인 헌금 (예전 메인 메뉴 '온라인헌금' /news/offering → 여기로 이동, 문구·계좌는 church.ts offering) */}
-        <Section id="offering" title={["그레이스교회", "온라인 헌금"]}>
-          <div className="rounded-2xl border border-accent-300 bg-accent-100/40 p-5 sm:p-7">
-            <p className="leading-7 text-gray-800">{o.intro}</p>
-            <p className="mt-4 leading-7 text-gray-800">
-              · {o.note}
-              <br />
-              <span className="text-gray-500">{o.example}</span>
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-xl bg-white px-4 py-3 text-brand-900">
-              <span className="font-bold">온라인 헌금 계좌 :</span>
-              <span className="text-lg font-semibold">
-                {o.bank} {o.account}
-              </span>
-              <span className="text-sm text-gray-600">(예금주: {o.holder})</span>
-              <CopyButton text={`${o.bank} ${o.account}`} label="계좌복사" />
+        {/* /news/offering에서 이동하는 기존 #offering 주소도 유지 */}
+        <div id="offering">
+          <details id="gw-giving">
+            <summary>
+              {icons.gift}감사로 드리는 헌금
+              <span className="gw-toggle" aria-hidden="true" />
+            </summary>
+            <div className="gw-extra">
+              <h3>교회에서 헌금하실 때</h3>
+              <p>예배 시작 전에 2층 본당 안쪽 뒤편에 마련된 헌금함에 준비하신 헌금을 넣어 주세요.</p>
+              <h3>온라인으로 헌금하실 때</h3>
+              <p>
+                교회에 오시기 어려운 분은 아래 계좌를 이용하시거나 다음에 교회에 오실 때 헌금하실 수 있습니다.
+              </p>
+              <div className="gw-account">
+                <div>
+                  <strong>
+                    {bank} <span>{account}</span>
+                  </strong>
+                  <span>예금주 {holder}</span>
+                </div>
+                <CopyButton text={account.replace(/-/g, "")} label="계좌번호 복사" className="gw-copy" />
+              </div>
+              <p>보내는 분의 이름 뒤에 헌금 종류를 적어 주세요.</p>
+              <p className="gw-example">홍길동주일 · 홍길동십일조 · 홍길동벽돌</p>
             </div>
-          </div>
-        </Section>
-      </Container>
-    </>
-  );
-}
-
-function Section({ id, title, children }: { id?: string; title: [string, string]; children: ReactNode }) {
-  return (
-    <section id={id} className="grid scroll-mt-24 gap-3 lg:grid-cols-[16rem_1fr] lg:gap-10">
-      <h2 className="border-l-[5px] border-brand-700 pl-3 text-xl font-bold leading-snug text-gray-900 sm:text-3xl">
-        {title[0]}
-        <br />
-        {title[1]}
-      </h2>
-      <div className="lg:pt-1">{children}</div>
-    </section>
-  );
-}
-
-function Rules({ title, items }: { title: string; items: { text: string; sub?: string }[] }) {
-  return (
-    <div>
-      <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{title}</h3>
-      <ol className="space-y-1 text-[15px] text-gray-700">
-        {items.map((it, i) => (
-          <li key={i} className="flex gap-1.5 leading-6">
-            <span className="w-5 shrink-0 font-semibold text-brand-700">{i + 1}.</span>
-            <span>
-              {it.text}
-              {it.sub && <span className="block text-sm text-gray-500">({it.sub})</span>}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
+          </details>
+        </div>
+      </div>
+    </VisitorGuide>
   );
 }
