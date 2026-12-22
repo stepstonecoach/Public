@@ -2,6 +2,7 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import SermonCard from "@/components/SermonCard";
 import MeditationCard from "@/components/MeditationCard";
+import HomeReadingCard from "@/components/HomeReadingCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import NoticePopup from "@/components/NoticePopup";
@@ -77,6 +78,7 @@ export default async function HomePage() {
           <Link href="/word" className="text-sm font-medium text-brand-600 hover:text-brand-800">전체 보기 →</Link>
         </div>
         <MeditationCard />
+        <HomeReadingCard />
       </Container>
 
       {/* 최근 설교 · 기도회 */}

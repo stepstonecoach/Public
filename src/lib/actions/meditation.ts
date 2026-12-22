@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { isValidDate } from "@/lib/meditations";
+import { isValidDate, todayKST } from "@/lib/meditations";
+import { getMyTalents, type TalentSummary } from "@/lib/talents";
 
 export type MeditationInput = {
   id?: string; // 있으면 수정, 없으면 새로 저장
@@ -26,6 +27,8 @@ export type MeditationResult = {
   code?: "auth" | "pending" | "setup" | "invalid" | "error";
   message: string;
   id?: string;
+  /** 그날 묵상을 처음 남겨 1달란트를 받았으면 */
+  talent?: { earned: boolean; summary: TalentSummary; date: string };
 };
 
 const DRAFT_KEPT = "작성한 내용은 이 기기에 임시 저장되어 있습니다.";
@@ -90,6 +93,10 @@ export async function saveMeditation(input: MeditationInput): Promise<Meditation
     if (same) targetId = (same as { id: string }).id;
   }
 
+  // 오늘 말씀에 오늘 처음 남긴 노트면 1달란트 (지난 날짜는 저장만)
+  const isToday = date === todayKST();
+  const before = isToday && !targetId ? await getMyTalents(supabase, user.id) : null;
+
   const { data, error } = targetId
     ? await supabase.from("meditations").update(row).eq("id", targetId).eq("user_id", user.id).select("id").maybeSingle()
     : await supabase.from("meditations").insert({ ...row, user_id: user.id }).select("id").single();
@@ -100,10 +107,19 @@ export async function saveMeditation(input: MeditationInput): Promise<Meditation
 
   revalidatePath("/meditation/my");
   revalidatePath(`/meditation/${date}`);
+  let talent: MeditationResult["talent"];
+  if (before) {
+    const after = await getMyTalents(supabase, user.id);
+    talent = { earned: after.meditation > before.meditation, summary: after, date };
+    if (talent.earned) revalidatePath("/talents");
+  }
   return {
     ok: true,
     id: (data as { id: string }).id,
-    message: input.id ? "묵상을 수정했습니다." : targetId ? "이미 저장된 묵상입니다. 같은 글을 한 번만 남겼습니다." : "묵상을 저장했습니다. 은혜가 가득한 하루 되세요!",
+    talent,
+    message: !isToday && !input.id && !targetId
+      ? "묵상을 저장했습니다. 지난 날짜의 노트라 달란트는 적립되지 않습니다."
+      : input.id ? "묵상을 수정했습니다." : targetId ? "이미 저장된 묵상입니다. 같은 글을 한 번만 남겼습니다." : "묵상을 저장했습니다. 은혜가 가득한 하루 되세요!",
   };
 }
 

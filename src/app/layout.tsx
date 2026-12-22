@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MeditationProvider from "@/components/MeditationProvider";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import TalentPopup from "@/components/TalentPopup";
 import { church } from "@/data/church";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main className="flex-1">{children}</main>
           <Footer />
         </MeditationProvider>
+        <TalentPopup />
         <ServiceWorkerRegister />
       </body>
     </html>

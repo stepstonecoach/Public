@@ -49,3 +49,12 @@ body {
     transform: translateY(0);
   }
 }
+
+/* 달란트 적립 팝업 */
+@keyframes talent-pop {
+  from { transform: scale(0.85); opacity: 0.4; }
+}
+.talent-pop { animation: talent-pop 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .talent-pop { animation: none; }
+}

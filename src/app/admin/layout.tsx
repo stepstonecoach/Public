@@ -17,6 +17,7 @@ const tabs = [
   { href: "/admin/cells", label: "소속기관 관리" },
   { href: "/admin/missions", label: "선교기도제목" },
   { href: "/admin/readings", label: "본문·해설 관리" },
+  { href: "/admin/talents", label: "달란트 현황" },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -24,7 +25,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="pb-10">
       <div className="border-b border-gray-200 bg-gray-50">
-        {/* 좁은 화면: 두 줄(5개 + 4개)로 모두 보이게, 넓은 화면: 한 줄 */}
+        {/* 좁은 화면: 두 줄(5개 + 5개)로 모두 보이게, 넓은 화면: 한 줄 */}
         <Container className="py-1.5 lg:flex lg:items-center lg:gap-1 lg:py-2">
           <span className="mr-3 hidden shrink-0 text-sm font-bold text-gray-900 lg:inline">관리자</span>
           {[tabs.slice(0, 5), tabs.slice(5)].map((row, i) => (

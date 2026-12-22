@@ -1089,3 +1089,96 @@ drop policy if exists "next_gen_cards: 누구나 조회" on public.next_gen_card
 create policy "next_gen_cards: 누구나 조회" on public.next_gen_cards for select to anon, authenticated using (true);
 drop policy if exists "next_gen_cards: 관리자 관리" on public.next_gen_cards;
 create policy "next_gen_cards: 관리자 관리" on public.next_gen_cards for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- =====================================================================
+-- 4-15 달란트: 1년 성경일독 체크(본문 하나 1달란트, 한 해 최대 365) + 그날 묵상 노트(하루 1달란트)
+--  · 일독표는 코드(src/data/readingPlan.ts)에 있고, 열쇠는 "MM-DD"(2월 29일 없음 → 365개)
+--  · 새해(서울 기준 1월 1일)에 체크와 달란트가 새로 시작. 지난해 기록은 남겨 두고 관리자가 연도별로 봄
+--  · 묵상 달란트는 따로 저장하지 않고, 묵상 날짜와 '처음 저장한 날(서울)'이 같은 묵상이 있는 날을 셈
+-- =====================================================================
+create table if not exists public.reading_checks (
+  user_id    uuid not null default auth.uid() references public.profiles on delete cascade,
+  year       int  not null,
+  plan_key   text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, year, plan_key),
+  constraint reading_checks_key check (
+    plan_key ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+    and plan_key <> '02-29'
+    and to_char(to_date('2001-' || plan_key, 'YYYY-MM-DD'), 'MM-DD') = plan_key
+  )
+);
+create index if not exists reading_checks_year_idx on public.reading_checks (year, user_id);
+
+alter table public.reading_checks enable row level security;
+drop policy if exists "reading_checks: 본인·관리자 조회" on public.reading_checks;
+create policy "reading_checks: 본인·관리자 조회" on public.reading_checks
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "reading_checks: 승인 성도 올해 체크" on public.reading_checks;
+create policy "reading_checks: 승인 성도 올해 체크" on public.reading_checks
+  for insert to authenticated with check (
+    user_id = auth.uid() and public.is_approved()
+    and year = extract(year from (now() at time zone 'Asia/Seoul'))::int
+  );
+drop policy if exists "reading_checks: 본인 올해 체크 풀기" on public.reading_checks;
+create policy "reading_checks: 본인 올해 체크 풀기" on public.reading_checks
+  for delete to authenticated using (
+    user_id = auth.uid() and year = extract(year from (now() at time zone 'Asia/Seoul'))::int
+  );
+
+-- 묵상의 처음 저장 시각은 서버 시각으로 고정 (지난 날짜 묵상으로 달란트를 받지 못하게)
+create or replace function public.meditations_lock_created()
+returns trigger language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_at := now();
+  else
+    new.created_at := old.created_at;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists meditations_lock_created on public.meditations;
+create trigger meditations_lock_created
+  before insert or update on public.meditations
+  for each row execute function public.meditations_lock_created();
+
+-- 그날 묵상한 날 수 (본인)
+create or replace function public.my_meditation_talents(p_year int)
+returns int language sql stable security definer set search_path = public as $$
+  select count(distinct meditation_date)::int
+  from public.meditations
+  where user_id = auth.uid()
+    and meditation_date between make_date(p_year, 1, 1) and make_date(p_year, 12, 31)
+    and (created_at at time zone 'Asia/Seoul')::date = meditation_date;
+$$;
+grant execute on function public.my_meditation_talents(int) to authenticated;
+
+-- 관리자 달란트 현황 (묵상 내용은 보지 않고 날 수만)
+create or replace function public.talent_summary(p_year int)
+returns table (user_id uuid, name text, cell text, reading int, meditation int, last_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admin only';
+  end if;
+  return query
+  with r as (
+    select c.user_id, count(*)::int as n, max(c.created_at) as last_at
+    from public.reading_checks c where c.year = p_year group by c.user_id
+  ), m as (
+    select d.user_id, count(distinct d.meditation_date)::int as n, max(d.created_at) as last_at
+    from public.meditations d
+    where d.meditation_date between make_date(p_year, 1, 1) and make_date(p_year, 12, 31)
+      and (d.created_at at time zone 'Asia/Seoul')::date = d.meditation_date
+    group by d.user_id
+  )
+  select p.id, p.name, p.cell, coalesce(r.n, 0), coalesce(m.n, 0),
+         greatest(r.last_at, m.last_at)
+  from public.profiles p
+  left join r on r.user_id = p.id
+  left join m on m.user_id = p.id
+  where p.status = 'approved' and (r.n is not null or m.n is not null);
+end;
+$$;
+grant execute on function public.talent_summary(int) to authenticated;

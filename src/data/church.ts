@@ -163,7 +163,15 @@ export const navItems: NavItem[] = [
   { href: "/about", label: "교회소개" },
   { href: "/guide", label: "예배 안내" },
   { href: "/sermons", label: "설교" },
-  { href: "/meditation", label: "매일묵상" },
+  {
+    href: "/meditation",
+    label: "매일묵상",
+    children: [
+      { href: "/meditation", label: "오늘의 묵상" },
+      { href: "/reading", label: "1년 성경일독" },
+      { href: "/talents", label: "내 달란트" },
+    ],
+  },
   {
     href: "/news/bulletin/latest", // 누르면 최신 주보
     label: "교회소식",

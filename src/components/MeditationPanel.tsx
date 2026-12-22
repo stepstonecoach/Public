@@ -6,6 +6,7 @@ import ScriptureText from "@/components/ScriptureText";
 import SharedMeditationList from "@/components/SharedMeditationList";
 import { usePathname, useRouter } from "next/navigation";
 import { saveMeditation } from "@/lib/actions/meditation";
+import { showTalentPopup } from "@/components/TalentPopup";
 import { getReading, type ReadingView } from "@/lib/actions/reading";
 import { clearDraft, REOPEN_PARAM, saveDraft, type MeditationDraft } from "@/lib/meditationDraft";
 import { isValidDate } from "@/lib/meditations";
@@ -106,6 +107,16 @@ export default function MeditationPanel({ open, initial, onHideToday, onClose, o
         clearDraft(draft.id);
         onSaved(res.message);
         onClose();
+        if (res.talent?.earned) {
+          const [, m, d] = res.talent.date.split("-").map(Number);
+          showTalentPopup({
+            what: `${m}월 ${d}일 묵상 노트를 남겼어요`,
+            total: res.talent.summary.total,
+            statLabel: "묵상 노트",
+            statValue: `${res.talent.summary.meditation}일`,
+            tone: "brand",
+          });
+        }
         router.refresh();
         return;
       }
