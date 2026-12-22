@@ -1,67 +1,60 @@
-import { church } from "@/data/church";
+import { church, type WorshipService } from "@/data/church";
+import { icons } from "./GuideIcons";
 
-/** 예배 시간표 — 예배안내·그레이스 가이드 공용 (휴대폰은 카드, 넓은 화면은 표) */
-export default function WorshipTable() {
-  const dash = (s?: string) => s || "-";
+function Schedule({ services, sunday = false }: { services: WorshipService[]; sunday?: boolean }) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-  // 아직 시작 전인 예배: "2027년 1월부터"
-  const upcoming = (startsOn?: string) =>
-    startsOn && today < startsOn ? (
-      <span className="ml-1.5 whitespace-nowrap rounded bg-leaf-100 px-1.5 py-0.5 text-xs font-semibold text-leaf-700">
-        {Number(startsOn.slice(0, 4))}년 {Number(startsOn.slice(5, 7))}월부터
-      </span>
-    ) : null;
   return (
     <>
-      <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 md:hidden">
-        {church.worship.map((w) => (
-          <li key={w.name} className="px-3.5 py-2">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-2">
-              <span className="font-semibold text-brand-800">
-                {w.name}
-                {upcoming(w.startsOn)}
-                {w.note && <span className="block text-xs font-normal text-gray-500">{w.note}</span>}
-              </span>
-              <span className="text-sm text-gray-700">
-                {w.day} {w.time}
-              </span>
-            </p>
-            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
-              {w.place}
-              {w.broadcast && <span className="rounded bg-accent-100 px-1 text-accent-700">{w.broadcast}</span>}
-            </p>
-          </li>
+      <dl className={sunday ? "gw-sun" : "gw-week"}>
+        {services.map(({ name, time, place, day, startsOn, broadcast }) => (
+          <div className="gw-time" key={name}>
+            <dt>
+              {name}
+              {startsOn && today < startsOn && (
+                <small className="text-leaf-700">
+                  {startsOn.slice(0, 4)}년 {Number(startsOn.slice(5, 7))}월부터
+                </small>
+              )}
+              {broadcast && (
+                <span className="gw-stream">
+                  {icons.stream}
+                  {broadcast.replace("YouTube", "유튜브")}
+                </span>
+              )}
+            </dt>
+            <dd>
+              {!sunday && <span className="gw-day">{day}</span>}
+              <b>{time.replace(/ 0(\d):/, " $1:").replace(/:00$/, "시")}</b>
+              <span>{place.replace(/^(.+) \((\d+층)\)$/, "$2 $1").replace("비젼홀", "주일학교 예배실")}</span>
+            </dd>
+          </div>
         ))}
-      </ul>
-
-      <div className="mx-auto hidden w-fit overflow-hidden rounded-xl border border-gray-100 md:block">
-        <table className="w-auto text-left">
-          <thead className="bg-brand-700 text-white">
-            <tr>
-              {["예배", "요일", "시간", "송출 여부", "장소"].map((h) => (
-                <th key={h} className="px-6 py-3 font-semibold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {church.worship.map((w) => (
-              <tr key={w.name} className="hover:bg-brand-50">
-                <td className="px-6 py-3.5 font-medium text-gray-900">
-                  {w.name}
-                  {upcoming(w.startsOn)}
-                  {w.note && <span className="block text-xs font-normal text-gray-500">{w.note}</span>}
-                </td>
-                <td className="px-6 py-3.5 text-gray-700">{w.day}</td>
-                <td className="px-6 py-3.5 text-gray-700">{w.time}</td>
-                <td className="px-6 py-3.5 text-gray-700">{dash(w.broadcast)}</td>
-                <td className="px-6 py-3.5 text-gray-700">{w.place}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      </dl>
+      {services.map(
+        ({ name, note }) =>
+          note && (
+            <p key={name} className="gw-aside">
+              {name}는 {note.replace(/^\(|\)$/g, "").replace("새벽기도로", "새벽기도회로")}.
+            </p>
+          ),
+      )}
     </>
+  );
+}
+
+/** 주일 예배는 바로 표시하고 주중 모임은 펼쳐서 확인합니다. */
+export default function WorshipTable() {
+  return (
+    <div className="gw-times" id="gw-times" tabIndex={-1}>
+      <h2>{icons.clock}함께 드리는 예배</h2>
+      <Schedule services={church.worship.filter((w) => w.day === "주일")} sunday />
+      <details>
+        <summary>
+          {icons.calendar}주중 예배와 기도회
+          <span className="gw-toggle" aria-hidden="true" />
+        </summary>
+        <Schedule services={church.worship.filter((w) => w.day !== "주일")} />
+      </details>
+    </div>
   );
 }
