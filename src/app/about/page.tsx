@@ -22,28 +22,80 @@ const topics = [
   { id: "gs-sunday", label: "주일예배 안내" },
 ];
 
+/** 에스겔 47장의 강을 따라 두 고백을 하나의 풍경으로 잇습니다. */
+function River() {
+  return (
+    <svg className={styles.river} viewBox="0 0 1440 165" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gs-water" x2="0" y2="1">
+          <stop stopColor="var(--color-brand-100)" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <linearGradient id="gs-sun" x2="0" y2="1">
+          <stop stopColor="var(--color-accent-300)" />
+          <stop offset="1" stopColor="var(--color-accent-100)" />
+        </linearGradient>
+        <radialGradient id="gs-dawn">
+          <stop stopColor="var(--color-accent-100)" />
+          <stop offset="1" stopColor="var(--color-accent-100)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="720" cy="78" rx="243" ry="84" fill="url(#gs-dawn)" />
+      <circle cx="720" cy="74" r="23" fill="url(#gs-sun)" />
+      <g stroke="var(--color-brand-800)" strokeLinecap="round" strokeWidth="1.5" opacity=".68">
+        <path d="M754 30q5-1 9 4 2-6 8-7M785 18q4 0 6 3 2-4 6-5M785 42q3-1 6 2 2-4 5-4" />
+      </g>
+      <path fill="var(--color-brand-200)" opacity=".32"
+        d="M0 19Q70 11 138 39T273 56Q309 51 341 62T448 66Q491 61 534 74T612 76Q639 73 665 84L723 96Q761 89 815 74T889 69Q925 72 979 56T1082 60Q1147 70 1231 37T1340 29T1440 9V107H0Z" />
+      <path fill="var(--color-brand-500)" opacity=".18"
+        d="M0 7C57 21 85 50 145 53S243 42 305 69S433 63 490 78S553 74 613 90L711 98H0ZM1440 22Q1389 12 1335 44T1182 67C1108 62 1108 84 1047 77S944 89 910 86S848 78 770 97H1440Z" />
+      <path fill="url(#gs-water)" d="M0 96H1440V165H0Z" />
+      <path fill="var(--color-brand-600)" opacity=".23"
+        d="M0 43C134 44 162 80 293 78S418 85 511 93Q584 98 661 97L523 103H0ZM1440 39Q1373 50 1330 64T1204 79C1118 83 1090 76 1029 87S911 92 790 98L937 103H1440Z" />
+      <path fill="var(--color-brand-700)" opacity=".29"
+        d="M0 62C61 61 82 80 170 80S283 90 374 96L534 107Q287 106 0 120ZM1440 70C1364 70 1354 86 1232 89Q1114 92 970 106L1440 115Z" />
+      <g fill="white" opacity=".95">
+        <path d="M520 100h320l-196 2zM619 116l241-2-89 3zM167 133l365-6-83 4zM919 124l387 7-167-1zM547 142l241-6-68 5z" />
+      </g>
+      <path fill="var(--color-accent-300)" opacity=".65" d="M691 99h59l-27 2zM707 104h29l-10 2zM697 111h48l-31 1.5zM701 121l35-1-14 2z" />
+    </svg>
+  );
+}
+
 function Vision() {
   return (
-    <section id="gs-vision" className="bg-brand-50/65">
-      <Container className="py-10 lg:py-16">
-        <div className="grid gap-7 lg:grid-cols-[39fr_55fr] lg:gap-[6%]">
+    <section id="gs-vision" aria-label="비전과 사명">
+      <div className={styles.dawn}>
+        <Container className={styles.purpose}>
           <div>
-            <p className={styles.label}>우리의 비전 <span className="mx-2 border-l border-brand-300" /> 에스겔 47장 9절</p>
-            <h2 className={styles.vision}>하나님을 높이고<br /><span className="text-brand-800">세상을 살리는</span> 교회</h2>
-            <p lang="en" className="mt-3 font-serif text-[clamp(.95rem,4.3vw,1.24rem)] text-brand-800 italic">
-              Where the river flows, everything will live.
+            <h2 className={styles.purposeLabel}>우리의 비전</h2>
+            <p className={styles.vision}>하나님을 높이고<br /><strong>세상을 살리는</strong> 교회</p>
+            <p lang="en" className={styles.english}>Where the river flows, everything will live.</p>
+          </div>
+          <div>
+            <h2 className={styles.purposeLabel}>우리의 사명</h2>
+            <p className={styles.mission}>
+              <span>우리는 하나님을 예배하도록 부름받은</span>{" "}
+              <span><strong>왕 같은 제사장</strong>이며,</span>{" "}
+              <span>그리스도의 증인으로 보냄받은</span>{" "}
+              <span><strong>세상의 빛과 소금</strong>입니다.</span>
             </p>
           </div>
-          <div className="space-y-3">
+        </Container>
+        <River />
+      </div>
+      <Container>
+        <div className={styles.visionStory}>
+          <div>
+            <p className={styles.reference}>에스겔 47장 9절</p>
             <h3 className={styles.serif}>{intro.verse.title}</h3>
-            {intro.verse.lines.map((line) => <p key={line}>{line}</p>)}
           </div>
-        </div>
-        <div className="mt-7 grid items-baseline gap-2 border-t border-brand-200 pt-6 lg:grid-cols-[9rem_1fr]">
-          <h3 className="font-bold text-brand-800">우리의 사명</h3>
-          <p className={styles.mission}>
-            우리는 하나님을 예배하도록 부름받은 왕 같은 제사장이며, 그리스도의 증인으로 보냄받은 세상의 빛과 소금입니다.
-          </p>
+          <div className={styles.visionCopy}>
+            {intro.verse.lines.map((line) => {
+              const [body, citation] = line.split(/ (\([^()]+\))$/);
+              return <p key={line}>{body}{citation && <> <span>{citation}</span></>}</p>;
+            })}
+          </div>
         </div>
       </Container>
     </section>
