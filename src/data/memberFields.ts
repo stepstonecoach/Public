@@ -14,7 +14,7 @@ export const BAPTISM = ["세례 (성인세례)", "유아세례", "입교", "학�
 export const REGISTRATION_TYPES = ["새가족 (처음 등록)", "기존교인 (교적 재정비)", "이명 (타 교회에서 전입)", "재등록"] as const;
 
 /** 현재 직분 */
-export const POSITIONS = ["성도", "서리집사", "안수집사", "권사", "장로", "전도사", "강도사", "목사", "기타"] as const;
+export const POSITIONS = ["성도", "서리집사", "안수집사", "권사", "장로", "전도사", "강도사", "목사", "사모", "기타"] as const;
 
 /* 소속기관(셀처치·부서) 목록은 DB(cells)에서 관리합니다 → 관리자 > 소속기관 관리 */
 
