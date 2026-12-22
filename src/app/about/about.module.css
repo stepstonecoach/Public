@@ -19,14 +19,107 @@
 }
 .page :is(section, article)[id] { scroll-margin-top: calc(var(--header) + var(--nav) + .4rem); }
 .page :is(a, button):focus-visible { outline: 3px solid var(--color-accent-500); outline-offset: 3px; }
-.page h2, .serif, .mission {
+.page h2, .serif {
   font: 700 clamp(1.56rem, 5.9vw, 2.36rem)/1.42 var(--serif);
   letter-spacing: -.05em;
   text-wrap: balance;
 }
-.page h2.vision { font-size: clamp(1.82rem, 7.7vw, 2.6rem); line-height: 1.5; }
-.page h3.serif { font-size: clamp(1.27rem, 2vw, 1.55rem); }
-.mission { max-width: 41em; font-size: clamp(1.07rem, 1.45vw, 1.3rem); line-height: 1.82; }
+/* 두 고백은 같은 제목과 간격을 쓰고, 강의 수평선 아래에서 본문을 읽습니다. */
+.dawn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-brand-50), white 88%);
+}
+.river {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: max(100%, 44rem);
+  max-width: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.purpose {
+  display: grid;
+  gap: 2.1rem;
+  padding-block: 2.25rem 6.2rem;
+  text-align: center;
+}
+.page h2.purposeLabel {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  justify-content: center;
+  font: 700 1rem/1.5 var(--font-sans);
+  letter-spacing: -.03em;
+  color: var(--color-brand-800);
+  margin-bottom: .85rem;
+}
+.purposeLabel::before, .purposeLabel::after {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  background: var(--color-accent-500);
+}
+.vision, .mission {
+  font: 700 clamp(1.78rem, 7.9vw, 2.22rem)/1.43 var(--serif);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.purpose strong { font-weight: inherit; color: var(--color-brand-800); }
+.english {
+  font: italic clamp(.9rem, 4.12vw, 1.09rem)/1.45 Georgia, "Times New Roman", serif;
+  letter-spacing: -.015em;
+  margin-top: .68rem;
+  color: var(--color-brand-800);
+  text-wrap: balance;
+}
+.mission { font-size: clamp(.98rem, 4.45vw, 1.25rem); line-height: 1.76; }
+.mission span { display: block; }
+.visionStory {
+  display: grid;
+  gap: 1.05rem;
+  border-bottom: 1px solid var(--color-brand-100);
+  padding: 1.5rem .24rem 2.5rem;
+}
+.reference { color: var(--color-brand-800); font-size: .92rem; font-weight: 700; margin-bottom: .38rem; }
+.visionStory h3.serif { font-size: clamp(1.44rem, 3.1vw, 1.96rem); }
+.visionCopy { display: grid; gap: .76rem; line-height: 1.86; text-wrap: pretty; }
+.visionCopy span { white-space: nowrap; color: var(--color-brand-800); font-size: .88em; }
+@media (min-width: 48rem) {
+  .purpose {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: clamp(2.75rem, 4vw, 4rem) clamp(6.3rem, 9vw, 11rem);
+    gap: 2.4rem;
+  }
+  .purpose::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 44%;
+    left: 50%;
+    top: 12%;
+    background: linear-gradient(transparent, var(--color-brand-200) 18%, var(--color-brand-200) 75%, transparent);
+  }
+  .page h2.purposeLabel { font-size: 1.11rem; margin-bottom: 1.2rem; }
+  .vision { font-size: clamp(2.02rem, 3.13vw, 2.68rem); line-height: 1.39; }
+  .mission { font-size: clamp(1.05rem, 1.64vw, 1.38rem); line-height: 1.76; }
+  .english { font-size: clamp(1rem, 1.45vw, 1.22rem); }
+  .visionStory {
+    grid-template-columns: 32fr 68fr;
+    align-items: start;
+    gap: 5%;
+    padding: 2.15rem 1.25rem 3.25rem;
+  }
+  .reference { font-size: 1rem; }
+}
+@media (min-width: 120rem) {
+  .river { width: 120rem; mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent); }
+}
+
 .label { color: var(--color-brand-800); font-size: .95rem; font-weight: 700; margin-bottom: .7rem; }
 .link {
   color: var(--color-brand-800);
@@ -175,7 +268,6 @@ body:has(.dialog[open]) { overflow: hidden; }
   .denomination img { max-width: 80%; grid-row: 1 / span 2; }
   .denomination h2 { text-align: left; grid-column: 2; }
   .era h2, .columns h2 { font-size: clamp(1.78rem, 2.3vw, 2.15rem); }
-  .page h2.vision { font-size: clamp(2rem, 3vw, 2.67rem); }
 }
 @media (min-width: 55rem) and (min-height: 57rem) {
   .eraIntro { position: sticky; top: calc(var(--header) + var(--nav) + 1.2rem); }
