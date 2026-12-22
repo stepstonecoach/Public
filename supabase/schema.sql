@@ -1182,3 +1182,6 @@ begin
 end;
 $$;
 grant execute on function public.talent_summary(int) to authenticated;
+
+-- 4-16 협력선교사 소개 글 (승인 성도에게만, missions 는 승인 성도만 조회 — 실제 선교지 이야기는 공개 코드에 적지 않고 여기에)
+alter table public.missions add column if not exists intro text not null default '' check (char_length(intro) <= 3000);

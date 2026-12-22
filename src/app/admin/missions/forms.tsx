@@ -26,9 +26,20 @@ export function MissionPrayerForm({ mission: m }: { mission: Mission }) {
         aria-label={`${m.name} 기도제목`}
         className={`${inputClass} leading-7`}
       />
+      <label className="block text-sm font-semibold text-gray-700">
+        협력선교사 페이지 소개 글 <span className="font-normal text-gray-500">(승인 성도에게만 보임 · 비우면 누구나 보는 기본 소개)</span>
+        <textarea
+          name="intro"
+          defaultValue={m.intro ?? ""}
+          rows={5}
+          maxLength={3000}
+          placeholder="선교지 이야기와 사역 소개 (문단은 빈 줄로 나눔). 실제 나라 이름이 들어가도 승인 성도에게만 보입니다."
+          className={`${inputClass} mt-1 font-normal leading-7`}
+        />
+      </label>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? "저장 중…" : "기도제목 저장"}
+          {pending ? "저장 중…" : "저장"}
         </Button>
         <Link
           href={`/admin/missions/${m.id}/letters`}

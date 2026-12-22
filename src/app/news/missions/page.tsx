@@ -12,9 +12,12 @@ export const dynamic = "force-dynamic";
 export default async function MissionsPage() {
   const { supabase, profile } = await getSession();
   const photos = new Map<string, string>(); // code → 서명 주소
+  const intros = new Map<string, string>(); // code → 승인 성도용 소개 글 (missions.intro)
   if (profile?.status === "approved") {
-    const { data } = await supabase.from("missions").select("code, photo_path").not("photo_path", "is", null);
-    const rows = (data ?? []) as { code: string | null; photo_path: string }[];
+    const { data } = await supabase.from("missions").select("code, photo_path, intro");
+    const all = (data ?? []) as { code: string | null; photo_path: string | null; intro: string | null }[];
+    for (const r of all) if (r.code && r.intro?.trim()) intros.set(r.code, r.intro.trim());
+    const rows = all.filter((r): r is { code: string | null; photo_path: string; intro: string | null } => !!r.photo_path);
     if (rows.length) {
       const { data: urls } = await supabase.storage.from("mission-photos").createSignedUrls(rows.map((r) => r.photo_path), 3600);
       rows.forEach((r, i) => {
@@ -54,7 +57,13 @@ export default async function MissionsPage() {
                   <span className="mx-2 text-gray-300">|</span>
                   <span className="text-gray-800">{m.names}</span>
                 </p>
-                <p className="mt-2 text-sm leading-6 text-gray-600">{m.text}</p>
+                <div className="mt-2 space-y-2 text-sm leading-6 text-gray-600">
+                  {(intros.get(m.code) ?? m.text).split(/\n\s*\n/).map((para, i) => (
+                    <p key={i} className="whitespace-pre-line">
+                      {para}
+                    </p>
+                  ))}
+                </div>
                 <Link
                   href={`/news/missions/${m.code}`}
                   className="mt-auto self-end pt-4 text-sm font-semibold text-brand-700 hover:underline"

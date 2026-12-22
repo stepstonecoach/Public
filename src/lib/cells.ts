@@ -49,7 +49,7 @@ export const cleanCellName = (s: string) => s.replace(/\s+/g, " ").trim().slice(
 export async function getMissions(): Promise<Mission[]> {
   if (!isSupabaseConfigured) return [];
   const supabase = await createClient();
-  const { data } = await supabase.from("missions").select("id, name, sort_order, prayer, prayer_updated_at, photo_path").order("sort_order").order("name");
+  const { data } = await supabase.from("missions").select("id, name, sort_order, prayer, prayer_updated_at, photo_path, intro").order("sort_order").order("name");
   return (data ?? []) as Mission[];
 }
 

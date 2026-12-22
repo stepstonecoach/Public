@@ -174,7 +174,7 @@ export type CalendarEvent = { id: string; event_date: string; title: string; sor
 export type SundayDuty = { duty_date: string; prayer_leader: string | null; servers: string | null };
 
 /** 협력선교지 (기도제목은 관리자가 업데이트) */
-export type Mission = { id: string; name: string; sort_order: number; prayer: string; prayer_updated_at: string | null; photo_path?: string | null };
+export type Mission = { id: string; name: string; sort_order: number; prayer: string; prayer_updated_at: string | null; photo_path?: string | null; intro?: string };
 
 /** 그레이스 사진첩 */
 export type PhotoAlbum = {

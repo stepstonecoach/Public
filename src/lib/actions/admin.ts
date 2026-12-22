@@ -235,16 +235,18 @@ export async function saveMissionPrayer(_prev: ActionState, formData: FormData):
   const id = str(formData, "id");
   const name = cleanCellName(str(formData, "name"));
   const prayer = str(formData, "prayer").slice(0, 5000);
+  const intro = str(formData, "intro").replace(/\r\n/g, "\n").slice(0, 3000);
   if (!id || !name) return { ok: false, message: "선교지 이름을 적어 주세요." };
 
   const { data: before } = await supabase.from("missions").select("prayer").eq("id", id).maybeSingle();
   const changed = (before as { prayer: string } | null)?.prayer !== prayer;
   const { error } = await supabase
     .from("missions")
-    .update({ name, prayer, ...(changed ? { prayer_updated_at: new Date().toISOString() } : {}) })
+    .update({ name, prayer, intro, ...(changed ? { prayer_updated_at: new Date().toISOString() } : {}) })
     .eq("id", id);
   if (error) return { ok: false, message: error.code === "23505" ? `'${name}'은(는) 이미 있습니다.` : `저장하지 못했습니다: ${error.message}` };
   refreshMissions();
+  revalidatePath("/news/missions");
   return { ok: true, message: changed ? "기도제목을 업데이트했습니다. 셀보고서에 바로 보입니다." : "저장했습니다." };
 }
 
