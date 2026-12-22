@@ -75,10 +75,8 @@ function Vision() {
           <div>
             <h2 className={styles.purposeLabel}>우리의 사명</h2>
             <p className={styles.mission}>
-              <span>우리는 하나님을 예배하도록 부름받은</span>{" "}
-              <span><strong>왕 같은 제사장</strong>이며,</span>{" "}
-              <span>그리스도의 증인으로 보냄받은</span>{" "}
-              <span><strong>세상의 빛과 소금</strong>입니다.</span>
+              <span>우리는 하나님을 예배하도록 부름받은<br /><strong>왕 같은 제사장</strong>이며,</span>
+              <span>그리스도의 증인으로 보냄받은<br /><strong>세상의 빛과 소금</strong>입니다.</span>
             </p>
           </div>
         </Container>
@@ -104,13 +102,26 @@ function Vision() {
 
 const symbols = [
   { title: "십자가", part: "흰 십자가", meaning: "십자가의 은혜", x: 60, y: 65, color: "text-brand-900",
-    heading: "십자가를 지고 전하는 교회", text: "우리 삶의 중심에는 예수 그리스도의 십자가가 있습니다. 그 은혜를 붙들고 날마다 자기 십자가를 지며 십자가의 복음을 전합니다." },
+    heading: "십자가를 지고 전하는 교회",
+    text: <>
+      우리 삶의 중심에는 <span>예수 그리스도의 십자가가 있습니다.</span><br />
+      그 은혜를 붙들고 날마다 <span>자기 십자가를 지며</span> <span>십자가의 복음을 전합니다.</span>
+    </> },
   { title: "말씀의 빛", part: "주황빛", meaning: "말씀의 빛", x: 48, y: 43, color: "text-accent-700",
-    heading: "진리의 빛을 비추는 교회", text: "등대가 뱃길을 밝히듯, 하나님의 풍성한 말씀으로 이웃과 세상에 진리의 빛을 비춥니다." },
+    heading: "진리의 빛을 비추는 교회",
+    text: <>등대가 뱃길을 밝히듯, <span>하나님의 풍성한 말씀으로</span> <span>이웃과 세상에 진리의 빛을 비춥니다.</span></> },
   { title: "성령의 역사", part: "푸른 물", meaning: "성령의 역사", x: 39, y: 85, color: "text-brand-700",
-    heading: "생명의 강이 흐르는 교회", text: "성소에서 생수의 강이 흘러나오듯, 성령께서 우리를 통해 메마른 땅과 모든 민족을 살리시기를 기도합니다." },
+    heading: "생명의 강이 흐르는 교회",
+    text: <>
+      성소에서 생수의 강이 흘러나오듯,<br />
+      성령께서 우리를 통해 메마른 땅과 <span>모든 민족을 살리시기를 기도합니다.</span>
+    </> },
   { title: "새싹", part: "초록 새싹", meaning: "다음세대와 미전도 종족", x: 18, y: 92, color: "text-leaf-700",
-    heading: "다음세대와 미전도 종족을 품는 교회", text: "자녀에게 믿음을 물려주고, 아직 복음을 듣지 못한 이들에게 예수님을 전하며 다시 오실 주님을 기다립니다." },
+    heading: "다음세대와 미전도 종족을 품는 교회",
+    text: <>
+      자녀에게 믿음을 물려주고, <span>복음을 듣지 못한 이들에게 예수님을 전하며</span><br />
+      다시 오실 주님을 기다립니다.
+    </> },
 ];
 
 function Identity() {
@@ -120,7 +131,10 @@ function Identity() {
         <div>
           <p className={styles.label}>이름과 로고</p>
           <h2>그레이스, 하나님의 은혜</h2>
-          <p className="mt-4">그레이스(Grace)는 ‘은혜’라는 뜻입니다. 십자가의 은혜를 받은 우리가 어떤 교회로 살아갈지 네 가지 상징에 담았습니다.</p>
+          <p className="mt-4 text-balance">
+            그레이스(Grace)는 ‘은혜’라는 뜻입니다.{" "}
+            <span className="max-sm:block">십자가의 은혜를 받은 우리가 어떤 교회로 살아갈지 네 가지 상징에 담았습니다.</span>
+          </p>
           <div className="relative mx-auto mt-7 max-w-md">
             <img width="1048" height="282" className="absolute w-full" alt="그레이스교회" loading="lazy" src="/about/grace.png" />
             <svg role="img" aria-label={symbols.map((s) => s.part + " · " + s.meaning).join(", ")}
@@ -139,11 +153,11 @@ function Identity() {
         <dl className="divide-y divide-brand-100">
           {symbols.map(({ title, color, heading, text }) => (
             <div key={title} className="py-5 first:pt-0 last:pb-0">
-              <dt className="text-lg leading-normal font-bold">
-                <span className={`mr-3 inline-block border-r border-brand-200 pr-3 text-base ${color}`}>{title}</span>
+              <dt className="flex items-baseline leading-normal font-bold text-balance min-[22rem]:text-lg">
+                <span className={`mr-3 shrink-0 border-r border-brand-200 pr-3 text-base ${color}`}>{title}</span>
                 {heading}
               </dt>
-              <dd className="mt-2">{text}</dd>
+              <dd className={`mt-2 ${styles.symbolCopy}`}>{text}</dd>
             </div>
           ))}
         </dl>
@@ -162,6 +176,11 @@ function Identity() {
       </section>
     </Container>
   );
+}
+
+/** PC에서 지정한 줄을 지키고, 휴대폰에서는 각 구절 안에서 길이를 맞춥니다. */
+function ReadingLines({ text }: { text: string }) {
+  return text.split("\n").map((line) => <span key={line} className="block text-balance">{line}</span>);
 }
 
 function Ministries() {
@@ -199,7 +218,7 @@ function Ministries() {
                   <h3 className="text-xl font-bold">
                     <Link href={`/news/grace-s#${m.id}`}>{m.area} <small className="ml-2 font-serif text-base font-normal text-brand-800">{m.word}</small></Link>
                   </h3>
-                  <p className="mt-1">{ministryText[m.id] ?? m.text}</p>
+                  <p className="mt-1"><ReadingLines text={ministryText[m.id] ?? m.text} /></p>
                 </div>
               </li>
             ))}
@@ -213,11 +232,11 @@ function Ministries() {
 function HistorySummary() {
   return (
     <section id="gs-history" className="bg-brand-900 text-white" tabIndex={-1}>
-      <Container className={styles.columns}>
+      <Container className={`${styles.columns} ${styles.historyColumns}`}>
         <div>
           <p className="mb-3 font-bold text-accent-300">교회연혁</p>
           <h2>서울 강남에서 인천 주안까지</h2>
-          {intro.paragraphs.map((p) => <p key={p} className="mt-4">{p}</p>)}
+          {intro.paragraphs.map((p) => <p key={p} className="mt-4"><ReadingLines text={p} /></p>)}
           <Photo name="first" caption className="mt-6 text-brand-100" />
         </div>
         <div>
@@ -245,11 +264,11 @@ function PeopleAndWorship() {
       <section id="gs-people">
         <Container className="grid items-center gap-7 py-12 md:grid-cols-[1fr_2fr] lg:py-16">
           <h2>섬기는 사람들</h2>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4 md:gap-0 md:divide-x md:divide-brand-100 md:text-center">
+          <dl className="grid divide-brand-100 max-md:divide-y md:grid-cols-5 md:divide-x md:text-center">
             {intro.staff.map(({ name, title }) => (
-              <div key={name} className="max-md:border-t max-md:border-brand-100 max-md:pt-3">
-                <dt className="text-xl font-bold">{name}</dt>
-                <dd className="mt-1 text-brand-800">{title}</dd>
+              <div key={name} className="max-md:flex max-md:items-center max-md:justify-between max-md:py-3">
+                <dt className="text-lg font-bold md:text-xl">{name}</dt>
+                <dd className="text-brand-800 md:mt-1">{title}</dd>
               </div>
             ))}
           </dl>
@@ -261,7 +280,10 @@ function PeopleAndWorship() {
           <div>
             <p className={styles.label}>주일예배 안내</p>
             <h2>이번 주일, 함께 예배드려요.</h2>
-            <p className="mt-4">처음 교회에 오신 분도, 오랜만에 다시 예배의 자리를 찾으신 분도 반갑습니다.</p>
+            <p className="mt-4">
+              처음 교회에 오신 분도,{" "}
+              <span className="block text-balance">오랜만에 다시 예배의 자리를 찾으신 분도 반갑습니다.</span>
+            </p>
             <div className="flex flex-wrap gap-2">
               <Link href="/welcome" className={styles.action}>처음 오시는 분</Link>
               <Link href="/location" className={styles.lightAction}>오시는 길</Link>

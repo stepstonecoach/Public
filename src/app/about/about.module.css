@@ -19,6 +19,8 @@
 }
 .page :is(section, article)[id] { scroll-margin-top: calc(var(--header) + var(--nav) + .4rem); }
 .page :is(a, button):focus-visible { outline: 3px solid var(--color-accent-500); outline-offset: 3px; }
+/* 좁은 화면에서도 로고 설명은 짧은 구절을 함께 넘깁니다. */
+.symbolCopy span { display: inline-block; max-width: 100%; vertical-align: top; text-wrap: balance; }
 .page h2, .serif {
   font: 700 clamp(1.56rem, 5.9vw, 2.36rem)/1.42 var(--serif);
   letter-spacing: -.05em;
@@ -76,8 +78,10 @@
   color: var(--color-brand-800);
   text-wrap: balance;
 }
-.mission { font-size: clamp(.98rem, 4.45vw, 1.25rem); line-height: 1.76; }
+.mission { font-size: clamp(1rem, 4.65vw, 1.35rem); line-height: 1.5; }
 .mission span { display: block; }
+.mission span + span { margin-top: .52em; }
+.mission strong { font-size: 1.26em; }
 .visionStory {
   display: grid;
   gap: 1.05rem;
@@ -105,9 +109,10 @@
     background: linear-gradient(transparent, var(--color-brand-200) 18%, var(--color-brand-200) 75%, transparent);
   }
   .page h2.purposeLabel { font-size: 1.11rem; margin-bottom: 1.2rem; }
-  .vision { font-size: clamp(2.02rem, 3.13vw, 2.68rem); line-height: 1.39; }
-  .mission { font-size: clamp(1.05rem, 1.64vw, 1.38rem); line-height: 1.76; }
-  .english { font-size: clamp(1rem, 1.45vw, 1.22rem); }
+  .purpose > div { display: flex; flex-direction: column; }
+  .vision { margin-top: auto; font-size: clamp(1.98rem, 3.3vw, 2.52rem); line-height: 1.45; }
+  .mission { margin-block: auto; font-size: clamp(1.19rem, 2.04vw, 1.56rem); line-height: 1.39; }
+  .english { font-size: clamp(1rem, 1.54vw, 1.22rem); margin-bottom: auto; }
   .visionStory {
     grid-template-columns: 32fr 68fr;
     align-items: start;
@@ -264,6 +269,7 @@ body:has(.dialog[open]) { overflow: hidden; }
   .nav > div { font-size: 1rem; }
   .nav .topics a, .nav .periods a { min-height: 4rem; padding-inline: .4rem; border: none; }
   .columns, .denomination, .era { grid-template-columns: minmax(0, 40fr) minmax(0, 54fr); column-gap: 6%; }
+  .historyColumns { grid-template-columns: minmax(0, 49fr) minmax(0, 45fr); }
   .denomination { row-gap: 1rem; }
   .denomination img { max-width: 80%; grid-row: 1 / span 2; }
   .denomination h2 { text-align: left; grid-column: 2; }
