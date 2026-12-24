@@ -18,9 +18,14 @@ export function showTalentPopup(e: TalentEvent) {
   window.dispatchEvent(new CustomEvent<TalentEvent>(EVENT, { detail: e }));
 }
 
+/** 달란트 표시 — 빛나는 십자가 (주황 동그라미 안에 흰색으로 씀) */
 export const TalentIcon = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-    <path d="M12 6v12M9 8.5h4.5a1.75 1.75 0 0 1 0 3.5h-3a1.75 1.75 0 0 0 0 3.5H15" strokeLinecap="round" />
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    {/* 십자가: 세로가 더 긴 라틴 십자가, 끝은 둥글게 */}
+    <rect x="10.1" y="3.2" width="3.8" height="17.6" rx="1.4" />
+    <rect x="5.2" y="7.4" width="13.6" height="3.8" rx="1.4" />
+    {/* 빛: 오른쪽 위 반짝임 */}
+    <path d="M19.4 2.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" opacity="0.9" />
   </svg>
 );
 
