@@ -127,14 +127,15 @@ export default function Header() {
           {auth.loggedIn && (
             <Link
               href="/account"
-              className="mr-1 flex items-center gap-1 rounded-full bg-accent-500 px-2 py-1 text-[11px] font-bold leading-none text-white hover:bg-accent-700"
+              className="mr-1 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent-500 px-1.5 py-1 text-[11px] font-bold leading-none text-white hover:bg-accent-700 xl:px-2"
               title="내 정보 보기·고치기"
+              aria-label="내 정보"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
               </svg>
-              내 정보
+              <span className="hidden xl:inline">내 정보</span>
             </Link>
           )}
           {authLinks}
