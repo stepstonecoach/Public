@@ -1185,3 +1185,28 @@ grant execute on function public.talent_summary(int) to authenticated;
 
 -- 4-16 협력선교사 소개 글 (승인 성도에게만, missions 는 승인 성도만 조회 — 실제 선교지 이야기는 공개 코드에 적지 않고 여기에)
 alter table public.missions add column if not exists intro text not null default '' check (char_length(intro) <= 3000);
+
+-- 4-17 NAS 중보기도제목 등록 (NAS 주보 계정 — 화요일 저녁기도회 PPT 에서 읽음). 그 주가 이미 있으면 건드리지 않음
+create or replace function public.nas_register_prayer_topics(p_week date, p_period text, p_items text[])
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_bulletin_uploader() then
+    raise exception '권한이 없습니다.';
+  end if;
+  if p_week is null or extract(isodow from p_week) <> 1 then
+    raise exception '주 시작일(월요일)이 올바르지 않습니다.';
+  end if;
+  if coalesce(cardinality(p_items), 0) = 0 or cardinality(p_items) > 20 then
+    raise exception '기도제목 개수가 올바르지 않습니다.';
+  end if;
+  if exists (select 1 from public.prayer_topics where week_start = p_week) then
+    return 'exists';
+  end if;
+  insert into public.prayer_topics (week_start, period, items)
+  values (p_week, left(coalesce(p_period, ''), 40),
+          (select array_agg(left(btrim(x), 300)) from unnest(p_items) x where btrim(x) <> ''));
+  return 'created';
+end;
+$$;
+revoke execute on function public.nas_register_prayer_topics(date, text, text[]) from public, anon;
+grant execute on function public.nas_register_prayer_topics(date, text, text[]) to authenticated;

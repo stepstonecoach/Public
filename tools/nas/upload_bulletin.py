@@ -10,12 +10,17 @@
 4) 'NAS 주보 계정'으로 로그인 → 파일 올리기 → 주보 등록
 5) (설정에 LETTERS_BASE 가 있으면) 선교편지 폴더도 확인
    {LETTERS_BASE}/{선교지 이름}/편지파일  — 아직 안 올린 편지만 올림 (선교지 이름 = 관리자 '선교기도제목' 이름)
+6) (설정에 PRAYERS_BASE 가 있으면) 최근 화요일 저녁기도회 PPT 에서 '금주의 기도제목' 슬라이드를 읽어
+   중보기도제목 게시판에 등록  {PRAYERS_BASE}/0. {연도}년/{연도-월-일} 저녁기도회/*.pptx
+   그 주 기도제목이 이미 있으면(관리자가 먼저 넣은 경우 포함) 건드리지 않음
 
 설정은 같은 폴더의 bulletin_upload.conf 에 적음 (비밀번호가 들어 있으니 이 파일은 공유하지 말 것)
 표준 라이브러리만 사용 — 시놀로지 DSM 7 기본 python3 로 실행됨
 """
 import datetime as dt
 import hashlib
+import zipfile
+import xml.etree.ElementTree as ET
 import json
 import re
 import os
@@ -233,6 +238,92 @@ def upload_letters(conf, login):
     return 0
 
 
+A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+PRAYER_DAYS = 14  # 최근 2주 안의 화요일 폴더만 봄
+
+
+def pptx_paragraphs(path):
+    """pptx 슬라이드마다 문단 글자 목록 (표준 라이브러리만)"""
+    slides = []
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)]
+        names.sort(key=lambda n: int(re.search(r"(\d+)\.xml$", n).group(1)))
+        for n in names:
+            root = ET.fromstring(z.read(n))
+            paras = []
+            for p in root.iter(A_NS + "p"):
+                text = "".join(t.text or "" for t in p.iter(A_NS + "t")).strip()
+                if text:
+                    paras.append(text)
+            slides.append(paras)
+    return slides
+
+
+def parse_prayers(path):
+    """'금주의 기도제목' 슬라이드 → (표기 기간, [기도제목…]) 없으면 None"""
+    for paras in pptx_paragraphs(path):
+        head = next((i for i, t in enumerate(paras) if "금주의기도제목" in t.replace(" ", "")), None)
+        if head is None:
+            continue
+        m = re.search(r"\(([^)]*\d[^)]*)\)", paras[head])
+        period = m.group(1).strip() if m else ""
+        items = []
+        for t in paras[head + 1:]:
+            t = re.sub(r"^\s*\d+\s*[.)]\s*", "", t).strip()
+            if t:
+                items.append(t[:300])
+        if items:
+            return period, items[:20]
+    return None
+
+
+def upload_prayers(conf, login):
+    base = conf.get("PRAYERS_BASE", "")
+    if not base:
+        return 0
+    if not os.path.isdir(base):
+        log(f"[기도제목] 저녁기도회 폴더가 없습니다: {base}")
+        return 0
+    api = conf["SUPABASE_URL"]
+    today = dt.date.today()
+    for back in range(PRAYER_DAYS + 1):
+        day = today - dt.timedelta(days=back)
+        if day.weekday() != 1:  # 화요일만
+            continue
+        ydir = os.path.join(base, f"0. {day.year}년")
+        if not os.path.isdir(ydir):
+            continue
+        folders = [d for d in os.listdir(ydir) if d.startswith(day.isoformat()) and os.path.isdir(os.path.join(ydir, d))]
+        files = []
+        for d in folders:
+            files += [os.path.join(ydir, d, f) for f in sorted(os.listdir(os.path.join(ydir, d)))
+                      if f.lower().endswith(".pptx") and not f.startswith((".", "~$"))]
+        found = None
+        for f in files:
+            try:
+                found = parse_prayers(f)
+            except Exception as e:
+                log(f"[기도제목] PPT 를 읽지 못함: {f} ({e})")
+            if found:
+                break
+        if not found:
+            if folders:
+                log(f"[기도제목] {day} 폴더에서 '금주의 기도제목' 슬라이드를 찾지 못했습니다.")
+            continue
+        period, items = found
+        monday = day - dt.timedelta(days=day.weekday())
+        if not period:
+            period = f"{day.year}.{day.month}.{day.day}."
+        _, result = request(
+            "POST",
+            f"{api}/rest/v1/rpc/nas_register_prayer_topics",
+            {**login(), "Content-Type": "application/json"},
+            json.dumps({"p_week": monday.isoformat(), "p_period": period, "p_items": items}).encode(),
+        )
+        log(f"[기도제목] {day} ({period}) {len(items)}개 — {'등록' if result == 'created' else '이미 있음'}")
+    return 0
+
+
 def main():
     conf = load_conf()
     api = conf["SUPABASE_URL"]
@@ -250,7 +341,7 @@ def main():
         return token["h"]
 
     code = 0
-    for job in (upload_bulletin, upload_letters):
+    for job in (upload_bulletin, upload_letters, upload_prayers):
         try:
             code |= job(conf, login) or 0
         except Exception as e:  # 한쪽이 실패해도 다른 쪽은 진행
