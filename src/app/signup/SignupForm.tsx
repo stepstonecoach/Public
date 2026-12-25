@@ -362,7 +362,7 @@ function CheckGroup({ title, name, items }: { title: string; name: string; items
 }
 
 /** 사진을 긴 변 maxSize(px) 이하 JPEG로 줄여 data URL로 돌려줌 (보통 100KB 안팎) */
-function shrinkImage(file: File, maxSize: number, quality: number): Promise<string> {
+export function shrinkImage(file: File, maxSize: number, quality: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

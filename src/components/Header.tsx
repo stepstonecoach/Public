@@ -72,6 +72,10 @@ export default function Header() {
           관리자
         </Link>
       )}
+      {/* PC 는 이름 옆 'on' 표시를 눌러 '내 정보'로 (메뉴 폭 유지), 휴대폰 메뉴는 글자로 */}
+      <Link href="/account" className={`${linkCls("/account")} lg:hidden`}>
+        내 정보
+      </Link>
       <form action={logout}>
         <button className="rounded-md px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">로그아웃</button>
       </form>
@@ -121,9 +125,17 @@ export default function Header() {
           )}
           <span className="mx-2 h-5 w-px bg-gray-200" />
           {auth.loggedIn && (
-            <span className="mr-1 rounded-full bg-accent-500 px-1.5 text-[10px] font-bold leading-4 text-white" title="로그인 상태">
-              on
-            </span>
+            <Link
+              href="/account"
+              className="mr-1 flex items-center gap-1 rounded-full bg-accent-500 px-2 py-1 text-[11px] font-bold leading-none text-white hover:bg-accent-700"
+              title="내 정보 보기·고치기"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+              </svg>
+              내 정보
+            </Link>
           )}
           {authLinks}
         </nav>

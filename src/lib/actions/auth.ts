@@ -194,3 +194,45 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
   }
   return { ok: true, message: "비밀번호를 바꿨습니다. 이제 새 비밀번호로 로그인할 수 있습니다." };
 }
+
+/**
+ * 내 정보(교적) 수정 — 교인등록을 낸 뒤에도 본인이 고침 (승인 대기·승인 모두)
+ * 교인번호·소속기관·등록일·승인 상태 등 교회가 관리하는 항목은 바꾸지 않음 (DB 트리거도 막음)
+ */
+export async function updateMyProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured) return { ok: false, message: SUPABASE_NOT_CONFIGURED };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "로그인이 풀렸습니다. 다시 로그인해 주세요." };
+
+  const r = parseRegistry(formData);
+  const invalid = validateRegistry(r);
+  if (invalid) return { ok: false, message: invalid };
+  // 교회가 관리하는 항목은 빼고 저장
+  const { member_no: _no, cell: _cell, registered_at: _reg, ...mine } = r;
+  void _no;
+  void _cell;
+  void _reg;
+
+  const { data: before } = await supabase.from("profiles").select("consent_minor").eq("id", user.id).maybeSingle();
+  const consentMinor = formData.get("consent_minor") === "on" || Boolean((before as { consent_minor?: boolean } | null)?.consent_minor);
+  if (hasMinorFamily(mine.family) && !consentMinor) {
+    return { ok: false, message: "만 14세 미만 가족을 적으셨습니다. 법정대리인 동의에 체크해 주세요." };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ ...mine, consent_minor: consentMinor, consent_directory: formData.get("consent_directory") === "on" })
+    .eq("id", user.id);
+  if (error) return { ok: false, message: `저장하지 못했습니다: ${error.message}` };
+
+  const photo = decodePhoto(String(formData.get("photo") ?? ""));
+  if (photo) {
+    const path = `${user.id}/photo.jpg`;
+    const up = await supabase.storage.from("member-photos").upload(path, photo, { contentType: "image/jpeg", upsert: true });
+    if (!up.error) await supabase.from("profiles").update({ photo_path: path }).eq("id", user.id);
+  }
+  return { ok: true, message: "내 정보를 저장했습니다." };
+}
