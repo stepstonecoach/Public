@@ -307,3 +307,22 @@ export async function saveGuideSecrets(_prev: ActionState, formData: FormData): 
   revalidatePath("/admin/guide");
   return { ok: true, message: "저장했습니다. 그레이스 가이드에 바로 반영됩니다." };
 }
+
+/** 임시 비밀번호: 헷갈리는 글자(l·o·0·1) 빼고 영문 4자 + 숫자 4자 (예: kmtr-5821) */
+function tempPassword() {
+  const letters = "abcdefghijkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const pick = (s: string, n: number) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => s[x % s.length]).join("");
+  return `${pick(letters, 4)}-${pick(digits, 4)}`;
+}
+
+/** 관리자: 성도 요청으로 비밀번호 초기화 → 임시 비밀번호를 화면에 한 번 보여 줌 */
+export async function resetMemberPassword(memberId: string): Promise<{ ok: boolean; message: string; email?: string; password?: string }> {
+  const { supabase } = await requireAdmin();
+  if (!memberId) return { ok: false, message: "성도를 찾지 못했습니다." };
+  const password = tempPassword();
+  const { error } = await supabase.rpc("admin_reset_password", { p_user: memberId, p_password: password });
+  if (error) return { ok: false, message: error.message };
+  const { data } = await supabase.from("profiles").select("email").eq("id", memberId).maybeSingle();
+  return { ok: true, message: "비밀번호를 초기화했습니다.", email: (data as { email?: string } | null)?.email ?? "", password };
+}

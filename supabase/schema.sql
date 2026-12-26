@@ -1212,3 +1212,45 @@ end;
 $$;
 revoke execute on function public.nas_register_prayer_topics(date, text, text[]) from public, anon;
 grant execute on function public.nas_register_prayer_topics(date, text, text[]) to authenticated;
+
+-- 4-18 관리자 비밀번호 초기화 (이메일을 모르시는 어르신 등, 본인 요청 시) — 임시 비밀번호를 정해 직접 알려 드림
+--  · 관리자만, 다른 관리자 계정은 안 됨 · 누가 언제 했는지 기록 (비밀번호 자체는 기록하지 않음)
+create table if not exists public.admin_password_resets (
+  id         bigint generated always as identity primary key,
+  target_id  uuid not null references public.profiles on delete cascade,
+  admin_id   uuid default auth.uid() references public.profiles on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.admin_password_resets enable row level security;
+drop policy if exists "admin_password_resets: 관리자 조회" on public.admin_password_resets;
+create policy "admin_password_resets: 관리자 조회" on public.admin_password_resets
+  for select to authenticated using (public.is_admin());
+
+create or replace function public.admin_reset_password(p_user uuid, p_password text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_admin() then
+    raise exception '관리자만 할 수 있습니다.';
+  end if;
+  if char_length(coalesce(p_password, '')) < 8 or char_length(p_password) > 72 then
+    raise exception '임시 비밀번호는 8자 이상이어야 합니다.';
+  end if;
+  if p_user = auth.uid() then
+    raise exception '본인 비밀번호는 내 정보에서 바꿔 주세요.';
+  end if;
+  if exists (select 1 from public.profiles where id = p_user and role = 'admin') then
+    raise exception '다른 관리자의 비밀번호는 초기화할 수 없습니다.';
+  end if;
+  update auth.users
+     set encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf')),
+         updated_at = now()
+   where id = p_user;
+  if not found then
+    raise exception '로그인 계정을 찾지 못했습니다.';
+  end if;
+  insert into public.admin_password_resets (target_id) values (p_user);
+  return 'ok';
+end;
+$$;
+revoke execute on function public.admin_reset_password(uuid, text) from public, anon;
+grant execute on function public.admin_reset_password(uuid, text) to authenticated;

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import type { Profile } from "@/lib/types";
 import { getAllCells } from "@/lib/cells";
 import MemberEditForm from "./MemberEditForm";
+import PasswordResetBox from "./PasswordResetBox";
 
 export default async function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,6 +48,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
         </div>
       </div>
       <MemberEditForm member={member} cells={cells} />
+      <PasswordResetBox memberId={member.id} name={member.name} isAdmin={member.role === "admin"} />
     </Container>
   );
 }

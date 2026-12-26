@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
@@ -35,7 +36,12 @@ export default async function AccountPage() {
           <Info label="교인번호" value={profile.member_no || "-"} />
           <Info label="본 교회 등록일" value={profile.registered_at || "-"} />
         </dl>
-        <p className="mt-2 text-xs text-gray-500">위 항목(소속기관·등록 단계·교인번호·등록일)은 교회에서 관리합니다. 바꿔야 하면 교회 사무실에 말씀해 주세요.</p>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
+          <p className="text-xs text-gray-500">위 항목(소속기관·등록 단계·교인번호·등록일)은 교회에서 관리합니다. 바꿔야 하면 교회 사무실에 말씀해 주세요.</p>
+          <Link href="/reset-password" className="shrink-0 rounded-lg border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+            비밀번호 바꾸기
+          </Link>
+        </div>
         <MyInfoForm member={profile} photoUrl={photoUrl} />
       </Container>
     </>
