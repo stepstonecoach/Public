@@ -17,7 +17,7 @@ export default function AddVideoForm() {
       <div>
         <h2 className="font-bold text-gray-900">유튜브 주소로 영상 추가</h2>
         <p className="mt-0.5 text-sm text-gray-600">
-          성탄절·송구영신·고난주간처럼 주일·기도회가 아닌 영상을 직접 넣습니다. 주소만 넣으면 제목·본문·설교자·날짜는 유튜브 제목에서 채웁니다.
+          성탄절·송구영신·고난주간처럼 자동으로 안 들어온 영상을 직접 넣습니다(주일 설교 목록에 날짜순으로 함께 보임). 주소만 넣으면 제목·본문·설교자·날짜는 유튜브 제목에서 채웁니다.
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -25,10 +25,9 @@ export default function AddVideoForm() {
           <Input name="url" required placeholder="https://www.youtube.com/watch?v=… 또는 https://youtu.be/…" inputMode="url" />
         </Field>
         <Field label="구분">
-          <select name="kind" defaultValue="special" className={inputClass}>
-            <option value="special">절기·특별 영상</option>
-            <option value="sermon">주일 설교</option>
-            <option value="prayer">기도회</option>
+          <select name="kind" defaultValue="sermon" className={inputClass}>
+            <option value="sermon">주일 설교 목록</option>
+            <option value="prayer">기도회 목록</option>
           </select>
         </Field>
       </div>

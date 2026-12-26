@@ -32,12 +32,12 @@ export async function updateVideo(formData: FormData) {
   const op = String(formData.get("op") ?? "");
   if (!id) return;
   if (op === "hide" || op === "show") await supabase.from("videos").update({ hidden: op === "hide" }).eq("video_id", id);
-  if (op === "sermon" || op === "prayer" || op === "special") await supabase.from("videos").update({ kind: op }).eq("video_id", id);
+  if (op === "sermon" || op === "prayer") await supabase.from("videos").update({ kind: op }).eq("video_id", id);
   if (op === "delete") await supabase.from("videos").delete().eq("video_id", id).eq("source", "manual");
   refresh();
 }
 
-const KINDS: VideoKind[] = ["sermon", "prayer", "special"];
+const KINDS: VideoKind[] = ["sermon", "prayer"];
 const clip = (v: FormDataEntryValue | null, n: number) => String(v ?? "").trim().slice(0, n);
 
 /** 유튜브 제목 읽기 (oEmbed — 키 필요 없음). 실패하면 빈 값 */
@@ -55,13 +55,13 @@ async function youtubeTitle(id: string): Promise<string> {
   }
 }
 
-/** 관리자: 유튜브 주소로 영상 직접 추가 (절기·특별 영상 등). 이미 있는 영상이면 내용을 바꿈 */
+/** 관리자: 유튜브 주소로 영상 직접 추가 (절기·특별 예배 등 — 주일 설교 목록에 함께 보임). 이미 있는 영상이면 내용을 바꿈 */
 export async function addVideo(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const id = youtubeId(String(formData.get("url") ?? ""));
   if (!id) return { ok: false, message: "유튜브 영상 주소를 확인해 주세요. (예: https://www.youtube.com/watch?v=… 또는 https://youtu.be/…)" };
-  const kindIn = String(formData.get("kind") ?? "special") as VideoKind;
-  const kind: VideoKind = KINDS.includes(kindIn) ? kindIn : "special";
+  const kindIn = String(formData.get("kind") ?? "sermon") as VideoKind;
+  const kind: VideoKind = KINDS.includes(kindIn) ? kindIn : "sermon";
 
   let title = clip(formData.get("title"), 200);
   let scripture = clip(formData.get("scripture"), 200);
