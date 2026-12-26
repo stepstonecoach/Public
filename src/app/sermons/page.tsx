@@ -23,7 +23,7 @@ export default async function SermonsPage() {
 
   return (
     <>
-      <PageHeader title="설교" description="2025년 1월부터의 주일 설교(절기 예배 포함)와 기도회 영상입니다. 최신 영상이 먼저 보입니다." />
+      <PageHeader title="설교" description="2025년 1월부터의 주일 설교와 기도회(절기 예배 포함) 영상입니다. 최신 영상이 먼저 보입니다." />
       <Container className="mt-8 sm:mt-12">
         <nav className="mb-6 flex gap-2 text-sm lg:hidden" aria-label="바로가기">
           <a href="#sermon" className="rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700">

@@ -4,7 +4,7 @@
  * - 새 영상은 유튜브 RSS(API 키 필요 없음)에서 30분마다 가져옴 → syncVideos()
  *   · 주일 설교: 채널 '동영상' 탭 (재생목록 UULF…) 중 제목에 '주일예배'
  *   · 기도회: '라이브' 탭 (UULV…)과 '동영상' 탭 중 제목에 '기도회'
- *   · 절기·특별 예배(성탄·송구영신·고난주간·부활절·추수감사 등)도 주일 설교 목록에 함께 (그 밖은 관리자가 주소로 직접 추가)
+ *   · 주일이 아닌 절기·특별 예배(성탄·송구영신·고난주간·부활절·추수감사 등)는 기도회 목록에 (그 밖은 관리자가 주소로 직접 추가)
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -71,8 +71,8 @@ export async function syncVideos(supabase: SupabaseClient, token: string) {
   const channel = church.youtubeChannelId.replace(/^UC/, "");
   const [uploads, lives] = await Promise.all([readFeed(`UULF${channel}`), readFeed(`UULV${channel}`)]);
 
-  const rows: (Video & { source: string })[] = [];
-  const take = (entries: FeedEntry[], allow: VideoKind[], source: string) => {
+  const rows: (Omit<Video, "kind"> & { kind: VideoKind | "festival"; source: string })[] = [];
+  const take = (entries: FeedEntry[], allow: (VideoKind | "festival")[], source: string) => {
     for (const e of entries) {
       if (!e.id) continue;
       const p = parseVideoTitle(e.title);
@@ -90,8 +90,8 @@ export async function syncVideos(supabase: SupabaseClient, token: string) {
     }
   };
   // 주일 설교는 편집본(동영상 탭)이 기본. 생방송은 편집본이 올라오기 전까지만 보임 (DB 함수가 처리)
-  take(uploads, ["sermon", "prayer"], "upload");
-  take(lives, ["sermon", "prayer"], "live");
+  take(uploads, ["sermon", "prayer", "festival"], "upload");
+  take(lives, ["sermon", "prayer", "festival"], "live");
 
   const { data, error } = await supabase.rpc("ingest_videos", { p_token: token, p_rows: rows });
   if (error) throw new Error(error.code === "42501" ? "권한이 없습니다." : error.message);

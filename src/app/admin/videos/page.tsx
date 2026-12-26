@@ -26,7 +26,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
         <h1 className="text-2xl font-bold text-gray-900">설교 영상</h1>
         <p className="mt-1 text-sm text-gray-500">
           유튜브에 올라온 영상을 30분마다 자동으로 가져옵니다. 제목에 &apos;주일예배&apos;가 들어간 &apos;동영상&apos;은 주일 설교로,
-          &apos;기도회&apos;가 들어간 영상은 기도회로 분류되고, 성탄·송구영신·고난주간·부활절·추수감사 등 절기 예배 영상도 주일 설교 목록에 함께 들어갑니다.
+          &apos;기도회&apos;가 들어간 영상은 기도회로 분류되고, 주일이 아닌 성탄·송구영신·고난주간·부활절·추수감사 등 절기 예배 영상은 기도회 목록에 들어갑니다.
           그 밖의 영상은 아래에서 주소로 직접 추가하세요. 바로 반영하려면 &apos;지금 새 영상 가져오기&apos;를 누르세요.
         </p>
       </div>

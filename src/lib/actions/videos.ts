@@ -55,7 +55,7 @@ async function youtubeTitle(id: string): Promise<string> {
   }
 }
 
-/** 관리자: 유튜브 주소로 영상 직접 추가 (절기·특별 예배 등 — 주일 설교 목록에 함께 보임). 이미 있는 영상이면 내용을 바꿈 */
+/** 관리자: 유튜브 주소로 영상 직접 추가 (절기·특별 예배 등). 이미 있는 영상이면 내용을 바꿈 */
 export async function addVideo(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const id = youtubeId(String(formData.get("url") ?? ""));

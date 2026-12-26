@@ -633,11 +633,11 @@ begin
   for r in
     select * from jsonb_to_recordset(p_rows) as x(video_id text, kind text, video_date date, title text,
                                                   scripture text, preacher text, service text, source text)
-    where x.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and x.kind in ('sermon', 'prayer', 'special')
+    where x.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and x.kind in ('sermon', 'prayer', 'festival')
       and x.video_date >= date '2025-01-01'
     order by (x.source = 'live')  -- 편집본 먼저 처리
   loop
-    if r.kind in ('sermon', 'special') then
+    if r.kind = 'sermon' then
       if coalesce(r.source, 'upload') = 'live' then
         -- 그날 설교(절기 영상)가 이미 있으면 생방송은 넣지 않음
         continue when exists (select 1 from public.videos v where v.kind = r.kind and v.video_date = r.video_date);
@@ -646,6 +646,17 @@ begin
         delete from public.videos v
          where v.kind = r.kind and v.video_date = r.video_date and v.source = 'live' and v.video_id <> r.video_id;
       end if;
+    elsif r.kind = 'festival' then
+      -- 주일이 아닌 절기·특별 예배 → 기도회 목록. 같은 날 같은 예배 이름이면 편집본(또는 관리자 추가)만 남김
+      if coalesce(r.service, '') = '' then
+        null;
+      elsif coalesce(r.source, 'upload') = 'live' then
+        continue when exists (select 1 from public.videos v where v.video_date = r.video_date and v.service = r.service and v.video_id <> r.video_id);
+      else
+        delete from public.videos v
+         where v.video_date = r.video_date and v.service = r.service and v.source = 'live' and v.video_id <> r.video_id;
+      end if;
+      r.kind := 'prayer';
     end if;
 
     insert into public.videos (video_id, kind, video_date, title, scripture, preacher, service, source)
