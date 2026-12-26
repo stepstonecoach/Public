@@ -5,12 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { church, navItems } from "@/data/church";
+import NewBadge, { type NewsKind } from "@/components/NewBadge";
 import { createClient } from "@/lib/supabase/client";
 import { logout } from "@/lib/actions/auth";
 import Container from "./Container";
 import InstallAppButton from "./InstallAppButton";
 
 type AuthInfo = { loggedIn: boolean; isAdmin: boolean; isLeader: boolean };
+
+const ALL_NEWS: NewsKind[] = ["notice", "bulletin", "prayers", "album"];
+/** 교회소식 하위 메뉴 → 새 글 종류 */
+const newsKindOf = (href: string): NewsKind | null =>
+  href.includes("tab=notice") ? "notice" : href.includes("tab=bulletin") ? "bulletin" : href.includes("/news/prayers") ? "prayers" : href.includes("tab=album") ? "album" : null;
 
 export default function Header() {
   const pathname = usePathname();
@@ -102,15 +108,17 @@ export default function Header() {
             item.children ? (
               // 마우스를 올리면 하위 메뉴, 누르면 대표 페이지
               <div key={item.href} className="group relative">
-                <Link href={item.href} className={activeCls(itemActive(item))} aria-haspopup="true">
+                <Link href={item.href} className={`${activeCls(itemActive(item))} relative`} aria-haspopup="true">
                   {item.label}
+                  {item.base === "/news" && <NewBadge kinds={ALL_NEWS} className="absolute -right-1 -top-1.5 scale-90" />}
                 </Link>
                 <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                   <ul className="min-w-40 overflow-hidden rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg">
                     {item.children.map((c) => (
                       <li key={c.href}>
-                        <Link href={c.href} className="block whitespace-nowrap px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700">
+                        <Link href={c.href} className="flex items-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700">
                           {c.label}
+                          {newsKindOf(c.href) && <NewBadge kind={newsKindOf(c.href)!} />}
                         </Link>
                       </li>
                     ))}
@@ -173,6 +181,7 @@ export default function Header() {
                     }`}
                   >
                     {item.label}
+                    {item.base === "/news" && <NewBadge kinds={ALL_NEWS} className="ml-1.5 align-middle" />}
                   </Link>
                   {item.children && (
                     <button
@@ -200,8 +209,9 @@ export default function Header() {
                   <ul className={`mb-1 ml-3 grid gap-x-2 border-l border-gray-100 pl-2 ${item.children.some((c) => c.label.length > 12) ? "grid-cols-1" : "grid-cols-2"}`}>
                     {item.children.map((c) => (
                       <li key={c.href}>
-                        <Link href={c.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-1 text-sm text-gray-600 hover:text-brand-700">
+                        <Link href={c.href} onClick={() => setOpen(false)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-600 hover:text-brand-700">
                           {c.label}
+                          {newsKindOf(c.href) && <NewBadge kind={newsKindOf(c.href)!} />}
                         </Link>
                       </li>
                     ))}

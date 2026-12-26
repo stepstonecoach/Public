@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import NewBadge from "@/components/NewBadge";
 import Container from "@/components/Container";
 import NewsPager from "@/components/NewsPager";
 import PageHeader from "@/components/PageHeader";
@@ -39,7 +40,9 @@ async function NoticeList({ page }: { page: number }) {
           <li key={n.id}>
             <Link href={`/news/notice/${n.id}`} className="flex items-center gap-3 px-1 py-3.5 hover:bg-gray-50">
               {n.pinned && <span className="shrink-0 rounded bg-accent-100 px-1.5 py-0.5 text-xs font-semibold text-accent-700">고정</span>}
-              <span className="min-w-0 flex-1 truncate font-medium text-gray-900">{n.title}</span>
+              <span className="min-w-0 truncate font-medium text-gray-900">{n.title}</span>
+              <NewBadge at={n.created_at} />
+              <span className="flex-1" />
               <span className="shrink-0 text-sm text-gray-400">{formatShortDate(n.created_at)}</span>
             </Link>
           </li>

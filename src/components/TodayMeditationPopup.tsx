@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { afterBannerPopup } from "@/components/BannerPopup";
 import Link from "next/link";
 import ScriptureText from "@/components/ScriptureText";
 import { useMeditation } from "@/components/MeditationProvider";
@@ -74,7 +75,8 @@ export default function TodayMeditationPopup() {
     } catch {
       /* 저장 공간 사용 불가 — 그냥 표시 */
     }
-    open(true);
+    // 배너 팝업(송구영신 등)이 있으면 그것을 닫은 뒤에 열림
+    afterBannerPopup(() => open(true));
   }, [open]);
 
   // [전체 보기]로 다시 열기

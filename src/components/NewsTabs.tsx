@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NewBadge from "@/components/NewBadge";
 
 const TABS = [
   ["notice", "공지사항", "/news?tab=notice"],
@@ -17,9 +18,10 @@ export default function NewsTabs({ active }: { active: NewsTab }) {
         <Link
           key={v}
           href={href}
-          className={`shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-sm font-semibold sm:px-4 sm:text-base ${active === v ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500 hover:text-gray-800"}`}
+          className={`flex shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-sm font-semibold sm:px-4 sm:text-base ${active === v ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500 hover:text-gray-800"}`}
         >
           {label}
+          <NewBadge kind={v} />
         </Link>
       ))}
     </div>

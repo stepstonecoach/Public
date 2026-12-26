@@ -50,16 +50,17 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
       </div>
       {sp.saved && SAVED[sp.saved] && <p className="mt-4 rounded-lg bg-leaf-100 px-4 py-3 text-sm text-leaf-700">{SAVED[sp.saved]}</p>}
 
-      <div className="mt-5 flex gap-2 border-b border-gray-200">
+      <div className="mt-5 flex gap-2 overflow-x-auto border-b border-gray-200">
         {[
           ["notice", `공지사항 ${notices.length}`],
           ["bulletin", `주보 ${bulletins.length}`],
           ["album", `그레이스 사진첩 ${albumTotal}`],
           ["prayers", "중보기도제목"],
+          ["banners", "배너 팝업"],
         ].map(([v, label]) => (
           <Link
             key={v}
-            href={v === "prayers" ? "/admin/news/prayers" : `/admin/news?tab=${v}`}
+            href={v === "prayers" ? "/admin/news/prayers" : v === "banners" ? "/admin/news/banners" : `/admin/news?tab=${v}`}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === v ? "border-brand-600 text-brand-700" : "border-transparent text-gray-500"}`}
           >
             {label}

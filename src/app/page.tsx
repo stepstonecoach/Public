@@ -6,6 +6,7 @@ import HomeReadingCard from "@/components/HomeReadingCard";
 import TodayMeditationPopup from "@/components/TodayMeditationPopup";
 import GraceCalendar from "@/components/GraceCalendar";
 import NoticePopup from "@/components/NoticePopup";
+import BannerPopup from "@/components/BannerPopup";
 import { church, currentMotto, mottoImages } from "@/data/church";
 import { getVideos } from "@/lib/videos";
 
@@ -19,6 +20,7 @@ export default async function HomePage() {
   return (
     <>
       <TodayMeditationPopup />
+      <BannerPopup />
       <NoticePopup />
       {/* 메인 배너 */}
       <section className="bg-gradient-to-br from-brand-800 to-brand-600 text-white">

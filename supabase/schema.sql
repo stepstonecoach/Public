@@ -1268,3 +1268,38 @@ end;
 $$;
 revoke execute on function public.admin_reset_password(uuid, text) from public, anon;
 grant execute on function public.admin_reset_password(uuid, text) to authenticated;
+
+-- 4-19 배너 팝업 (송구영신·성탄 등 절기 안내) — 관리자가 문구를 넣어 만듦, 첫 화면에서 묵상 팝업보다 먼저 보임
+create table if not exists public.banners (
+  id           uuid primary key default gen_random_uuid(),
+  theme        text not null default 'night' check (theme in ('night', 'xmas', 'dawn')),
+  kicker       text not null default '' check (char_length(kicker) <= 40),   -- 위쪽 작은 글씨
+  title        text not null check (char_length(btrim(title)) between 1 and 40),
+  subtitle     text not null default '' check (char_length(subtitle) <= 200), -- 한두 줄 문구
+  when_text    text not null default '' check (char_length(when_text) <= 60),
+  where_text   text not null default '' check (char_length(where_text) <= 60),
+  extra        text not null default '' check (char_length(extra) <= 300),
+  button_label text not null default '' check (char_length(button_label) <= 30),
+  button_href  text not null default '' check (button_href = '' or button_href ~ '^(/[^\s]*|https://[^\s]+)$'),
+  start_date   date,
+  end_date     date,
+  active       boolean not null default true,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+alter table public.banners enable row level security;
+drop policy if exists "banners: 누구나 조회" on public.banners;
+create policy "banners: 누구나 조회" on public.banners for select to anon, authenticated using (true);
+drop policy if exists "banners: 관리자 관리" on public.banners;
+create policy "banners: 관리자 관리" on public.banners for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 4-20 교회 소식 새 글 표시(NEW, 3일): 종류별 가장 최근 올린 시각만 알려 줌 (내용 없이 — 중보기도제목도 시각만)
+create or replace function public.news_freshness()
+returns table (kind text, latest timestamptz)
+language sql stable security definer set search_path = public as $$
+  select 'notice', max(created_at) from public.notices
+  union all select 'bulletin', max(created_at) from public.bulletins
+  union all select 'prayers', max(created_at) from public.prayer_topics
+  union all select 'album', max(created_at) from public.photo_albums;
+$$;
+grant execute on function public.news_freshness() to anon, authenticated;
