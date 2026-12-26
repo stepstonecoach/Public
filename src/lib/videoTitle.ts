@@ -5,7 +5,17 @@
  *   20250525 그레이스교회 주일예배 | "제목" 본문 | 설교자
  */
 
-export type VideoKind = "sermon" | "prayer";
+/** sermon: 주일 설교, prayer: 기도회, special: 절기·특별 영상(성탄절·송구영신·고난주간 등) */
+export type VideoKind = "sermon" | "prayer" | "special";
+export const VIDEO_KIND_LABEL: Record<VideoKind, string> = { sermon: "주일 설교", prayer: "기도회", special: "절기·특별 영상" };
+
+/** 유튜브 주소(또는 영상 ID)에서 영상 ID 꺼내기 — watch?v=, youtu.be/, /live/, /shorts/, /embed/ */
+export function youtubeId(input: string): string | null {
+  const s = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:[?&]v=|youtu\.be\/|\/(?:live|shorts|embed|v)\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
 
 /** DB에 저장된 영상 한 편 */
 export type Video = {
@@ -22,7 +32,7 @@ export const thumbnailUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefa
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 export type ParsedVideoTitle = {
-  kind: VideoKind | null; // 주일예배 → sermon, ~기도회 → prayer, 그 밖은 null (가져오지 않음)
+  kind: VideoKind | null; // 주일예배 → sermon, ~기도회 → prayer, 절기(성탄·송구영신·고난주간…) → special, 그 밖은 null (가져오지 않음)
   date: string | null; // YYYY-MM-DD
   title: string;
   scripture: string;
@@ -40,7 +50,13 @@ const decode = (s: string) =>
 export function parseVideoTitle(raw: string): ParsedVideoTitle {
   const t = decode(raw).replace(/\s+/g, " ").trim();
 
-  const kind: VideoKind | null = /주일\s?예배/.test(t) ? "sermon" : /기도회/.test(t) ? "prayer" : null;
+  const kind: VideoKind | null = /주일\s?예배/.test(t)
+    ? "sermon"
+    : /기도회/.test(t)
+      ? "prayer"
+      : /성탄|송구\s?영신|고난\s?주간|부활절|추수\s?감사|맥추|신년\s?(예배|감사)|특별\s?예배|부흥회|종려/.test(t)
+        ? "special"
+        : null;
 
   const dm = t.match(/(20\d{2})(\d{2})(\d{2})/);
   const date = dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : null;

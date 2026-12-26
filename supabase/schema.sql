@@ -571,7 +571,7 @@ create policy "sunday_duties: 관리자 관리" on public.sunday_duties
 -- 30분마다 자동으로 새 영상을 가져옴 (아래 pg_cron → /api/videos/sync → ingest_videos)
 create table if not exists public.videos (
   video_id   text primary key check (video_id ~ '^[A-Za-z0-9_-]{6,20}$'),
-  kind       text not null check (kind in ('sermon', 'prayer')),
+  kind       text not null check (kind in ('sermon', 'prayer', 'special')),  -- special: 절기·특별 영상(성탄절·송구영신·고난주간 등)
   video_date date not null,
   title      text not null check (char_length(title) <= 200),
   scripture  text not null default '' check (char_length(scripture) <= 200),
@@ -582,6 +582,8 @@ create table if not exists public.videos (
   updated_at timestamptz not null default now()
 );
 create index if not exists videos_kind_date_idx on public.videos (kind, video_date desc, created_at desc);
+alter table public.videos drop constraint if exists videos_kind_check;
+alter table public.videos add constraint videos_kind_check check (kind in ('sermon', 'prayer', 'special'));
 -- 출처: upload(동영상 탭 편집본) / live(라이브 녹화) / manual(관리자 추가)
 alter table public.videos add column if not exists source text not null default 'upload'
   check (source in ('upload', 'live', 'manual'));
@@ -631,18 +633,18 @@ begin
   for r in
     select * from jsonb_to_recordset(p_rows) as x(video_id text, kind text, video_date date, title text,
                                                   scripture text, preacher text, service text, source text)
-    where x.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and x.kind in ('sermon', 'prayer')
+    where x.video_id ~ '^[A-Za-z0-9_-]{6,20}$' and x.kind in ('sermon', 'prayer', 'special')
       and x.video_date >= date '2025-01-01'
     order by (x.source = 'live')  -- 편집본 먼저 처리
   loop
-    if r.kind = 'sermon' then
+    if r.kind in ('sermon', 'special') then
       if coalesce(r.source, 'upload') = 'live' then
-        -- 그 주일 설교가 이미 있으면 생방송은 넣지 않음
-        continue when exists (select 1 from public.videos v where v.kind = 'sermon' and v.video_date = r.video_date);
+        -- 그날 설교(절기 영상)가 이미 있으면 생방송은 넣지 않음
+        continue when exists (select 1 from public.videos v where v.kind = r.kind and v.video_date = r.video_date);
       else
-        -- 편집본이 올라오면 같은 날 생방송 설교는 지움
+        -- 편집본이 올라오면 같은 날 생방송은 지움 (관리자가 직접 넣은 영상은 그대로)
         delete from public.videos v
-         where v.kind = 'sermon' and v.video_date = r.video_date and v.source = 'live' and v.video_id <> r.video_id;
+         where v.kind = r.kind and v.video_date = r.video_date and v.source = 'live' and v.video_id <> r.video_id;
       end if;
     end if;
 
