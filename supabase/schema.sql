@@ -653,6 +653,9 @@ begin
       elsif coalesce(r.source, 'upload') = 'live' then
         continue when exists (select 1 from public.videos v where v.video_date = r.video_date and v.service = r.service and v.video_id <> r.video_id);
       else
+        -- 같은 예배의 편집본·관리자 추가 영상이 이미 있으면 넣지 않음 (먼저 들어온 것 유지)
+        continue when exists (select 1 from public.videos v where v.video_date = r.video_date and v.service = r.service
+                                and v.source <> 'live' and v.video_id <> r.video_id);
         delete from public.videos v
          where v.video_date = r.video_date and v.service = r.service and v.source = 'live' and v.video_id <> r.video_id;
       end if;
